@@ -108,6 +108,7 @@
   /* ---------- Theme / Lesbarkeit anwenden ---------- */
   function applyPrefs() {
     var root = document.documentElement;
+    root.lang = state.lang || "es";          // para lectores de pantalla y pronunciación
     root.setAttribute("data-theme", state.theme);
     root.setAttribute("data-readfont", state.readFont);
     var scale = state.readScale === "small" ? 0.9 : state.readScale === "large" ? 1.25 : 1.05;
@@ -445,7 +446,7 @@
       html += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
     });
     html += '</div>';
-    html += '<div class="feedback" id="fb"></div>';
+    html += '<div class="feedback" id="fb" role="status"></div>';
     html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
     html += '</div>';
     w.innerHTML = html;
@@ -486,7 +487,7 @@
     opts.forEach(function (o, i) {
       html += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
     });
-    html += '</div><div class="feedback" id="fb"></div>';
+    html += '</div><div class="feedback" id="fb" role="status"></div>';
     html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
     html += '</div>';
     w.innerHTML = html;
@@ -1288,8 +1289,22 @@
      SHEETS: Einstellungen, Wortschatz, Sammlung, Eltern, Entdecken
      ============================================================ */
   var overlay = $("#overlay"), sheet = $("#sheet");
-  function openSheet(html) { sheet.innerHTML = html; overlay.classList.add("show"); }
-  function closeSheet() { overlay.classList.remove("show"); }
+  var sheetOpener = null;                   // adónde vuelve el foco al cerrar
+  function openSheet(html) {
+    if (!overlay.classList.contains("show")) sheetOpener = document.activeElement;
+    sheet.innerHTML = html;
+    var title = sheet.querySelector("h2"); if (title) title.id = "sheet-title";
+    overlay.classList.add("show");
+    $(".app").inert = true;                 // el foco no sale de la hoja
+    var first = sheet.querySelector("button"); if (first) first.focus();
+  }
+  function closeSheet() {
+    if (!overlay.classList.contains("show")) return;
+    overlay.classList.remove("show");
+    $(".app").inert = false;
+    if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
+    sheetOpener = null;
+  }
 
   function parentSheet() {
     ensureStats();
@@ -1630,6 +1645,7 @@
     }
   });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSheet(); return; }
     if (e.key === "Enter" && e.target && e.target.id === "lock-answer") {
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }

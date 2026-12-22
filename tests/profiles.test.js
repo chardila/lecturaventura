@@ -137,13 +137,14 @@ test("ajuste timers (cronómetro y comodines)", function () {
   assert.ok(Profiles.SETTING_KEYS.indexOf("timers") >= 0);
   var store = Profiles.emptyStore();
   var p = Profiles.addProfile(store, { name: "Ana", avatar: "🦊", lang: "es" }).profile;
+  assert.equal(p.timers, false);
+  assert.equal(Profiles.updateProfile(store, p.id, { timers: true }).ok, true);
   assert.equal(p.timers, true);
   assert.equal(Profiles.updateProfile(store, p.id, { timers: false }).ok, true);
-  assert.equal(p.timers, false);
   assert.equal(Profiles.updateProfile(store, p.id, { timers: "no" }).error, "value");
   assert.equal(Profiles.toState(p).timers, false);
   var s = Profiles.parseStore(JSON.stringify({ version: 2, profiles: [{ id: "a", name: "Ana", avatar: "🦊", lang: "es" }] }));
-  assert.equal(s.profiles[0].timers, true);
+  assert.equal(s.profiles[0].timers, false);
   var s2 = Profiles.parseStore(JSON.stringify({ version: 2, profiles: [{ id: "a", name: "Ana", avatar: "🦊", lang: "es", timers: false }] }));
   assert.equal(s2.profiles[0].timers, false);
   var st = Profiles.toState(p); st.timers = true; Profiles.applyState(p, st);
@@ -251,4 +252,13 @@ test("migrateScoring: un perfil nuevo no se toca", function () {
   var s = Profiles.defaultGame().stats;
   Profiles.migrateScoring(s);
   assert.equal(s.previous, undefined);
+});
+
+test("parseStore: apaga una vez el cronómetro de los perfiles anteriores", function () {
+  function load(p) { return Profiles.parseStore(JSON.stringify({ version: 2, profiles: [p] })).profiles[0]; }
+  var old = { id: "a", name: "Ana", avatar: "🦊", lang: "es", timers: true, game: { stars: 3 } };
+  var first = load(old);
+  assert.equal(first.timers, false);
+  first.timers = true;                        // el adulto lo vuelve a encender
+  assert.equal(load(first).timers, true);
 });

@@ -33,7 +33,7 @@ var Profiles = (function () {
   function defaultGame() {
     return {
       coins: 0, stars: 0, level: 1, xp: 0, streak: 0, lastPlayed: null,
-      badges: {}, finished: {},
+      badges: {}, finished: {}, timersOff: true,
       stats: { sessions: 0, correct: 0, answered: 0, words: 0, seconds: 0, scoring: 2, byType: emptyByType() },
       history: [],
       mission: { day: null, read: false, correct: 0, finished: false },
@@ -61,9 +61,10 @@ var Profiles = (function () {
       readScale: CHOICES.readScale.indexOf(p.readScale) >= 0 ? p.readScale : "normal",
       readFont: CHOICES.readFont.indexOf(p.readFont) >= 0 ? p.readFont : "standard",
       sound: typeof p.sound === "boolean" ? p.sound : true,
-      timers: typeof p.timers === "boolean" ? p.timers : true,
+      // Los perfiles anteriores (sin `timersOff`) pasan una vez a no tener cronómetro.
+      timers: isObj(p.game) && p.game.timersOff && typeof p.timers === "boolean" ? p.timers : false,
       stories: CHOICES.stories.indexOf(p.stories) >= 0 ? p.stories : "all",
-      game: Object.assign(defaultGame(), isObj(p.game) ? p.game : {})
+      game: Object.assign(defaultGame(), isObj(p.game) ? p.game : {}, { timersOff: true })
     };
   }
 
@@ -143,7 +144,7 @@ var Profiles = (function () {
     }
     var profile = {
       id: newId(store), name: checked.name, avatar: checked.avatar, lang: checked.lang,
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: true, stories: "all", game: defaultGame()
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", game: defaultGame()
     };
     store.profiles.push(profile);
     return { ok: true, profile: profile };

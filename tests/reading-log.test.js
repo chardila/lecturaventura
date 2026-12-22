@@ -1,0 +1,173 @@
+var test = require("node:test");
+var assert = require("node:assert/strict");
+var Log = require("../src/reading-log.js");
+
+var INFO = { id: "s1", story: "a", lang: "es", mode: "practice", day: "2026-1-5", first: true, asr: true };
+
+test("ensureLog crea el registro y repara solo lo inservible", function () {
+  var g = {};
+  assert.deepEqual(Log.ensureLog(g), { v: 1, sessions: [] });
+  var bad = { log: { v: 1, sessions: [null, 7, { id: "x", units: [] }, { id: "y" }] } };
+  assert.deepEqual(Log.ensureLog(bad).sessions.map(function (s) { return s.id; }), ["x"]);
+  assert.deepEqual(Log.ensureLog({ log: "roto" }), { v: 1, sessions: [] });
+});
+
+test("ensureLog no toca un registro de una versión posterior", function () {
+  var g = { log: { v: 2, otra: 1 } };
+  assert.equal(Log.ensureLog(g), null);
+  assert.deepEqual(g.log, { v: 2, otra: 1 });
+});
+
+test("startSession: el mismo id retoma la sesión", function () {
+  var log = Log.ensureLog({});
+  var a = Log.startSession(log, INFO);
+  assert.deepEqual(a, Object.assign({}, INFO, { done: false, void: false, rating: null, units: [] }));
+  assert.equal(Log.startSession(log, INFO), a);
+  assert.equal(log.sessions.length, 1);
+});
+
+test("isNewStory tiene en cuenta lo leído antes del registro", function () {
+  assert.equal(Log.isNewStory({}, "a"), true);
+  assert.equal(Log.isNewStory({ finished: { a: true } }, "a"), false);
+  assert.equal(Log.isNewStory({ practice: { sessions: [{ storyId: "a" }] } }, "a"), false);
+  assert.equal(Log.isNewStory({ practice: { resumes: { a: {} } } }, "a"), false);
+  assert.equal(Log.isNewStory({ practice: { resume: { storyId: "a" } } }, "a"), false);
+  var g = {}; Log.startSession(Log.ensureLog(g), INFO);
+  assert.equal(Log.isNewStory(g, "a"), false);
+});
+
+test("hashText: estable ante espacios y distinta si cambia el texto", function () {
+  assert.match(Log.hashText("El sol sale."), /^[0-9a-f]{8}$/);
+  assert.equal(Log.hashText("  El sol   sale. "), Log.hashText("El sol sale."));
+  assert.notEqual(Log.hashText("El sol sale."), Log.hashText("El sol sale!"));
+});
+
+function session() { return Log.startSession(Log.ensureLog({}), INFO); }
+
+test("sentenceOutcome", function () {
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 1 }), "first");
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2 }), "reread");
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2, modeled: true }), "modeled");
+  assert.equal(Log.sentenceOutcome({ src: "button", attempts: 0 }), "unknown");
+});
+
+test("putUnit guarda solo lo permitido: nada de transcripciones ni horas", function () {
+  var s = session();
+  assert.equal(Log.putUnit(s, { k: "s", sec: 0, i: 0, h: "0", w: 4, n: 1, out: "first", src: "asr",
+    sup: ["audio", "otra"], miss: [], ms: 900, heard: "lo dicho", at: 123 }), true);
+  assert.deepEqual(s.units[0], { k: "s", sec: 0, i: 0, h: "0", w: 4, n: 1, out: "first", src: "asr",
+    sup: ["audio"], miss: [], ms: 900 });
+});
+
+test("putUnit no duplica y rechaza tipos desconocidos", function () {
+  var s = session();
+  Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: false });
+  assert.equal(Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true }), false);
+  assert.equal(Log.putUnit(s, { k: "r", sec: 0 }), true);
+  assert.equal(Log.putUnit(s, { k: "r", sec: 0 }), false);
+  assert.equal(Log.putUnit(s, { k: "z", sec: 0 }), false);
+  assert.deepEqual(s.units, [{ k: "q", sec: 0, i: 0, type: "quiz", ok: false, sup: [] }, { k: "r", sec: 0, sup: [] }]);
+});
+
+function filled(ids, n) {
+  var log = Log.ensureLog({});
+  ids.forEach(function (id) {
+    var s = Log.startSession(log, Object.assign({}, INFO, { id: id }));
+    for (var i = 0; i < n; i++) Log.putUnit(s, { k: "q", sec: 0, i: i, type: "quiz", ok: true });
+  });
+  return log;
+}
+var ids = function (log) { return log.sessions.map(function (s) { return s.id; }); };
+
+test("prune borra sesiones enteras, las más antiguas primero", function () {
+  var log = filled(["a", "b", "c"], 4);
+  Log.prune(log, null, 9);
+  assert.deepEqual(ids(log), ["b", "c"]);
+  assert.equal(log.sessions[0].units.length, 4);
+});
+
+test("prune conserva la sesión en curso aunque sea la más antigua", function () {
+  var log = filled(["a", "b", "c"], 4);
+  Log.prune(log, "a", 9);
+  assert.deepEqual(ids(log), ["a", "c"]);
+});
+
+test("prune quita las sesiones vacías salvo la última y la en curso", function () {
+  var log = filled(["a", "b", "c", "d"], 0);
+  Log.prune(log, "b");
+  assert.deepEqual(ids(log), ["b", "d"]);
+});
+
+test("el límite de eventos cabe en 400 KB", function () {
+  assert.equal(Log.MAX_UNITS, 2000);
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  for (var i = 0; i < Log.MAX_UNITS; i++)
+    Log.putUnit(s, { k: "s", sec: 3, i: i, h: "a1b2c3d4", w: 14, n: 2, out: "modeled", src: "asr",
+      sup: ["audio", "model"], miss: ["mariposa", "cofre"], ms: 54000 });
+  assert.ok(JSON.stringify(log).length < 400 * 1024);
+});
+
+test("setVoid y setRating", function () {
+  var log = filled(["a"], 1);
+  assert.equal(Log.setVoid(log, "a", true), true);
+  assert.equal(log.sessions[0].void, true);
+  assert.equal(Log.setRating(log, "a", "groups"), true);
+  assert.equal(Log.setRating(log, "a", "rápido"), false);
+  assert.equal(Log.setRating(log, "zz", "words"), false);
+  Log.startSession(log, Object.assign({}, INFO, { id: "r", mode: "read" }));
+  assert.equal(Log.setRating(log, "r", "words"), false);
+});
+
+test("metrics: cuenta desde los eventos, con lo no determinado aparte", function () {
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  var f = function (i, out, src, sup, miss) {
+    Log.putUnit(s, { k: "s", sec: 0, i: i, out: out, src: src, sup: sup, miss: miss });
+  };
+  f(0, "first", "asr", []); f(1, "reread", "asr", []); f(2, "first", "asr", ["audio"]);
+  f(3, "modeled", "asr", ["model"], ["cofre"]); f(4, "unknown", "button", []);
+  Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true });
+  Log.putUnit(s, { k: "q", sec: 0, i: 1, type: "vocab", ok: false, sup: ["text"] });
+  Log.putUnit(s, { k: "q", sec: 0, i: 2, type: "predict" });
+  Log.setRating(log, "s1", "groups");
+  var m = Log.metrics(log);
+  assert.deepEqual(m.sentences, { total: 5, observed: 4, undetermined: 1, independent: 2, firstTry: 1 });
+  assert.deepEqual(m.miss, { cofre: 1 });
+  assert.deepEqual(m.questions.comprehension, { alone: { ok: 1, n: 1 }, supported: { ok: 0, n: 0 } });
+  assert.deepEqual(m.questions.vocab, { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 1 } });
+  assert.deepEqual(m.ratings, [{ id: "s1", day: "2026-1-5", rating: "groups" }]);
+});
+
+test("metrics: excluye anuladas, filtra textos nuevos y no falla con datos raros", function () {
+  var log = filled(["a", "b"], 1);
+  Log.setVoid(log, "a", true);
+  log.sessions[1].first = false;
+  log.sessions[1].units.push(null, { k: "q" });
+  assert.equal(Log.metrics(log).questions.comprehension.alone.n, 1);
+  assert.equal(Log.metrics(log, { onlyFirst: true }).questions.comprehension.alone.n, 0);
+  assert.equal(Log.metrics(null).sentences.total, 0);
+});
+
+test("skillOf", function () {
+  assert.equal(Log.skillOf("spellfix"), "spelling");
+  assert.equal(Log.skillOf("wordimage"), "vocab");
+  assert.equal(Log.skillOf("detector"), "comprehension");
+});
+
+test("isNewStory y metrics no fallan con datos dañados o de otra versión", function () {
+  assert.equal(Log.isNewStory({ log: { v: 2, sessions: {} } }, "a"), true);
+  assert.equal(Log.isNewStory({ practice: { sessions: [null] } }, "a"), true);
+  assert.equal(Log.isNewStory({ practice: { sessions: {} } }, "a"), true);
+  assert.equal(Log.metrics({ sessions: {} }).sentences.total, 0);
+  var log = { v: 1, sessions: [{ id: "x", units: [{ k: "s", src: "asr", miss: "cofre" }] }] };
+  assert.deepEqual(Log.metrics(log).miss, {});
+});
+
+test("una historia abierta no vuelve a ser nueva al recortar su sesión", function () {
+  var g = {}, log = Log.ensureLog(g);
+  Log.startSession(log, INFO);
+  Log.startSession(log, Object.assign({}, INFO, { id: "s2", story: "b" }));
+  Log.prune(log);
+  assert.deepEqual(ids(log), ["s2"]);
+  assert.equal(Log.isNewStory(g, "a"), false);
+  assert.equal(Log.isNewStory(g, "c"), true);
+});

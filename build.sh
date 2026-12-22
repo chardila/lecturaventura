@@ -30,6 +30,7 @@ OUT=index.html
   cat src/tasks.js
   cat src/voice.js
   cat src/calendar.js
+  cat src/reading-log.js
   cat src/app.js
   echo '</script>'
   echo '</body>'

@@ -29,6 +29,7 @@ OUT=index.html
   cat src/library.js
   cat src/tasks.js
   cat src/voice.js
+  cat src/calendar.js
   cat src/app.js
   echo '</script>'
   echo '</body>'

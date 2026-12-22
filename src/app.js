@@ -115,23 +115,17 @@
   }
 
   /* ---------- Datum / Missionen / Streak ---------- */
-  function todayKey() { var d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
-  function weekKey() {
-    var d = new Date(); var onejan = new Date(d.getFullYear(),0,1);
-    var week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay()+1)/7);
-    return d.getFullYear()+"-W"+week;
-  }
+  function todayKey() { return Calendar.dayKey(new Date()); }
   function ensureDailyState() {
     var day = todayKey();
     if (state.mission.day !== day) {
       // Streak-Pflege: nur fortführen, wenn gestern gespielt
       if (state.lastPlayed) {
-        var diff = (new Date(day) - new Date(state.lastPlayed)) / 86400000;
-        if (diff > 1.5) state.streak = 0;
+        if (Calendar.daysBetween(state.lastPlayed, day) > 1) state.streak = 0;
       }
       state.mission = { day: day, read: false, correct: 0, finished: false };
     }
-    if (state.week.id !== weekKey()) state.week = { id: weekKey(), count: 0 };
+    state.week = Calendar.currentWeek(state.week, state.lastPlayed, new Date());
   }
 
   /* ---------- Belohnungen / Level ---------- */

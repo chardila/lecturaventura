@@ -60,7 +60,7 @@ No se guarda modelo de dispositivo ni navegador.
 | `n` | intentos con resultado |
 | `out` | resultado (tabla de abajo) |
 | `src` | `asr` o `button` |
-| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `model` (palabra modelada), `easy` (texto fácil) |
+| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `model` (palabra modelada). La práctica no ofrece texto fácil |
 | `miss` | palabras que se modelaron |
 | `ms` | tiempo de escucha (§4.5) |
 
@@ -83,8 +83,8 @@ El botón «Ya la leímos» no dice quién lo pulsó ni cómo se leyó; por eso 
 | `sec`, `i`, `h` | como arriba |
 | `type` | tipo de actividad (de él sale la habilidad: comprensión, ortografía, vocabulario) |
 | `level` | `literal`, `inferential` o ausente (**no determinado** hasta la entrega 4.1) |
-| `ok` | acertó al primer intento; ausente en «predecir» |
-| `sup` | `text` (volvió al texto), `hint` (abrió la pista), `easy` |
+| `ok` | acertó al primer intento (en el detector, al primer toque); ausente en «predecir» |
+| `sup` | `text` (volvió al texto), `hint` (abrió la pista), `easy` (texto fácil, solo en lectura silenciosa) |
 
 No se guarda el tiempo de respuesta: no se quiere premiar la rapidez.
 
@@ -127,7 +127,7 @@ Reglas:
 
 ## 6. Observación del adulto
 
-Al terminar una práctica, una pregunta opcional y omisible, en la zona de padres: **«¿Cómo sonó?»** — palabra por palabra / en grupos de palabras / con expresión.
+Al revisar una sesión de práctica en la zona de padres, una pregunta opcional y omisible: **«¿Cómo sonó?»** — palabra por palabra / en grupos de palabras / con expresión.
 
 Es la única vía para la expresión y las pausas, que la app no puede medir. La escala es propia y no está validada: no es un instrumento de evaluación.
 

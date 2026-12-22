@@ -5,6 +5,7 @@ var Profiles = (function () {
   var STORE_VERSION = 2;
   var SAVE_KEY = "lecturaventura.save.v2";
   var LEGACY_KEY = "lecturaventura.save.v1";
+  var BACKUP_PREFIX = SAVE_KEY + ".copia.";
   var MAX_PROFILES = 8;
   var NAME_MAX = 20;
   var AVATARS = ["🦊", "🐙", "🐼", "🦁", "🐸", "🐵",
@@ -69,6 +70,39 @@ var Profiles = (function () {
       if (np && store.profiles.length < MAX_PROFILES) store.profiles.push(np);
     });
     return store;
+  }
+
+  // ¿Leer `raw` con parseStore perdería algo? (ilegible, de una versión más nueva o con entradas descartadas)
+  function isDamaged(raw) {
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return true; }
+    if (!isObj(data) || !Array.isArray(data.profiles) || data.version > STORE_VERSION) return true;
+    if (data.profiles.length > MAX_PROFILES) return true;
+    return data.profiles.some(function (p) { return !normalizeProfile(p) || (p.game !== undefined && !isObj(p.game)); });
+  }
+
+  function backupKeys(storage) {
+    var out = [], i, k;
+    for (i = 0; i < storage.length; i++) { k = storage.key(i); if (k && k.indexOf(BACKUP_PREFIX) === 0) out.push(k); }
+    return out;
+  }
+
+  // Lee la tienda sin arriesgar datos: lo dañado se copia antes; si no se puede copiar, `writable` es false.
+  function loadStore(storage) {
+    var raw;
+    try { raw = storage.getItem(SAVE_KEY); } catch (e) { return { store: emptyStore(), damaged: false, writable: false }; }
+    var res = { store: parseStore(raw), damaged: raw !== null && isDamaged(raw), writable: true };
+    if (res.damaged) {
+      try {
+        if (!backupKeys(storage).some(function (k) { return storage.getItem(k) === raw; }))
+          storage.setItem(BACKUP_PREFIX + Date.now(), raw);
+      } catch (e) { res.writable = false; }
+    }
+    return res;
+  }
+
+  function removeBackups(storage) {
+    try { backupKeys(storage).forEach(function (k) { storage.removeItem(k); }); } catch (e) {}
   }
 
   function findProfile(store, id) {
@@ -172,7 +206,7 @@ var Profiles = (function () {
   var api = {
     STORE_VERSION: STORE_VERSION, SAVE_KEY: SAVE_KEY, LEGACY_KEY: LEGACY_KEY,
     MAX_PROFILES: MAX_PROFILES, NAME_MAX: NAME_MAX, AVATARS: AVATARS, SETTING_KEYS: SETTING_KEYS,
-    emptyStore: emptyStore, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
+    emptyStore: emptyStore, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
     addProfile: addProfile, updateProfile: updateProfile, deleteProfile: deleteProfile,
     resetProgress: resetProgress, resetAll: resetAll, toState: toState, applyState: applyState,
     makeLock: makeLock, checkLock: checkLock, defaultUiLang: defaultUiLang

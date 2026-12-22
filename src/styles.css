@@ -279,6 +279,7 @@ p { margin: 0 0 .8em; }
 
 .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: .8rem; font-weight: 800; color: var(--c-primary); }
 .muted { color: var(--c-ink-soft); }
+.data-warning { border: 3px solid var(--c-accent); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
 .hidden { display: none !important; }
 .spacer { height: 18px; }
 .confetti { position: fixed; top: -10px; font-size: 1.4rem; pointer-events: none; z-index: 80; animation: fall 2.2s linear forwards; }

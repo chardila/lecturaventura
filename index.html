@@ -3796,7 +3796,18 @@ var Practice = (function () {
     }).slice(0, n);
   }
 
-  function isFluent(helped, total) { return total > 0 && helped / total <= 0.2; }
+  // `unverified`: palabras avanzadas con un adulto, sin escucharlas; pesan como las que necesitaron ayuda.
+  function isFluent(helped, words, unverified) {
+    var skipped = unverified || 0, total = words + skipped;
+    return total > 0 && (helped + skipped) / total <= 0.2;
+  }
+
+  // Cierra una frase: solo la que se escuchó (`heard`) suma palabras y tiempo de lectura.
+  function tallySentence(s, words, heard) {
+    if (heard) { s.words += words; s.readMs += s.sentMs; }
+    else s.unverified += words;
+    s.sentMs = 0;
+  }
 
   function storyWords(story, lang) {
     var n = 0;
@@ -3883,6 +3894,7 @@ var Practice = (function () {
     mergeDifficult: mergeDifficult,
     topDifficult: topDifficult,
     isFluent: isFluent,
+    tallySentence: tallySentence,
     orderStoriesByWords: orderStoriesByWords,
     unlockedStoryIds: unlockedStoryIds,
     _stripAccents: stripAccents
@@ -4951,7 +4963,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
       html += '<p class="eyebrow pulse">\uD83D\uDDFA\ufe0f ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
     if (session.mode === "practice") {
-      html += '<p class="muted">' + t("parentWpm") + ': ' + Practice.wordsPerMinute(session.words, session.readMs) + '</p>';
+      if (session.words) html += '<p class="muted">' + t("parentWpm") + ': ' + Practice.wordsPerMinute(session.words, session.readMs) + '</p>';
       if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">\uD83D\uDD0A ' + t("practiceReviewBtn") + '</button>';
     }
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
@@ -5035,13 +5047,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
       correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
       adapt: 0, easyText: false, elapsed: 0, surpriseUsed: false, timer: null,
-      sents: [], sn: 0, sentDone: 0, attempt: 0, helped: [], rereads: 0, readMs: 0,
+      sents: [], sn: 0, sentDone: 0, attempt: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0, modeling: null
     };
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
     if (resume && resume.storyId === storyId && resume.si < info.story.sections.length) {
-      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone"].forEach(function (k) {
+      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
@@ -5063,6 +5075,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
   function renderPracticeSentence() {
     stopPracticeListening();
     session.misses = 0;
+    session.sentMs = 0;
     if (session.sn >= session.sents.length) { session.phase = "tasks"; session.ti = 0; renderTask(); return; }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
     var words = sent.split(" ").map(function (wd) { return '<span class="pw">' + wd + '</span>'; }).join(" ");
@@ -5149,9 +5162,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
     var r = Practice.alignReading(sent, heardText);
     var act = Practice.decideNext(session.attempt + 1, r);
     if (act === "again") { clearMarks(); setMsg(t("practiceNoHear")); return; }
-    session.readMs += Date.now() - session.listenStart;
+    session.sentMs += Date.now() - session.listenStart;
     markWords(r);
-    if (act === "accept") { completeSentence(); return; }
+    if (act === "accept") { completeSentence(true); return; }
     if (act === "reread") {
       session.attempt++; session.rereads++;
       setMsg(t("practiceReread"));
@@ -5160,8 +5173,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
     startModeling(r);
   }
 
-  function completeSentence() {
-    session.words += Practice.normalizeWords(session.sents[session.sn]).length;
+  function completeSentence(heard) {
+    Practice.tallySentence(session, Practice.normalizeWords(session.sents[session.sn]).length, heard);
     session.sentDone++;
     session.modeling = null;
     setMsg('🌟 ' + randomPraise());
@@ -5198,7 +5211,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
     var m = session.modeling;
     if (m.i + 1 < m.words.length) { renderPracticeModel(m.words, m.i + 1); return; }
     session.helped = session.helped.concat(m.words);
-    completeSentence();
+    completeSentence(true);                 // al modelado solo se llega tras escuchar la frase
   }
 
   function practiceNext() {
@@ -5224,7 +5237,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
     ensurePractice();
     state.practice.resume = {
       storyId: session.story.id, si: session.si, sn: session.sn,
-      words: session.words, readMs: session.readMs, helped: session.helped.slice(), rereads: session.rereads,
+      words: session.words, readMs: session.readMs, unverified: session.unverified, helped: session.helped.slice(), rereads: session.rereads,
       correct: session.correct, answered: session.answered, sentDone: session.sentDone
     };
     save(); renderHome(); show("screen-home");
@@ -5240,7 +5253,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
     });
     p.sessions = p.sessions.slice(0, 60);
     p.difficult = Practice.mergeDifficult(p.difficult, session.helped);
-    if (Practice.isFluent(session.helped.length, session.words) && p.fluentDone.indexOf(session.story.id) < 0)
+    if (Practice.isFluent(session.helped.length, session.words, session.unverified) && p.fluentDone.indexOf(session.story.id) < 0)
       p.fluentDone.push(session.story.id);
     p.resume = null;
   }
@@ -5602,7 +5615,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
       else {
         html += '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentWpm") + ' \u00b7 ' + t("parentHelped") + '</strong></div>';
         ps.slice(0, 8).forEach(function (p) {
-          html += '<div class="row"><span>' + p.date + '</span><strong>' + p.wpm + ' \u00b7 ' + p.helped + '</strong></div>';
+          html += '<div class="row"><span>' + p.date + '</span><strong>' + (p.wpm || '\u2014') + ' \u00b7 ' + p.helped + '</strong></div>';
         });
       }
     }
@@ -5882,7 +5895,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
         break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-adult-next":
-        if (session && session.mode === "practice") { if (session.modeling) modelAdvance(); else completeSentence(); }
+        if (session && session.mode === "practice") { if (session.modeling) modelAdvance(); else completeSentence(false); }
         break;
       case "practice-pause-save": savePracticePause(); break;
       case "practice-pause-go": renderPracticeSentence(); break;

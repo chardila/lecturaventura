@@ -152,3 +152,22 @@ test("skillOf", function () {
   assert.equal(Log.skillOf("wordimage"), "vocab");
   assert.equal(Log.skillOf("detector"), "comprehension");
 });
+
+test("isNewStory y metrics no fallan con datos dañados o de otra versión", function () {
+  assert.equal(Log.isNewStory({ log: { v: 2, sessions: {} } }, "a"), true);
+  assert.equal(Log.isNewStory({ practice: { sessions: [null] } }, "a"), true);
+  assert.equal(Log.isNewStory({ practice: { sessions: {} } }, "a"), true);
+  assert.equal(Log.metrics({ sessions: {} }).sentences.total, 0);
+  var log = { v: 1, sessions: [{ id: "x", units: [{ k: "s", src: "asr", miss: "cofre" }] }] };
+  assert.deepEqual(Log.metrics(log).miss, {});
+});
+
+test("una historia abierta no vuelve a ser nueva al recortar su sesión", function () {
+  var g = {}, log = Log.ensureLog(g);
+  Log.startSession(log, INFO);
+  Log.startSession(log, Object.assign({}, INFO, { id: "s2", story: "b" }));
+  Log.prune(log);
+  assert.deepEqual(ids(log), ["s2"]);
+  assert.equal(Log.isNewStory(g, "a"), false);
+  assert.equal(Log.isNewStory(g, "c"), true);
+});

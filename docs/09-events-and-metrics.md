@@ -1,6 +1,6 @@
 # 09 — Eventos y métricas (entrega 2.1)
 
-**Estado:** aprobado el 22 de diciembre de 2026, con las propuestas de §10. No hay código todavía. La implementación son las entregas 2.2 a 2.4.
+**Estado:** aprobado el 22 de diciembre de 2026, con las propuestas de §10. La implementación son las entregas 2.2 a 2.4.
 
 Las marcas `evidence-supported`, `design-choice` y `product-hypothesis` son las de `docs/CLAUDE.md`. **«Propuesta»** señala lo que decidí al redactar y se puede cambiar.
 
@@ -30,7 +30,7 @@ Se guardan totales (`stats`), las últimas 12 sesiones (`history`) y un resumen 
 
 ## 4. Qué se registra
 
-Dentro de cada perfil, en `game.log = { v: 1, sessions: [] }`. El perfil queda implícito (no se repite `profileId`).
+Dentro de cada perfil, en `game.log = { v: 1, sessions: [], seen: {} }`. El perfil queda implícito (no se repite `profileId`). `seen` guarda qué historias se han abierto, para que `first` siga siendo cierto cuando se borran sesiones antiguas (§7).
 
 ### 4.1 Sesión
 

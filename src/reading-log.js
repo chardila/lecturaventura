@@ -26,18 +26,20 @@ var ReadingLog = (function () {
     s = { id: info.id, story: info.story, lang: info.lang, mode: info.mode, day: info.day,
       first: info.first, asr: info.asr, done: false, "void": false, rating: null, units: [] };
     log.sessions.push(s);
+    if (!isObj(log.seen)) log.seen = {};     // sobrevive al recorte de sesiones
+    log.seen[info.story] = true;
     return s;
   }
 
   // También cuenta lo leído antes de que existiera el registro.
   function isNewStory(game, storyId) {
-    var p = game.practice || {};
-    var sessions = (game.log && game.log.sessions) || [];
-    return !(sessions.some(function (s) { return isObj(s) && s.story === storyId; }) ||
-      (game.finished && game.finished[storyId]) ||
-      (p.sessions || []).some(function (s) { return s.storyId === storyId; }) ||
-      (p.resumes && p.resumes[storyId]) ||
-      (p.resume && p.resume.storyId === storyId));
+    var p = game.practice || {}, log = game.log || {};
+    function has(list, key) {
+      return Array.isArray(list) && list.some(function (x) { return isObj(x) && x[key] === storyId; });
+    }
+    return !((log.seen && log.seen[storyId]) || has(log.sessions, "story") ||
+      (game.finished && game.finished[storyId]) || has(p.sessions, "storyId") ||
+      (p.resumes && p.resumes[storyId]) || (p.resume && p.resume.storyId === storyId));
   }
 
   // FNV-1a de 32 bits: basta para saber si el texto de una frase cambió.
@@ -119,7 +121,7 @@ var ReadingLog = (function () {
       sentences: { total: 0, observed: 0, undetermined: 0, independent: 0, firstTry: 0 },
       miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
     };
-    ((log && log.sessions) || []).forEach(function (s) {
+    (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
       if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
       if (s.rating) out.ratings.push({ id: s.id, day: s.day, rating: s.rating });
       s.units.forEach(function (u) {
@@ -133,7 +135,7 @@ var ReadingLog = (function () {
             t.independent++;
             if (u.out === "first") t.firstTry++;
           }
-          (u.miss || []).forEach(function (w) {
+          (Array.isArray(u.miss) ? u.miss : []).forEach(function (w) {
             out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
           });
         } else if (u.k === "q" && typeof u.ok === "boolean") {

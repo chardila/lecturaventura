@@ -123,7 +123,18 @@ var Practice = (function () {
     }).slice(0, n);
   }
 
-  function isFluent(helped, total) { return total > 0 && helped / total <= 0.2; }
+  // `unverified`: palabras avanzadas con un adulto, sin escucharlas; pesan como las que necesitaron ayuda.
+  function isFluent(helped, words, unverified) {
+    var skipped = unverified || 0, total = words + skipped;
+    return total > 0 && (helped + skipped) / total <= 0.2;
+  }
+
+  // Cierra una frase: solo la que se escuchó (`heard`) suma palabras y tiempo de lectura.
+  function tallySentence(s, words, heard) {
+    if (heard) { s.words += words; s.readMs += s.sentMs; }
+    else s.unverified += words;
+    s.sentMs = 0;
+  }
 
   function storyWords(story, lang) {
     var n = 0;
@@ -210,6 +221,7 @@ var Practice = (function () {
     mergeDifficult: mergeDifficult,
     topDifficult: topDifficult,
     isFluent: isFluent,
+    tallySentence: tallySentence,
     orderStoriesByWords: orderStoriesByWords,
     unlockedStoryIds: unlockedStoryIds,
     _stripAccents: stripAccents

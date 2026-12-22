@@ -207,3 +207,22 @@ test("needsAdultHelp: un silencio espera al segundo intento", function () {
   assert.equal(Practice.needsAdultHelp("no-speech", 2), true);
   assert.equal(Practice.needsAdultHelp(null, 2), true);
 });
+
+test("tallySentence: una frase escuchada suma sus palabras y su tiempo", function () {
+  var s = { words: 10, readMs: 5000, unverified: 0, sentMs: 2000 };
+  Practice.tallySentence(s, 4, true);
+  assert.deepEqual(s, { words: 14, readMs: 7000, unverified: 0, sentMs: 0 });
+});
+
+test("tallySentence: «Ya la leímos» no suma palabras ni tiempo de lectura", function () {
+  var s = { words: 10, readMs: 5000, unverified: 0, sentMs: 2000 };
+  Practice.tallySentence(s, 4, false);
+  assert.deepEqual(s, { words: 10, readMs: 5000, unverified: 4, sentMs: 0 });
+});
+
+test("isFluent: lo que no se escuchó no cuenta como leído con fluidez", function () {
+  assert.equal(Practice.isFluent(0, 0, 113), false);
+  assert.equal(Practice.isFluent(0, 10, 100), false);
+  assert.equal(Practice.isFluent(0, 100, 10), true);      // un fallo suelto no bloquea
+  assert.equal(Practice.isFluent(15, 90, 10), false);     // ayuda y sin escuchar se suman
+});

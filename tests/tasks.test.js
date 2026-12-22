@@ -69,3 +69,16 @@ test("shuffleOptions: distribuye la respuesta correcta entre todas las posicione
     assert.ok(c > 0, "la posición " + pos + " nunca salió");
   });
 });
+
+var vocabTasks = [{ type: "vocab", word: "cofre", options: ["Una caja para tesoros", "Un barco"], answer: 0 }, { type: "quiz", options: ["a"], answer: 0 }];
+
+test("markVocab: la palabra se puede tocar, sin llevar su definición", function () {
+  var html = Tasks.markVocab("Hay un Cofre en la arena.", vocabTasks, function (x) { return x; });
+  assert.equal(html, 'Hay un <span class="vocab" data-vocab="cofre">Cofre</span> en la arena.');
+});
+
+test("markVocab: sin la palabra o sin tareas, el texto no cambia", function () {
+  var id = function (x) { return x; };
+  assert.equal(Tasks.markVocab("Nada aquí.", vocabTasks, id), "Nada aquí.");
+  assert.equal(Tasks.markVocab("Hay un cofre.", undefined, id), "Hay un cofre.");
+});

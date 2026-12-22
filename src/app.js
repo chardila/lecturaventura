@@ -393,7 +393,7 @@
     html += '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
       ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
       (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + t("easyOn") + '</span></div>' : '') +
-      '<div class="story-text">' + markVocab(sectionDisplayText(sec), sec) + '</div>';
+      '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div>';
 
     // Aktionsleiste: Vorlesen (nur Helfer-Modus dauerhaft sichtbar), Zeitjoker, Weiter
     html += '<div class="btn-row" style="margin-top:18px">';
@@ -408,19 +408,6 @@
 
     w.innerHTML = html;
     updateTimer();
-  }
-
-  // Vokabeln im Text anklickbar machen (Wortschatz-Impuls)
-  function markVocab(text, sec) {
-    var vocabTask = (sec.tasks || []).filter(function (x) { return x.type === "vocab"; });
-    vocabTask.forEach(function (vt) {
-      var word = loc(vt.word);
-      if (!word) return;
-      var re = new RegExp("(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
-      text = text.replace(re, '<span class="vocab" data-vocab="' + encodeURIComponent(word) +
-        '" data-def="' + encodeURIComponent(loc(vt.options)[vt.answer]) + '">$1</span>');
-    });
-    return text;
   }
 
   /* ---------- Aufgaben rendern (Multiple Choice 4–6) ---------- */
@@ -585,6 +572,9 @@
       fb.innerHTML = t("wrong") + (task.hint ? "<br>\uD83D\uDCA1 " + loc(task.hint) : "") + "<br>" + t("showAnswer");
       ding(false);
     }
+    // La definición aparece solo después de responder
+    if (task.type === "vocab")
+      fb.innerHTML += '<br><span class="muted">\uD83D\uDCAC ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
     // Sachwissen-Einschub
     if (task.fact) fb.innerHTML += '<br><span class="muted">\u2728 ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
@@ -1379,11 +1369,11 @@
       '<div class="spacer"></div><button class="btn primary big" data-act="discover">\uD83D\uDD04 ' + t("discover") + '</button>');
   }
 
-  function vocabSheet(word, def) {
+  function vocabSheet(word) {
     openSheet('<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDCAC ' + t("vocabTitle") + '</h2>' +
       '<div class="read-card" style="text-align:center"><div style="font-size:2.4rem">\uD83D\uDCDD</div>' +
-      '<h2>' + word + '</h2><p class="story-text">' + def + '</p>' +
+      '<h2>' + word + '</h2><p class="story-text">' + t("vocabAsk") + '</p>' +
       (session ? '<button class="btn ghost" data-act="speakword" data-w="' + encodeURIComponent(word) + '">\uD83D\uDD0A ' + t("readAloud") + '</button>' : '') +
       '</div><div class="spacer"></div><button class="btn primary big" data-act="close">' + t("gotIt") + '</button>');
   }
@@ -1555,7 +1545,7 @@
     if (tg.dataset.profile) { enterProfile(tg.dataset.profile); return; }
     // Vokabel angeklickt
     if (tg.dataset.vocab) {
-      vocabSheet(decodeURIComponent(tg.dataset.vocab), decodeURIComponent(tg.dataset.def));
+      vocabSheet(decodeURIComponent(tg.dataset.vocab));
       return;
     }
     // Práctica en voz alta: tarjeta de historia

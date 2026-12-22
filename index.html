@@ -436,6 +436,7 @@ const UI = {
     practiceReread: "Casi. Mira otra vez las palabras marcadas y léelas despacio.",
     practiceModel: "Escucha y repite:",
     practiceNoHear: "No te escuché. Inténtalo otra vez.",
+    practiceMicError: "Ahora no puedo escucharte. Puedes seguir leyendo con un adulto.",
     practiceUnsupported: "Este dispositivo todavía no puede escucharte. Puedes oír cada frase y leerla en voz alta con un adulto.",
     practiceDenied: "Necesito permiso para usar el micrófono. Pídele a un adulto que lo active.",
     practiceAdultNext: "Ya la leímos →",
@@ -3764,6 +3765,10 @@ var Practice = (function () {
     return attempt <= 1 ? "reread" : "model";
   }
 
+  // Que nadie se quede atascado: un fallo del micrófono ofrece la ayuda del adulto enseguida;
+  // un silencio, al segundo intento seguido.
+  function needsAdultHelp(err, misses) { return err === "other" || misses >= 2; }
+
   var PAUSE_AFTER_MS = 600000;
   function shouldOfferPause(elapsedMs) { return elapsedMs >= PAUSE_AFTER_MS; }
 
@@ -3870,6 +3875,7 @@ var Practice = (function () {
     phoneticKey: phoneticKey,
     alignReading: alignReading,
     decideNext: decideNext,
+    needsAdultHelp: needsAdultHelp,
     syllabify: syllabify,
     PAUSE_AFTER_MS: PAUSE_AFTER_MS,
     shouldOfferPause: shouldOfferPause,
@@ -3936,7 +3942,12 @@ var Recognizer = (function () {
       start: function () {
         if (active) return;
         active = true; lastFinal = "";
-        try { rec.start(); } catch (err) { active = false; if (opts.onError) opts.onError("other"); }
+        try { rec.start(); } catch (err) {
+          // Si no arranca, el navegador no lanzará onend: hay que cerrar el intento aquí.
+          active = false;
+          if (opts.onError) opts.onError("other");
+          if (opts.onEnd) opts.onEnd();
+        }
       },
       stop: function () {
         if (!active) return;
@@ -5051,6 +5062,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
 
   function renderPracticeSentence() {
     stopPracticeListening();
+    session.misses = 0;
     if (session.sn >= session.sents.length) { session.phase = "tasks"; session.ti = 0; renderTask(); return; }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
     var words = sent.split(" ").map(function (wd) { return '<span class="pw">' + wd + '</span>'; }).join(" ");
@@ -5103,6 +5115,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
         mine.rec = null;
         if (mic) mic.classList.remove("listening");
         if (err === "not-allowed") { setMsg(t("practiceDenied")); setHidden("#practice-adult", false); return; }
+        if (got && heard.trim()) mine.misses = 0;
+        else if (Practice.needsAdultHelp(err, ++mine.misses)) setHidden("#practice-adult", false);
+        if (!got && err === "other") {          // en el modelado, la palabra sigue a la vista
+          var m = mine.modeling;
+          setMsg(t("practiceMicError") + (m ? '<div class="practice-big">' + m.words[m.i] + '</div>' : ''));
+          return;
+        }
         if (mine.modeling) onModelResult(got ? heard : "");
         else onPracticeResult(got ? heard : "");
       }

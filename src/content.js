@@ -81,6 +81,7 @@ const UI = {
     practiceReread: "Casi. Mira otra vez las palabras marcadas y léelas despacio.",
     practiceModel: "Escucha y repite:",
     practiceNoHear: "No te escuché. Inténtalo otra vez.",
+    practiceMicError: "Ahora no puedo escucharte. Puedes seguir leyendo con un adulto.",
     practiceUnsupported: "Este dispositivo todavía no puede escucharte. Puedes oír cada frase y leerla en voz alta con un adulto.",
     practiceDenied: "Necesito permiso para usar el micrófono. Pídele a un adulto que lo active.",
     practiceAdultNext: "Ya la leímos →",

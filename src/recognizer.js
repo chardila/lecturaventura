@@ -49,7 +49,12 @@ var Recognizer = (function () {
       start: function () {
         if (active) return;
         active = true; lastFinal = "";
-        try { rec.start(); } catch (err) { active = false; if (opts.onError) opts.onError("other"); }
+        try { rec.start(); } catch (err) {
+          // Si no arranca, el navegador no lanzará onend: hay que cerrar el intento aquí.
+          active = false;
+          if (opts.onError) opts.onError("other");
+          if (opts.onEnd) opts.onEnd();
+        }
       },
       stop: function () {
         if (!active) return;

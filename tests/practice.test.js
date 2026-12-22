@@ -181,3 +181,29 @@ test("Recognizer", function () {
   assert.equal(Recognizer.create({}), fake);
   Recognizer.setFactory(null);
 });
+
+test("Recognizer: si start() falla, avisa el error y también el final", function () {
+  var Recognizer = require("../src/recognizer.js");
+  var events = [];
+  global.window = { SpeechRecognition: function () { this.start = function () { throw new Error("ocupado"); }; } };
+  Recognizer.setFactory(null);
+  try {
+    Recognizer.create({
+      lang: "es-CO",
+      onError: function (code) { events.push("error:" + code); },
+      onEnd: function () { events.push("end"); }
+    }).start();
+  } finally { delete global.window; }
+  assert.deepEqual(events, ["error:other", "end"]);
+});
+
+test("needsAdultHelp: un fallo del micrófono ofrece la ayuda enseguida", function () {
+  assert.equal(Practice.needsAdultHelp("other", 1), true);
+});
+
+test("needsAdultHelp: un silencio espera al segundo intento", function () {
+  assert.equal(Practice.needsAdultHelp("no-speech", 1), false);
+  assert.equal(Practice.needsAdultHelp(null, 1), false);
+  assert.equal(Practice.needsAdultHelp("no-speech", 2), true);
+  assert.equal(Practice.needsAdultHelp(null, 2), true);
+});

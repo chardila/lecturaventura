@@ -774,6 +774,7 @@
 
   function renderPracticeSentence() {
     stopPracticeListening();
+    session.misses = 0;
     if (session.sn >= session.sents.length) { session.phase = "tasks"; session.ti = 0; renderTask(); return; }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
     var words = sent.split(" ").map(function (wd) { return '<span class="pw">' + wd + '</span>'; }).join(" ");
@@ -826,6 +827,13 @@
         mine.rec = null;
         if (mic) mic.classList.remove("listening");
         if (err === "not-allowed") { setMsg(t("practiceDenied")); setHidden("#practice-adult", false); return; }
+        if (got && heard.trim()) mine.misses = 0;
+        else if (Practice.needsAdultHelp(err, ++mine.misses)) setHidden("#practice-adult", false);
+        if (!got && err === "other") {          // en el modelado, la palabra sigue a la vista
+          var m = mine.modeling;
+          setMsg(t("practiceMicError") + (m ? '<div class="practice-big">' + m.words[m.i] + '</div>' : ''));
+          return;
+        }
         if (mine.modeling) onModelResult(got ? heard : "");
         else onPracticeResult(got ? heard : "");
       }

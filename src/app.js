@@ -800,6 +800,16 @@
     stopSpeech();
   }
 
+  // Cierra el micrófono y descarta ese intento: para que no oiga el audio modelo ni cuente dos veces.
+  function cancelListening() {
+    var was = (session && session.rec) || (reviewState && reviewState.rec);
+    stopPracticeListening();
+    if (!was) return;
+    var mic = $("#practice-mic"); if (mic) mic.classList.remove("listening");
+    setMsg("");
+  }
+  function hearAloud(text) { cancelListening(); speak(text); }
+
   // Ilumina las palabras que ya se han oído mientras la niña lee (resultados parciales)
   function lightWords(interim) {
     if (!session || session.mode !== "practice" || session.modeling) return;
@@ -895,6 +905,7 @@
   }
   function renderPracticeModel(words, i) {
     session.modeling.i = i; session.modeling.tries = 0;
+    cancelListening();
     setMsg(t("practiceModel") + '<div class="practice-big">' + words[i] + '</div>');
     setHidden("#practice-adult", false);
     speak(words[i]);
@@ -1597,16 +1608,16 @@
       case "practice-listen": practiceListen(); break;
       case "practice-hear":
         if (session && session.mode === "practice")
-          speak(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
+          hearAloud(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
         break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-adult-next":
-        if (session && session.mode === "practice") { if (session.modeling) modelAdvance(); else completeSentence(false); }
+        if (session && session.mode === "practice") { cancelListening(); if (session.modeling) modelAdvance(); else completeSentence(false); }
         break;
       case "practice-pause-save": savePracticePause(); break;
       case "practice-pause-go": renderPracticeSentence(); break;
       case "practice-review": startReview(); break;
-      case "review-hear": if (reviewState) speak(reviewState.words[reviewState.i]); break;
+      case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
       case "review-listen": reviewListen(); break;
       case "quit": stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;

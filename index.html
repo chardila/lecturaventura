@@ -4564,8 +4564,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Voice;
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
         html += '<button class="card profile-tile" data-profile="' + esc(p.id) + '">' +
-          '<span class="profile-avatar">' + p.avatar + '</span><h3>' + esc(p.name) + '</h3>' +
-          '<p class="meta">\u2b50 ' + (p.game.stars || 0) + '</p></button>';
+          '<span class="profile-avatar">' + p.avatar + '</span><h3>' + esc(p.name) + '</h3></button>';
       });
       html += '</div>';
     }

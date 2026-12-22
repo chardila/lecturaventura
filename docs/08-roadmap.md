@@ -27,8 +27,8 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 0.1 Pruebas en cada PR | #9 |
 | 0.2 Proteger los datos guardados | #10 |
 | 1.1 Vocabulario sin revelar la respuesta | #11 |
-
-En ramas, sin publicar: **1.10** (`fix/oir-detiene-microfono`) y **1.13** (`fix/conservar-pausas`, encima de 1.10).
+| 1.10 «Oír la frase» y «Ya la leímos» cierran el micrófono | #12 |
+| 1.13 Las pausas de la práctica no se pierden | #13 |
 
 ## Fase 0 — Red de seguridad
 

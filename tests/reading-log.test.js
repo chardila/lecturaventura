@@ -117,3 +117,38 @@ test("setVoid y setRating", function () {
   Log.startSession(log, Object.assign({}, INFO, { id: "r", mode: "read" }));
   assert.equal(Log.setRating(log, "r", "words"), false);
 });
+
+test("metrics: cuenta desde los eventos, con lo no determinado aparte", function () {
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  var f = function (i, out, src, sup, miss) {
+    Log.putUnit(s, { k: "s", sec: 0, i: i, out: out, src: src, sup: sup, miss: miss });
+  };
+  f(0, "first", "asr", []); f(1, "reread", "asr", []); f(2, "first", "asr", ["audio"]);
+  f(3, "modeled", "asr", ["model"], ["cofre"]); f(4, "unknown", "button", []);
+  Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true });
+  Log.putUnit(s, { k: "q", sec: 0, i: 1, type: "vocab", ok: false, sup: ["text"] });
+  Log.putUnit(s, { k: "q", sec: 0, i: 2, type: "predict" });
+  Log.setRating(log, "s1", "groups");
+  var m = Log.metrics(log);
+  assert.deepEqual(m.sentences, { total: 5, observed: 4, undetermined: 1, independent: 2, firstTry: 1 });
+  assert.deepEqual(m.miss, { cofre: 1 });
+  assert.deepEqual(m.questions.comprehension, { alone: { ok: 1, n: 1 }, supported: { ok: 0, n: 0 } });
+  assert.deepEqual(m.questions.vocab, { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 1 } });
+  assert.deepEqual(m.ratings, [{ id: "s1", day: "2026-1-5", rating: "groups" }]);
+});
+
+test("metrics: excluye anuladas, filtra textos nuevos y no falla con datos raros", function () {
+  var log = filled(["a", "b"], 1);
+  Log.setVoid(log, "a", true);
+  log.sessions[1].first = false;
+  log.sessions[1].units.push(null, { k: "q" });
+  assert.equal(Log.metrics(log).questions.comprehension.alone.n, 1);
+  assert.equal(Log.metrics(log, { onlyFirst: true }).questions.comprehension.alone.n, 0);
+  assert.equal(Log.metrics(null).sentences.total, 0);
+});
+
+test("skillOf", function () {
+  assert.equal(Log.skillOf("spellfix"), "spelling");
+  assert.equal(Log.skillOf("wordimage"), "vocab");
+  assert.equal(Log.skillOf("detector"), "comprehension");
+});

@@ -296,3 +296,12 @@ test("importData: rechaza marcado HTML escondido en el progreso", function () {
   s.profiles[0].game.history = [{ title: "<img src=x onerror=alert(1)>" }];
   assert.equal(Profiles.importData(Profiles.exportData(s)).ok, false);
 });
+
+test("el registro de lectura sobrevive a guardar, exportar e importar, y se borra al reiniciar", function () {
+  var s = twoProfiles(), p = s.profiles[0];
+  p.game.log = { v: 1, sessions: [{ id: "x", units: [{ k: "r", sec: 0, sup: [] }] }] };
+  var st = Profiles.toState(p); Profiles.applyState(p, st);
+  assert.deepEqual(Profiles.importData(Profiles.exportData(s)).store.profiles[0].game.log, p.game.log);
+  Profiles.resetProgress(s, p.id);
+  assert.equal(p.game.log, undefined);
+});

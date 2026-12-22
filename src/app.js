@@ -68,11 +68,7 @@
   function fmt(str, n) { return String(str).replace("{n}", n); }
 
   /* ---------- Skill-Kategorie je Aufgabentyp (fuer Eltern-Report) ---------- */
-  function taskCategory(type) {
-    if (["missing", "syllable", "sentence", "spellfix"].indexOf(type) >= 0) return "spelling";
-    if (["vocab", "wordimage"].indexOf(type) >= 0) return "vocab";
-    return "comprehension";
-  }
+  function taskCategory(type) { return ReadingLog.skillOf(type); }
   function ensureStats() {
     if (!state.stats) state.stats = {};
     var s = state.stats;

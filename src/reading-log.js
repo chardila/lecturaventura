@@ -106,7 +106,48 @@ var ReadingLog = (function () {
     return true;
   }
 
+  function skillOf(type) {
+    if (["missing", "syllable", "sentence", "spellfix"].indexOf(type) >= 0) return "spelling";
+    if (["vocab", "wordimage"].indexOf(type) >= 0) return "vocab";
+    return "comprehension";
+  }
+
+  // Solo recuentos, nunca porcentajes: quien los muestra decide qué hacer sin datos.
+  function metrics(log, opts) {
+    function pair() { return { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } }; }
+    var out = {
+      sentences: { total: 0, observed: 0, undetermined: 0, independent: 0, firstTry: 0 },
+      miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
+    };
+    ((log && log.sessions) || []).forEach(function (s) {
+      if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
+      if (s.rating) out.ratings.push({ id: s.id, day: s.day, rating: s.rating });
+      s.units.forEach(function (u) {
+        if (!isObj(u)) return;
+        var alone = !(u.sup && u.sup.length);
+        if (u.k === "s") {
+          var t = out.sentences;
+          t.total++;
+          if (u.src === "asr") t.observed++; else t.undetermined++;
+          if (u.src === "asr" && alone && (u.out === "first" || u.out === "reread")) {
+            t.independent++;
+            if (u.out === "first") t.firstTry++;
+          }
+          (u.miss || []).forEach(function (w) {
+            out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
+          });
+        } else if (u.k === "q" && typeof u.ok === "boolean") {
+          var c = out.questions[skillOf(u.type)][alone ? "alone" : "supported"];
+          c.n++;
+          if (u.ok) c.ok++;
+        }
+      });
+    });
+    return out;
+  }
+
   return {
+    skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,
     ensureLog: ensureLog, startSession: startSession, isNewStory: isNewStory, hashText: hashText

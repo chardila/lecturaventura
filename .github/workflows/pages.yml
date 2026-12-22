@@ -20,9 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      # Publicar solo la app: nada de documentos, pruebas ni herramientas.
+      - name: Preparar el sitio
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r audio _site/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:

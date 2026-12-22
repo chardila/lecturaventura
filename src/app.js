@@ -1163,6 +1163,9 @@
         '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
     });
+    if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
+      html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🎤 ' + t("speechTitle") +
+        '</strong><p class="muted">' + t("speechNotice") + '</p></div>';
     html += voicesCardHtml();
     html += '<div class="spacer"></div><div class="practice-actions">' +
       (store.profiles.length >= Profiles.MAX_PROFILES

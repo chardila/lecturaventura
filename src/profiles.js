@@ -21,12 +21,20 @@ var Profiles = (function () {
 
   function emptyStore() { return { version: STORE_VERSION, lastLang: null, profiles: [] }; }
 
+  function emptyByType() { return { comprehension: { c: 0, n: 0 }, spelling: { c: 0, n: 0 }, vocab: { c: 0, n: 0 } }; }
+
+  // Antes «predecir» contaba como acierto. Esos totales no se pueden separar: se apartan y se empieza de cero.
+  function migrateScoring(stats) {
+    if (stats.scoring === 2) return;
+    stats.previous = { correct: stats.correct || 0, answered: stats.answered || 0, byType: stats.byType || emptyByType() };
+    stats.correct = 0; stats.answered = 0; stats.byType = emptyByType(); stats.scoring = 2;
+  }
+
   function defaultGame() {
     return {
       coins: 0, stars: 0, level: 1, xp: 0, streak: 0, lastPlayed: null,
       badges: {}, finished: {},
-      stats: { sessions: 0, correct: 0, answered: 0, words: 0, seconds: 0,
-        byType: { comprehension: { c: 0, n: 0 }, spelling: { c: 0, n: 0 }, vocab: { c: 0, n: 0 } } },
+      stats: { sessions: 0, correct: 0, answered: 0, words: 0, seconds: 0, scoring: 2, byType: emptyByType() },
       history: [],
       mission: { day: null, read: false, correct: 0, finished: false },
       week: { id: null, count: 0 },
@@ -206,7 +214,7 @@ var Profiles = (function () {
   var api = {
     STORE_VERSION: STORE_VERSION, SAVE_KEY: SAVE_KEY, LEGACY_KEY: LEGACY_KEY,
     MAX_PROFILES: MAX_PROFILES, NAME_MAX: NAME_MAX, AVATARS: AVATARS, SETTING_KEYS: SETTING_KEYS,
-    emptyStore: emptyStore, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
+    emptyStore: emptyStore, migrateScoring: migrateScoring, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
     addProfile: addProfile, updateProfile: updateProfile, deleteProfile: deleteProfile,
     resetProgress: resetProgress, resetAll: resetAll, toState: toState, applyState: applyState,
     makeLock: makeLock, checkLock: checkLock, defaultUiLang: defaultUiLang

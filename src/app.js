@@ -81,7 +81,7 @@
     if (s.answered == null) s.answered = 0;
     if (s.words == null) s.words = 0;
     if (s.seconds == null) s.seconds = 0;
-    if (!s.byType) s.byType = { comprehension: { c: 0, n: 0 }, spelling: { c: 0, n: 0 }, vocab: { c: 0, n: 0 } };
+    Profiles.migrateScoring(s);
     if (!state.history) state.history = [];
   }
 
@@ -543,17 +543,17 @@
     // "predict" hat answer:-1 => jede Antwort ist gültig (Vermutung zählt immer)
     var isOpen = view.answer < 0;
     var correct = isOpen || optIndex === view.answer;
-    session.answered++;
-    var cat = taskCategory(task.type);
-    if (state.stats.byType && state.stats.byType[cat]) { state.stats.byType[cat].n++; if (correct) state.stats.byType[cat].c++; }
+    if (!isOpen) {
+      var tally = state.stats.byType[taskCategory(task.type)];
+      session.answered++; state.stats.answered++; tally.n++;
+      if (correct) { session.correct++; state.stats.correct++; tally.c++; state.mission.correct++; }
+    }
 
     var fb = $("#fb");
     if (correct) {
       buttons[optIndex].classList.add("correct");
-      session.correct++;
       session.coins += COINS_CORRECT;
       session.adapt = Math.min(2, session.adapt + 1);   // adaptiv: schwerer
-      state.mission.correct++;
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
@@ -614,8 +614,7 @@
     var firstTime = !state.finished[session.story.id];
     state.finished[session.story.id] = true;
     addCoins(session.coins);
-    state.stats.sessions++; state.stats.correct += session.correct;
-    state.stats.answered += session.answered; state.stats.words += session.words;
+    state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
     if (!state.history) state.history = [];
     state.history.unshift({ date: todayKey(), world: session.world.id, title: loc(session.story.title),
@@ -1309,7 +1308,7 @@
   function parentSheet() {
     ensureStats();
     var st = state.stats;
-    var acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0;
+    var acc = st.answered ? Math.round(st.correct / st.answered * 100) + "%" : t("noData");
     var mins = Math.round((st.seconds || 0) / 60);
     var bt = st.byType;
 
@@ -1321,11 +1320,11 @@
     }
 
     // Schwaechsten Bereich finden (nur mit genug Daten) -> konkrete Empfehlung
-    var tip = t("focusGreat"), worst = null;
+    var tip = t("noData"), worst = null;          // sin datos no hay recomendación ni elogio
     [["comprehension", bt.comprehension, "focusReading"], ["spelling", bt.spelling, "focusSpelling"], ["vocab", bt.vocab, "focusVocab"]].forEach(function (c) {
       if (c[1].n >= 3) { var p = c[1].c / c[1].n; if (worst === null || p < worst.p) worst = { p: p, key: c[2] }; }
     });
-    if (worst && worst.p < 0.8) tip = t(worst.key);
+    if (worst) tip = t(worst.p < 0.8 ? worst.key : "focusGreat");
 
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
@@ -1336,7 +1335,7 @@
         '<span class="chip">' + t("level") + ' ' + state.level + '</span>' +
       '</div>' +
       '<div class="row"><span>' + t("sessions") + '</span><strong>' + st.sessions + '</strong></div>' +
-      '<div class="row"><span>' + t("accuracy") + '</span><strong>' + acc + '%</strong></div>' +
+      '<div class="row"><span>' + t("accuracy") + '</span><strong>' + acc + '</strong></div>' +
       '<div class="row"><span>' + t("wordsRead") + '</span><strong>' + st.words + '</strong></div>' +
       '<div class="row"><span>' + t("readingTime") + '</span><strong>' + mins + ' ' + t("minShort") + '</strong></div>' +
       '<div class="spacer"></div><h3>' + t("bySkill") + '</h3>' +

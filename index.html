@@ -3809,11 +3809,13 @@ var Practice = (function () {
   // Lo necesario para retomar una práctica a medias, o null si no hay nada que guardar.
   function snapshot(s) {
     if (s.done || !s.sentDone) return null;
-    var answers = s.phase === "tasks" && s.tasksBase ? s.tasksBase : s;   // las preguntas se repiten al volver
+    // Lo respondido ya está en el informe: se retoma en la primera pregunta sin responder.
+    var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
     return {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
-      correct: answers.correct, answered: answers.answered, sentDone: s.sentDone
+      correct: s.correct, answered: s.answered, sentDone: s.sentDone,
+      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed
     };
   }
 
@@ -4877,6 +4879,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
   }
 
   function renderTask() {
+    session.taskClosed = false;
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
     if (session.ti >= tasks.length) { nextSection(); return; }
@@ -4969,6 +4972,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
+      session.taskClosed = true; keepPractice();
     } else {
       btn.classList.remove("warm", "hot");
       btn.classList.add(dist === 1 ? "hot" : "warm");
@@ -5032,6 +5036,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
 
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
+    session.taskClosed = true; keepPractice();
     updateHudLive();
   }
 
@@ -5206,14 +5211,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
     if (resume && resume.si < info.story.sections.length) {
-      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
+      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified", "coins", "stars"].forEach(function (k) {
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
+      session.surpriseUsed = resume.surpriseUsed === true;
+      session.resumeTi = resume.ti || 0;
     }
     loadSents();
-    renderPracticeSentence();
     show("screen-session");
+    renderPracticeSentence();             // al retomar puede llevar directo al resultado
   }
 
   function practiceHead() {
@@ -5231,8 +5238,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
     session.sentClosed = false;
     session.sentMs = 0;
     if (session.sn >= session.sents.length) {
-      session.phase = "tasks"; session.ti = 0;
-      session.tasksBase = { correct: session.correct, answered: session.answered };
+      session.phase = "tasks"; session.ti = session.resumeTi || 0; session.resumeTi = 0;
       renderTask(); return;
     }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();

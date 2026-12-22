@@ -414,6 +414,7 @@
   }
 
   function renderTask() {
+    session.taskClosed = false;
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
     if (session.ti >= tasks.length) { nextSection(); return; }
@@ -506,6 +507,7 @@
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
+      session.taskClosed = true; keepPractice();
     } else {
       btn.classList.remove("warm", "hot");
       btn.classList.add(dist === 1 ? "hot" : "warm");
@@ -569,6 +571,7 @@
 
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
+    session.taskClosed = true; keepPractice();
     updateHudLive();
   }
 
@@ -743,14 +746,16 @@
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
     if (resume && resume.si < info.story.sections.length) {
-      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
+      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified", "coins", "stars"].forEach(function (k) {
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
+      session.surpriseUsed = resume.surpriseUsed === true;
+      session.resumeTi = resume.ti || 0;
     }
     loadSents();
-    renderPracticeSentence();
     show("screen-session");
+    renderPracticeSentence();             // al retomar puede llevar directo al resultado
   }
 
   function practiceHead() {
@@ -768,8 +773,7 @@
     session.sentClosed = false;
     session.sentMs = 0;
     if (session.sn >= session.sents.length) {
-      session.phase = "tasks"; session.ti = 0;
-      session.tasksBase = { correct: session.correct, answered: session.answered };
+      session.phase = "tasks"; session.ti = session.resumeTi || 0; session.resumeTi = 0;
       renderTask(); return;
     }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();

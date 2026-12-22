@@ -251,9 +251,17 @@ test("snapshot: una frase ya cerrada no se repite al volver", function () {
   assert.equal(Practice.snapshot(sess({ sentClosed: true })).sn, 2);
 });
 
-test("snapshot: a mitad de las preguntas no cuenta dos veces las respuestas", function () {
-  var r = Practice.snapshot(sess({ phase: "tasks", correct: 3, answered: 4, tasksBase: { correct: 2, answered: 2 } }));
-  assert.equal(r.correct, 2); assert.equal(r.answered, 2);
+test("snapshot: a mitad de las preguntas guarda la siguiente sin responder y lo ya contado", function () {
+  var base = { phase: "tasks", ti: 1, correct: 3, answered: 4, coins: 20, stars: 1, surpriseUsed: true };
+  var r = Practice.snapshot(sess(base));
+  assert.equal(r.ti, 1); assert.equal(r.correct, 3); assert.equal(r.answered, 4);
+  assert.equal(r.coins, 20); assert.equal(r.stars, 1); assert.equal(r.surpriseUsed, true);
+  base.taskClosed = true;                       // respondida, sin pulsar «Siguiente»
+  assert.equal(Practice.snapshot(sess(base)).ti, 2);
+});
+
+test("snapshot: leyendo no hay preguntas que saltar", function () {
+  assert.equal(Practice.snapshot(sess({ ti: 2, taskClosed: true })).ti, 0);
 });
 
 test("snapshot: nada que guardar sin avance o con la historia terminada", function () {

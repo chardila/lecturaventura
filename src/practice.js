@@ -106,11 +106,13 @@ var Practice = (function () {
   // Lo necesario para retomar una práctica a medias, o null si no hay nada que guardar.
   function snapshot(s) {
     if (s.done || !s.sentDone) return null;
-    var answers = s.phase === "tasks" && s.tasksBase ? s.tasksBase : s;   // las preguntas se repiten al volver
+    // Lo respondido ya está en el informe: se retoma en la primera pregunta sin responder.
+    var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
     return {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
-      correct: answers.correct, answered: answers.answered, sentDone: s.sentDone
+      correct: s.correct, answered: s.answered, sentDone: s.sentDone,
+      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed
     };
   }
 

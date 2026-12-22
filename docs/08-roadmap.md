@@ -24,8 +24,11 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Práctica sin atascos del micrófono (V-01, V-02, R-02, R-03) | #6 |
 | «Ya la leímos» no cuenta como lectura | #7 |
 | Documentación fundacional y auditoría | #8 |
+| 0.1 Pruebas en cada PR | #9 |
+| 0.2 Proteger los datos guardados | #10 |
+| 1.1 Vocabulario sin revelar la respuesta | #11 |
 
-En PR abiertos, sin publicar: **0.1** (`ci/pruebas-en-pr`), **0.2** (`fix/proteger-datos`) y **1.1** (`fix/vocabulario-sin-respuesta`, encima de 0.2).
+En ramas, sin publicar: **1.10** (`fix/oir-detiene-microfono`) y **1.13** (`fix/conservar-pausas`, encima de 1.10).
 
 ## Fase 0 — Red de seguridad
 

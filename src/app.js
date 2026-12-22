@@ -701,7 +701,7 @@
     if (!Array.isArray(p.sessions)) p.sessions = [];
     if (!p.difficult || typeof p.difficult !== "object") p.difficult = {};
     if (!Array.isArray(p.fluentDone)) p.fluentDone = [];
-    if (p.resume === undefined) p.resume = null;
+    Practice.migratePauses(p);
   }
   function storyWordCount(story) {
     var n = 0; story.sections.forEach(function (s) { n += countWords(loc(s.text)); }); return n;
@@ -716,12 +716,12 @@
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
       '<section><h1>🗣️ ' + t("practiceTitle") + '</h1><p class="muted">' + t("practiceIntro") + '</p>';
-    var res = state.practice.resume;
-    if (res && byId[res.storyId]) {
-      html += '<button class="card" data-practice-story="' + res.storyId + '" data-resume="1">' +
+    order.forEach(function (id) {
+      if (!state.practice.resumes[id] || !byId[id]) return;
+      html += '<button class="card" data-practice-story="' + id + '">' +
         '<span class="emoji">▶️</span><h3>' + t("practiceResume") + '</h3>' +
-        '<p class="meta">' + loc(byId[res.storyId].title) + '</p></button><div class="spacer"></div>';
-    }
+        '<p class="meta">' + loc(byId[id].title) + '</p></button><div class="spacer"></div>';
+    });
     html += '<div class="grid cards">';
     order.forEach(function (id) {
       var st = byId[id], unlocked = open.indexOf(id) >= 0, info = findStory(id);
@@ -739,9 +739,11 @@
   function loadSents() {
     session.sents = Practice.splitSentences(loc(session.story.sections[session.si].text));
   }
-  function startPractice(storyId, resume) {
+  function startPractice(storyId) {
     var info = findStory(storyId);
     if (!info) return;
+    ensurePractice();
+    var resume = state.practice.resumes[storyId];          // una historia a medias se retoma
     stopPracticeListening();
     session = {
       world: info.world, story: info.story, mode: "practice",
@@ -753,7 +755,7 @@
     };
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
-    if (resume && resume.storyId === storyId && resume.si < info.story.sections.length) {
+    if (resume && resume.si < info.story.sections.length) {
       ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
@@ -776,8 +778,13 @@
   function renderPracticeSentence() {
     stopPracticeListening();
     session.misses = 0;
+    session.sentClosed = false;
     session.sentMs = 0;
-    if (session.sn >= session.sents.length) { session.phase = "tasks"; session.ti = 0; renderTask(); return; }
+    if (session.sn >= session.sents.length) {
+      session.phase = "tasks"; session.ti = 0;
+      session.tasksBase = { correct: session.correct, answered: session.answered };
+      renderTask(); return;
+    }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
     var words = sent.split(" ").map(function (wd) { return '<span class="pw">' + wd + '</span>'; }).join(" ");
     var html = practiceHead() +
@@ -887,6 +894,7 @@
   function completeSentence(heard) {
     Practice.tallySentence(session, Practice.normalizeWords(session.sents[session.sn]).length, heard);
     session.sentDone++;
+    session.sentClosed = true;
     session.modeling = null;
     setMsg('🌟 ' + randomPraise());
     setHidden("#practice-mic", true); setHidden("#practice-adult", true);
@@ -927,7 +935,7 @@
   }
 
   function practiceNext() {
-    session.sn++; session.attempt = 0; session.modeling = null;
+    session.sn++; session.attempt = 0; session.modeling = null; session.sentClosed = false;
     var lastSection = session.si === session.story.sections.length - 1;
     if (!session.pauseOffered && Practice.shouldOfferPause(Date.now() - session.startedAt) &&
         !(lastSection && session.sn >= session.sents.length)) {
@@ -945,15 +953,16 @@
       '<div class="practice-actions"><button class="btn primary big" data-act="practice-pause-save">' + t("practicePauseSave") + '</button>' +
       '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>';
   }
-  function savePracticePause() {
+  // Guarda el avance de la historia en curso (al pausar o al salir con ✕).
+  function keepPractice() {
+    if (!session || session.mode !== "practice") return;
+    var snap = Practice.snapshot(session);
+    if (!snap) return;
     ensurePractice();
-    state.practice.resume = {
-      storyId: session.story.id, si: session.si, sn: session.sn,
-      words: session.words, readMs: session.readMs, unverified: session.unverified, helped: session.helped.slice(), rereads: session.rereads,
-      correct: session.correct, answered: session.answered, sentDone: session.sentDone
-    };
-    save(); renderHome(); show("screen-home");
+    state.practice.resumes[snap.storyId] = snap;
+    save();
   }
+  function savePracticePause() { keepPractice(); renderHome(); show("screen-home"); }
 
   function finishPracticeBookkeeping() {
     ensurePractice();
@@ -967,7 +976,8 @@
     p.difficult = Practice.mergeDifficult(p.difficult, session.helped);
     if (Practice.isFluent(session.helped.length, session.words, session.unverified) && p.fluentDone.indexOf(session.story.id) < 0)
       p.fluentDone.push(session.story.id);
-    p.resume = null;
+    delete p.resumes[session.story.id];          // las pausas de otras historias se conservan
+    session.done = true;
   }
 
   /* ---------- Repaso de palabras difíciles ---------- */
@@ -1562,7 +1572,7 @@
     // Práctica en voz alta: tarjeta de historia
     if (tg.dataset.practiceStory) {
       if (tg.dataset.practiceLocked) { toast("\uD83D\uDD12 " + t("practiceLocked")); return; }
-      startPractice(tg.dataset.practiceStory, tg.dataset.resume ? state.practice.resume : undefined);
+      startPractice(tg.dataset.practiceStory);
       return;
     }
     // Welt / Geschichte / Modus
@@ -1620,7 +1630,7 @@
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
       case "review-listen": reviewListen(); break;
-      case "quit": stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;
+      case "quit": keepPractice(); stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;
     }
   });
   document.addEventListener("keydown", function (e) {

@@ -478,7 +478,7 @@
       timerHtml() +
       '</div>';
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge("detector") + '</p>' +
-      '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
+      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
     html += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
@@ -1166,8 +1166,34 @@
         ? '<p class="muted">' + t("limitReached") + '</p>'
         : '<button class="btn primary" data-act="parents-new">＋ ' + t("newProfile") + '</button>') +
       (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
-      '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div></div>';
+      '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div>' +
+      '<div class="btn-row" style="justify-content:center;margin-top:14px">' +
+        (store.profiles.length ? '<button class="btn ghost" data-act="parents-export">\u2B07\uFE0F ' + t("exportProfiles") + '</button>' : '') +
+        '<button class="btn ghost" data-act="parents-import">\u2B06\uFE0F ' + t("importProfiles") + '</button></div>' +
+      '<input type="file" id="import-file" accept=".json,application/json" hidden></div>';
     parentsScreen(html);
+    $("#import-file").onchange = function () {
+      var file = this.files && this.files[0];
+      this.value = "";                                   // permite elegir otra vez el mismo archivo
+      if (file) file.text().then(importProfiles, function () { alert(t("importInvalid")); });
+    };
+  }
+
+  function exportProfiles() {
+    if (!confirm(t("exportWarning"))) return;
+    var url = URL.createObjectURL(new Blob([Profiles.exportData(store)], { type: "application/json" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = "lecturaventura-perfiles-" + todayKey() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);   // iPad puede preguntar antes de bajar
+  }
+
+  function importProfiles(text) {
+    if (!parentUnlocked) return;                         // se salió de la zona mientras se leía
+    var res = Profiles.importData(text);
+    if (!res.ok || !loaded.writable) { alert(t(res.ok ? "dataNotSaved" : "importInvalid")); return; }
+    if (store.profiles.length && !confirm(t("importConfirm"))) return;
+    store = res.store; persistStore(); renderParentsHome();
   }
 
   // Ejecuta fn con `state` sustituido temporalmente por el del perfil indicado (p. ej. para su informe)
@@ -1263,6 +1289,8 @@
       }
       return true;
     }
+    if (act === "parents-export") { exportProfiles(); return true; }
+    if (act === "parents-import") { $("#import-file").click(); return true; }
     if (act === "parents-reset-all") {
       if (confirm(t("confirmResetAll"))) {
         // El adulto pide borrar todo: se van también las copias y se vuelve a escribir.

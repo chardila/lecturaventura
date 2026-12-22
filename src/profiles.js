@@ -114,6 +114,28 @@ var Profiles = (function () {
     try { backupKeys(storage).forEach(function (k) { storage.removeItem(k); }); } catch (e) {}
   }
 
+  // Copia de seguridad que guarda el adulto. Lleva nombres y progreso, sin cifrar.
+  function exportData(store) { return JSON.stringify(store, null, 2); }
+
+  // El progreso se pinta como HTML en algunas pantallas: un archivo ajeno no puede traer marcado.
+  function hasMarkup(v) {
+    if (typeof v === "string") return v.indexOf("<") >= 0;
+    if (!v || typeof v !== "object") return false;
+    return Object.keys(v).some(function (k) { return hasMarkup(k) || hasMarkup(v[k]); });
+  }
+
+  // Todo o nada: {ok:true, store} solo si no se perdería ningún perfil.
+  function importData(text) {
+    var bad = { ok: false }, data, ids = {};
+    if (isDamaged(text)) return bad;
+    data = JSON.parse(text);
+    if (data.version !== STORE_VERSION || !data.profiles.length) return bad;
+    if (data.profiles.some(function (p) { return hasMarkup(p.game); })) return bad;
+    var store = parseStore(text);
+    if (store.profiles.some(function (p) { var seen = ids[p.id]; ids[p.id] = true; return seen || typeof p.id !== "string" || !p.id; })) return bad;
+    return { ok: true, store: store };
+  }
+
   function findProfile(store, id) {
     for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) return store.profiles[i];
     return null;
@@ -215,7 +237,7 @@ var Profiles = (function () {
   var api = {
     STORE_VERSION: STORE_VERSION, SAVE_KEY: SAVE_KEY, LEGACY_KEY: LEGACY_KEY,
     MAX_PROFILES: MAX_PROFILES, NAME_MAX: NAME_MAX, AVATARS: AVATARS, SETTING_KEYS: SETTING_KEYS,
-    emptyStore: emptyStore, migrateScoring: migrateScoring, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
+    emptyStore: emptyStore, exportData: exportData, importData: importData, migrateScoring: migrateScoring, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
     addProfile: addProfile, updateProfile: updateProfile, deleteProfile: deleteProfile,
     resetProgress: resetProgress, resetAll: resetAll, toState: toState, applyState: applyState,
     makeLock: makeLock, checkLock: checkLock, defaultUiLang: defaultUiLang

@@ -29,8 +29,12 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 1.1 Vocabulario sin revelar la respuesta | #11 |
 | 1.10 «Oír la frase» y «Ya la leímos» cierran el micrófono | #12 |
 | 1.13 Las pausas de la práctica no se pierden | #13 |
+| 1.4 Sin estrellas en «¿Quién juega?» | #14 |
+| 1.9 Semana y fechas | #15 |
+| 1.8 Aviso sobre la voz | #16 |
+| 1.7 Accesibilidad | #17 |
 
-En ramas, sin publicar y encadenadas: **1.4** (`feat/sin-estrellas-quien-juega`), **1.9** (`fix/semana-y-fechas`), **1.8** (`feat/aviso-voz`) y **1.7** (`fix/accesibilidad`).
+En ramas, sin publicar y encadenadas en este orden: **1.2**, **1.3**, **1.5**, **1.6**, **1.11**, **1.12** y **0.3**. Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
 ## Fase 0 — Red de seguridad
 

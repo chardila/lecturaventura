@@ -262,3 +262,37 @@ test("parseStore: apaga una vez el cronómetro de los perfiles anteriores", func
   first.timers = true;                        // el adulto lo vuelve a encender
   assert.equal(load(first).timers, true);
 });
+
+function twoProfiles() {
+  var s = Profiles.emptyStore();
+  var a = Profiles.addProfile(s, { name: "Uno", avatar: "🦊", lang: "es" }).profile;
+  Profiles.addProfile(s, { name: "Dos", avatar: "🐙", lang: "en" });
+  a.timers = true; a.game.stars = 4; a.game.practice = { sessions: [], resumes: { x: { storyId: "x", sn: 1 } } };
+  s.lastLang = "es";
+  return s;
+}
+
+test("exportar e importar: deja el mismo estado", function () {
+  var s = twoProfiles();
+  var res = Profiles.importData(Profiles.exportData(s));
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.store, s);
+});
+
+test("importData: rechaza lo que no sea una exportación completa y sana", function () {
+  var good = JSON.parse(Profiles.exportData(twoProfiles()));
+  function bad(change) { var d = JSON.parse(JSON.stringify(good)); change(d); return Profiles.importData(JSON.stringify(d)).ok; }
+  assert.equal(Profiles.importData("no es json").ok, false);
+  assert.equal(Profiles.importData("{}").ok, false);
+  assert.equal(bad(function (d) { d.profiles = []; }), false);
+  assert.equal(bad(function (d) { d.version = 3; }), false);
+  assert.equal(bad(function (d) { delete d.version; }), false);
+  assert.equal(bad(function (d) { d.profiles.push({ name: "" }); }), false);
+  assert.equal(bad(function (d) { d.profiles[1].id = d.profiles[0].id; }), false);
+});
+
+test("importData: rechaza marcado HTML escondido en el progreso", function () {
+  var s = twoProfiles();
+  s.profiles[0].game.history = [{ title: "<img src=x onerror=alert(1)>" }];
+  assert.equal(Profiles.importData(Profiles.exportData(s)).ok, false);
+});

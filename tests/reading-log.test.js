@@ -68,3 +68,52 @@ test("putUnit no duplica y rechaza tipos desconocidos", function () {
   assert.equal(Log.putUnit(s, { k: "z", sec: 0 }), false);
   assert.deepEqual(s.units, [{ k: "q", sec: 0, i: 0, type: "quiz", ok: false, sup: [] }, { k: "r", sec: 0, sup: [] }]);
 });
+
+function filled(ids, n) {
+  var log = Log.ensureLog({});
+  ids.forEach(function (id) {
+    var s = Log.startSession(log, Object.assign({}, INFO, { id: id }));
+    for (var i = 0; i < n; i++) Log.putUnit(s, { k: "q", sec: 0, i: i, type: "quiz", ok: true });
+  });
+  return log;
+}
+var ids = function (log) { return log.sessions.map(function (s) { return s.id; }); };
+
+test("prune borra sesiones enteras, las más antiguas primero", function () {
+  var log = filled(["a", "b", "c"], 4);
+  Log.prune(log, null, 9);
+  assert.deepEqual(ids(log), ["b", "c"]);
+  assert.equal(log.sessions[0].units.length, 4);
+});
+
+test("prune conserva la sesión en curso aunque sea la más antigua", function () {
+  var log = filled(["a", "b", "c"], 4);
+  Log.prune(log, "a", 9);
+  assert.deepEqual(ids(log), ["a", "c"]);
+});
+
+test("prune quita las sesiones vacías salvo la última y la en curso", function () {
+  var log = filled(["a", "b", "c", "d"], 0);
+  Log.prune(log, "b");
+  assert.deepEqual(ids(log), ["b", "d"]);
+});
+
+test("el límite de eventos cabe en 400 KB", function () {
+  assert.equal(Log.MAX_UNITS, 2000);
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  for (var i = 0; i < Log.MAX_UNITS; i++)
+    Log.putUnit(s, { k: "s", sec: 3, i: i, h: "a1b2c3d4", w: 14, n: 2, out: "modeled", src: "asr",
+      sup: ["audio", "model"], miss: ["mariposa", "cofre"], ms: 54000 });
+  assert.ok(JSON.stringify(log).length < 400 * 1024);
+});
+
+test("setVoid y setRating", function () {
+  var log = filled(["a"], 1);
+  assert.equal(Log.setVoid(log, "a", true), true);
+  assert.equal(log.sessions[0].void, true);
+  assert.equal(Log.setRating(log, "a", "groups"), true);
+  assert.equal(Log.setRating(log, "a", "rápido"), false);
+  assert.equal(Log.setRating(log, "zz", "words"), false);
+  Log.startSession(log, Object.assign({}, INFO, { id: "r", mode: "read" }));
+  assert.equal(Log.setRating(log, "r", "words"), false);
+});

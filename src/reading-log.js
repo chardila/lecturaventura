@@ -76,7 +76,38 @@ var ReadingLog = (function () {
     return true;
   }
 
+  var MAX_UNITS = 2000;
+  var RATINGS = ["words", "groups", "expressive"];
+
+  // Borra sesiones enteras, las más antiguas primero; nunca la que está en curso ni la última.
+  function prune(log, keepId, max) {
+    var limit = max === undefined ? MAX_UNITS : max;
+    function keep(s, i) { return s.id === keepId || i === log.sessions.length - 1; }
+    log.sessions = log.sessions.filter(function (s, i) { return s.units.length > 0 || keep(s, i); });
+    var total = log.sessions.reduce(function (n, s) { return n + s.units.length; }, 0);
+    log.sessions = log.sessions.filter(function (s, i) {
+      if (total <= limit || keep(s, i)) return true;
+      total -= s.units.length;
+      return false;
+    });
+  }
+
+  function setVoid(log, id, value) {
+    var s = findSession(log, id);
+    if (!s) return false;
+    s["void"] = !!value;
+    return true;
+  }
+
+  function setRating(log, id, rating) {
+    var s = findSession(log, id);
+    if (!s || s.mode !== "practice" || (rating !== null && RATINGS.indexOf(rating) < 0)) return false;
+    s.rating = rating;
+    return true;
+  }
+
   return {
+    MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,
     ensureLog: ensureLog, startSession: startSession, isNewStory: isNewStory, hashText: hashText
   };

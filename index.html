@@ -426,6 +426,11 @@ const UI = {
     viewReport: "Informe",
     resetProgress: "Borrar progreso",
     deleteProfile: "Eliminar jugador",
+    exportProfiles: "Exportar perfiles",
+    importProfiles: "Importar perfiles",
+    exportWarning: "El archivo contiene los nombres y el progreso de los perfiles, sin cifrar. Guárdalo en un lugar privado y no lo compartas. ¿Descargarlo?",
+    importConfirm: "Los perfiles del archivo sustituirán a todos los de este dispositivo. ¿Continuar?",
+    importInvalid: "Ese archivo no es una copia válida. No se ha cambiado nada.",
     resetAll: "Borrar todo",
     confirmDelete: "¿Eliminar a {name} y todo su progreso?",
     confirmResetProgress: "¿Borrar el progreso de {name}? Se conservan sus ajustes.",
@@ -616,6 +621,11 @@ const UI = {
     viewReport: "Report",
     resetProgress: "Reset progress",
     deleteProfile: "Delete player",
+    exportProfiles: "Export profiles",
+    importProfiles: "Import profiles",
+    exportWarning: "The file contains the profile names and progress, not encrypted. Keep it private and do not share it. Download it?",
+    importConfirm: "The profiles in the file will replace every profile on this device. Continue?",
+    importInvalid: "That file is not a valid backup. Nothing was changed.",
     resetAll: "Erase everything",
     confirmDelete: "Delete {name} and all their progress?",
     confirmResetProgress: "Reset {name}'s progress? Their settings stay.",
@@ -4130,6 +4140,28 @@ var Profiles = (function () {
     try { backupKeys(storage).forEach(function (k) { storage.removeItem(k); }); } catch (e) {}
   }
 
+  // Copia de seguridad que guarda el adulto. Lleva nombres y progreso, sin cifrar.
+  function exportData(store) { return JSON.stringify(store, null, 2); }
+
+  // El progreso se pinta como HTML en algunas pantallas: un archivo ajeno no puede traer marcado.
+  function hasMarkup(v) {
+    if (typeof v === "string") return v.indexOf("<") >= 0;
+    if (!v || typeof v !== "object") return false;
+    return Object.keys(v).some(function (k) { return hasMarkup(k) || hasMarkup(v[k]); });
+  }
+
+  // Todo o nada: {ok:true, store} solo si no se perdería ningún perfil.
+  function importData(text) {
+    var bad = { ok: false }, data, ids = {};
+    if (isDamaged(text)) return bad;
+    data = JSON.parse(text);
+    if (data.version !== STORE_VERSION || !data.profiles.length) return bad;
+    if (data.profiles.some(function (p) { return hasMarkup(p.game); })) return bad;
+    var store = parseStore(text);
+    if (store.profiles.some(function (p) { var seen = ids[p.id]; ids[p.id] = true; return seen || typeof p.id !== "string" || !p.id; })) return bad;
+    return { ok: true, store: store };
+  }
+
   function findProfile(store, id) {
     for (var i = 0; i < store.profiles.length; i++) if (store.profiles[i].id === id) return store.profiles[i];
     return null;
@@ -4231,7 +4263,7 @@ var Profiles = (function () {
   var api = {
     STORE_VERSION: STORE_VERSION, SAVE_KEY: SAVE_KEY, LEGACY_KEY: LEGACY_KEY,
     MAX_PROFILES: MAX_PROFILES, NAME_MAX: NAME_MAX, AVATARS: AVATARS, SETTING_KEYS: SETTING_KEYS,
-    emptyStore: emptyStore, migrateScoring: migrateScoring, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
+    emptyStore: emptyStore, exportData: exportData, importData: importData, migrateScoring: migrateScoring, loadStore: loadStore, removeBackups: removeBackups, BACKUP_PREFIX: BACKUP_PREFIX, defaultGame: defaultGame, parseStore: parseStore, findProfile: findProfile,
     addProfile: addProfile, updateProfile: updateProfile, deleteProfile: deleteProfile,
     resetProgress: resetProgress, resetAll: resetAll, toState: toState, applyState: applyState,
     makeLock: makeLock, checkLock: checkLock, defaultUiLang: defaultUiLang
@@ -5597,8 +5629,34 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
         ? '<p class="muted">' + t("limitReached") + '</p>'
         : '<button class="btn primary" data-act="parents-new">＋ ' + t("newProfile") + '</button>') +
       (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
-      '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div></div>';
+      '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div>' +
+      '<div class="btn-row" style="justify-content:center;margin-top:14px">' +
+        (store.profiles.length ? '<button class="btn ghost" data-act="parents-export">\u2B07\uFE0F ' + t("exportProfiles") + '</button>' : '') +
+        '<button class="btn ghost" data-act="parents-import">\u2B06\uFE0F ' + t("importProfiles") + '</button></div>' +
+      '<input type="file" id="import-file" accept=".json,application/json" hidden></div>';
     parentsScreen(html);
+    $("#import-file").onchange = function () {
+      var file = this.files && this.files[0];
+      this.value = "";                                   // permite elegir otra vez el mismo archivo
+      if (file) file.text().then(importProfiles, function () { alert(t("importInvalid")); });
+    };
+  }
+
+  function exportProfiles() {
+    if (!confirm(t("exportWarning"))) return;
+    var url = URL.createObjectURL(new Blob([Profiles.exportData(store)], { type: "application/json" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = "lecturaventura-perfiles-" + todayKey() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function importProfiles(text) {
+    if (!parentUnlocked) return;                         // se salió de la zona mientras se leía
+    var res = Profiles.importData(text);
+    if (!res.ok || !loaded.writable) { alert(t(res.ok ? "dataNotSaved" : "importInvalid")); return; }
+    if (store.profiles.length && !confirm(t("importConfirm"))) return;
+    store = res.store; persistStore(); renderParentsHome();
   }
 
   // Ejecuta fn con `state` sustituido temporalmente por el del perfil indicado (p. ej. para su informe)
@@ -5694,6 +5752,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
       }
       return true;
     }
+    if (act === "parents-export") { exportProfiles(); return true; }
+    if (act === "parents-import") { $("#import-file").click(); return true; }
     if (act === "parents-reset-all") {
       if (confirm(t("confirmResetAll"))) {
         // El adulto pide borrar todo: se van también las copias y se vuelve a escribir.

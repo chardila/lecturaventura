@@ -22,7 +22,8 @@ Seis historias originales de ~10 minutos, en español e inglés, en dos series q
 Botón **🗣️ Práctica en voz alta** en el mapa. La niña lee una historia frase por frase; la app la escucha y la corrige con suavidad (primero invita a releer; si falla otra vez, dice la palabra y ella la repite). Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
 - En el iPad: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
 - Si el navegador no puede escuchar (p. ej. Fire/Silk, Brave en Linux), la app avisa y permite oír cada frase y leerla con un adulto.
-- El informe de adultos (⚙️ → Informe) muestra las palabras con ayuda de las últimas prácticas. No muestra palabras por minuto: todavía no hay una medida válida.
+- El informe de adultos (⚙️ → Informe) muestra las palabras con ayuda de las últimas prácticas.
+- La zona de padres permite exportar los perfiles a un archivo (nombres y progreso, sin cifrar) e importarlos; importar sustituye a los del dispositivo. No muestra palabras por minuto: todavía no hay una medida válida.
 - Diseño: `docs/superpowers/specs/`; plan: `docs/superpowers/plans/`.
 
 ## Voces

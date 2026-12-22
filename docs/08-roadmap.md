@@ -33,8 +33,19 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 1.9 Semana y fechas | #15 |
 | 1.8 Aviso sobre la voz | #16 |
 | 1.7 Accesibilidad | #17 |
+| 1.2 Informe sin porcentajes engañosos | #18 |
+| 1.3 Cronómetro apagado por defecto | #19 |
+| 1.5 Volver al texto durante las preguntas | #20 |
+| 1.6 Dificultad a petición | #21 |
+| 1.11 Sin palabras por minuto para quien lee | #22 |
+| 1.12 Informe sin palabras por minuto | #23 |
+| 0.3 Exportar e importar perfiles | #24 |
 
-En ramas, sin publicar y encadenadas en este orden: **1.2**, **1.3**, **1.5**, **1.6**, **1.11**, **1.12** y **0.3**. Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
+Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
+
+En rama, sin publicar: corrección de las preguntas repetidas al retomar la práctica (`fix/preguntas-repetidas`).
+
+Sin probar en iPad: nada de lo anterior.
 
 ## Fase 0 — Red de seguridad
 

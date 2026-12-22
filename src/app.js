@@ -652,7 +652,6 @@
       html += '<p class="eyebrow pulse">\uD83D\uDDFA\ufe0f ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
     if (session.mode === "practice") {
-      if (session.words) html += '<p class="muted">' + t("parentWpm") + ': ' + Practice.wordsPerMinute(session.words, session.readMs) + '</p>';
       if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">\uD83D\uDD0A ' + t("practiceReviewBtn") + '</button>';
     }
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';

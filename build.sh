@@ -9,7 +9,7 @@ OUT=index.html
   echo '<html lang="es">'
   echo '<head>'
   echo '<meta charset="UTF-8">'
-  echo '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">'
+  echo '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">'
   echo '<meta name="apple-mobile-web-app-capable" content="yes">'
   echo '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
   echo '<meta name="theme-color" content="#ff7a3c">'

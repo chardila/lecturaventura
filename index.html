@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ff7a3c">
@@ -93,7 +93,7 @@ body { min-height: 100vh; }
 .screen.active { display: block; }
 .center-col { max-width: 760px; margin: 0 auto; }
 
-button, .btn { font-family: inherit; cursor: pointer; }
+button, .btn { font-family: inherit; cursor: pointer; touch-action: manipulation; }  /* sin zoom por doble toque */
 button:focus-visible, .btn:focus-visible, .mc:focus-visible {
   outline: 4px solid var(--c-accent); outline-offset: 3px;
 }
@@ -350,9 +350,9 @@ p { margin: 0 0 .8em; }
 </div>
 
 <!-- Bottom-Sheet fuer Einstellungen / Wortschatz / Eltern / Sammlung / Entdecken -->
-<div id="overlay" class="overlay"><div id="sheet" class="sheet"></div></div>
+<div id="overlay" class="overlay"><div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
 <!-- Belohnungs-Toast -->
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 /* ============================================================
    LecturAventura – Contenido e internacionalización
@@ -4525,6 +4525,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
   /* ---------- Theme / Lesbarkeit anwenden ---------- */
   function applyPrefs() {
     var root = document.documentElement;
+    root.lang = state.lang || "es";          // para lectores de pantalla y pronunciación
     root.setAttribute("data-theme", state.theme);
     root.setAttribute("data-readfont", state.readFont);
     var scale = state.readScale === "small" ? 0.9 : state.readScale === "large" ? 1.25 : 1.05;
@@ -4862,7 +4863,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
       html += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
     });
     html += '</div>';
-    html += '<div class="feedback" id="fb"></div>';
+    html += '<div class="feedback" id="fb" role="status"></div>';
     html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
     html += '</div>';
     w.innerHTML = html;
@@ -4903,7 +4904,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
     opts.forEach(function (o, i) {
       html += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
     });
-    html += '</div><div class="feedback" id="fb"></div>';
+    html += '</div><div class="feedback" id="fb" role="status"></div>';
     html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
     html += '</div>';
     w.innerHTML = html;
@@ -5705,8 +5706,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
      SHEETS: Einstellungen, Wortschatz, Sammlung, Eltern, Entdecken
      ============================================================ */
   var overlay = $("#overlay"), sheet = $("#sheet");
-  function openSheet(html) { sheet.innerHTML = html; overlay.classList.add("show"); }
-  function closeSheet() { overlay.classList.remove("show"); }
+  var sheetOpener = null;                   // adónde vuelve el foco al cerrar
+  function openSheet(html) {
+    if (!overlay.classList.contains("show")) sheetOpener = document.activeElement;
+    sheet.innerHTML = html;
+    var title = sheet.querySelector("h2"); if (title) title.id = "sheet-title";
+    overlay.classList.add("show");
+    $(".app").inert = true;                 // el foco no sale de la hoja
+    var first = sheet.querySelector("button"); if (first) first.focus();
+  }
+  function closeSheet() {
+    if (!overlay.classList.contains("show")) return;
+    overlay.classList.remove("show");
+    $(".app").inert = false;
+    if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
+    sheetOpener = null;
+  }
 
   function parentSheet() {
     ensureStats();
@@ -6047,6 +6062,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
     }
   });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSheet(); return; }
     if (e.key === "Enter" && e.target && e.target.id === "lock-answer") {
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }

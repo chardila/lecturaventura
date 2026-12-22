@@ -235,3 +235,20 @@ test("removeBackups: borrar todo también borra las copias", function () {
   Profiles.removeBackups(st);
   assert.equal(copies(st).length, 0); assert.equal(st.data.otra, "1");
 });
+
+test("migrateScoring: reinicia los aciertos mezclados una sola vez y guarda los anteriores", function () {
+  var by = { comprehension: { c: 3, n: 4 }, spelling: { c: 0, n: 0 }, vocab: { c: 1, n: 1 } };
+  var s = { sessions: 2, correct: 4, answered: 5, words: 100, seconds: 60, byType: by };
+  Profiles.migrateScoring(s);
+  assert.equal(s.answered, 0); assert.equal(s.correct, 0); assert.equal(s.byType.comprehension.n, 0);
+  assert.deepEqual(s.previous, { correct: 4, answered: 5, byType: by });
+  assert.equal(s.sessions, 2); assert.equal(s.words, 100);
+  s.answered = 3; Profiles.migrateScoring(s);
+  assert.equal(s.answered, 3);
+});
+
+test("migrateScoring: un perfil nuevo no se toca", function () {
+  var s = Profiles.defaultGame().stats;
+  Profiles.migrateScoring(s);
+  assert.equal(s.previous, undefined);
+});

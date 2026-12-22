@@ -92,6 +92,10 @@ var Practice = (function () {
     return attempt <= 1 ? "reread" : "model";
   }
 
+  // Que nadie se quede atascado: un fallo del micrófono ofrece la ayuda del adulto enseguida;
+  // un silencio, al segundo intento seguido.
+  function needsAdultHelp(err, misses) { return err === "other" || misses >= 2; }
+
   var PAUSE_AFTER_MS = 600000;
   function shouldOfferPause(elapsedMs) { return elapsedMs >= PAUSE_AFTER_MS; }
 
@@ -198,6 +202,7 @@ var Practice = (function () {
     phoneticKey: phoneticKey,
     alignReading: alignReading,
     decideNext: decideNext,
+    needsAdultHelp: needsAdultHelp,
     syllabify: syllabify,
     PAUSE_AFTER_MS: PAUSE_AFTER_MS,
     shouldOfferPause: shouldOfferPause,

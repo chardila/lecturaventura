@@ -41,3 +41,30 @@ test("hashText: estable ante espacios y distinta si cambia el texto", function (
   assert.equal(Log.hashText("  El sol   sale. "), Log.hashText("El sol sale."));
   assert.notEqual(Log.hashText("El sol sale."), Log.hashText("El sol sale!"));
 });
+
+function session() { return Log.startSession(Log.ensureLog({}), INFO); }
+
+test("sentenceOutcome", function () {
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 1 }), "first");
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2 }), "reread");
+  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2, modeled: true }), "modeled");
+  assert.equal(Log.sentenceOutcome({ src: "button", attempts: 0 }), "unknown");
+});
+
+test("putUnit guarda solo lo permitido: nada de transcripciones ni horas", function () {
+  var s = session();
+  assert.equal(Log.putUnit(s, { k: "s", sec: 0, i: 0, h: "0", w: 4, n: 1, out: "first", src: "asr",
+    sup: ["audio", "otra"], miss: [], ms: 900, heard: "lo dicho", at: 123 }), true);
+  assert.deepEqual(s.units[0], { k: "s", sec: 0, i: 0, h: "0", w: 4, n: 1, out: "first", src: "asr",
+    sup: ["audio"], miss: [], ms: 900 });
+});
+
+test("putUnit no duplica y rechaza tipos desconocidos", function () {
+  var s = session();
+  Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: false });
+  assert.equal(Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true }), false);
+  assert.equal(Log.putUnit(s, { k: "r", sec: 0 }), true);
+  assert.equal(Log.putUnit(s, { k: "r", sec: 0 }), false);
+  assert.equal(Log.putUnit(s, { k: "z", sec: 0 }), false);
+  assert.deepEqual(s.units, [{ k: "q", sec: 0, i: 0, type: "quiz", ok: false, sup: [] }, { k: "r", sec: 0, sup: [] }]);
+});

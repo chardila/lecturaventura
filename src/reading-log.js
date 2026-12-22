@@ -47,7 +47,37 @@ var ReadingLog = (function () {
     return ("0000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
+  function sentenceOutcome(r) {
+    if (r.modeled) return "modeled";
+    if (r.src === "button") return "unknown";
+    return r.attempts <= 1 ? "first" : "reread";
+  }
+
+  // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
+  var UNITS = {
+    s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "ms"], sup: ["audio", "model"] },
+    q: { fields: ["sec", "i", "h", "type", "level", "ok"], sup: ["text", "hint", "easy"] },
+    r: { fields: ["sec"], sup: ["audio", "easy"] }
+  };
+  var LEVELS = ["literal", "inferential"];
+
+  // Gana el primer evento de cada frase, pregunta o sección: retomar no duplica.
+  function putUnit(session, unit) {
+    var kind = UNITS.hasOwnProperty(unit.k) && UNITS[unit.k];
+    if (!kind) return false;
+    if (session.units.some(function (u) { return u && u.k === unit.k && u.sec === unit.sec && u.i === unit.i; })) return false;
+    var out = { k: unit.k };
+    kind.fields.forEach(function (f) {
+      if (unit[f] === undefined || (f === "level" && LEVELS.indexOf(unit[f]) < 0)) return;
+      out[f] = Array.isArray(unit[f]) ? unit[f].slice() : unit[f];
+    });
+    out.sup = (unit.sup || []).filter(function (x) { return kind.sup.indexOf(x) >= 0; });
+    session.units.push(out);
+    return true;
+  }
+
   return {
+    sentenceOutcome: sentenceOutcome, putUnit: putUnit,
     ensureLog: ensureLog, startSession: startSession, isNewStory: isNewStory, hashText: hashText
   };
 })();

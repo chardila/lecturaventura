@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Añadir a LecturAventura el modo "Práctica en voz alta": la niña lee una historia en voz alta frase por frase, la app la escucha en el iPad (Safari) y la corrige con suavidad, y los adultos ven su progreso.
+**Goal:** Añadir a LecturAventura el modo "Práctica en voz alta": quien practica lee una historia en voz alta frase por frase, la app la escucha en el iPad (Safari) y la corrige con suavidad, y los adultos ven su progreso.
 
 **Architecture:** La lógica pura (partir frases, comparar lo leído con lo esperado, métricas, desbloqueo) vive en `src/practice.js`, sin DOM y con pruebas en Node. `src/recognizer.js` envuelve el reconocimiento de voz del navegador. La interfaz se añade a `src/app.js` reutilizando el flujo de sesión existente (`startSession`, `renderTask`, `finishSession`) con un modo `"practice"` sin cronómetro.
 
@@ -18,7 +18,7 @@
 - Pausa ofrecida a los **10 minutos** (`600000` ms) de práctica.
 - Nunca decir "no" ni "mal", ni mostrar cuál fue el error en el primer intento; colores de aviso suaves (naranja claro, no rojo).
 - Ante la duda se **acepta** la palabra (permisivo): nunca penalizar por culpa del reconocedor.
-- La voz de la niña no se graba ni se envía a ningún sitio; todo en `localStorage`.
+- La voz de quien practica no se graba ni se envía a ningún sitio; todo en `localStorage`.
 - Sin dependencias nuevas, sin `package.json`. Tests: `node --test tests/`.
 - `src/content.js` es ahora **fuente editada a mano** (el generador usado antes no está en el repo).
 - Texto de la interfaz (español, claves nuevas de `UI.es`, valores exactos): ver Task 6.
@@ -178,7 +178,7 @@
 - Produces: `renderPracticeModel(words: string[], i: number)`; al terminar el modelado: la palabra se agrega a `session.helped` (palabras de la frase marcadas `ok:false`, limpias y en minúsculas con tildes) y se avanza a la siguiente frase; `session.attempt = 0` al cambiar de frase.
 
 - [ ] **Step 1: Write the failing check** (DevTools, fábrica falsa): frase `"El gato duerme en la cama."`; primer intento `__heard="el gato duerme en la casa"` → `#practice-msg` es `practiceReread`, `.pw.doubt` es solo la palabra `cama.`, y el texto **no** contiene "no" ni "mal"; segundo intento igual → aparece `practiceModel` + la palabra `cama`, y `speechSynthesis.speak` fue invocado con `"cama"` (espía); tras repetir (cualquier resultado o `practiceAdultNext`), avanza y `session.helped` contiene `"cama"`.
-- [ ] **Step 2: Implement** `"model"`: por cada palabra dudosa muestra `practiceModel` + la palabra grande, la dice con `speak`, y espera a que la niña la repita con 🎤 (cualquier resultado, o tras un segundo intento fallido, continúa; nunca se queda atascada).
+- [ ] **Step 2: Implement** `"model"`: por cada palabra dudosa muestra `practiceModel` + la palabra grande, la dice con `speak`, y espera a que quien practica la repita con 🎤 (cualquier resultado, o tras un segundo intento fallido, continúa; nunca se queda atascada).
 - [ ] **Step 3: Verify** el escenario anterior y que tras la frase siguiente `session.attempt === 0`.
 - [ ] **Step 4: Commit** `"Práctica: corrección en dos pasos con modelado"`
 
@@ -216,4 +216,4 @@
 - [ ] **Step 2: Implement** la sección en `parentSheet` (solo si hay prácticas; si no, `noData`). Actualizar `BACKLOG.md` (marcar hecho el modo "escucha y corrección suave" en su versión iPad; lo que sigue: Fire, audio modelo grabado/neuronal, inglés) y `README.md` (cómo usar el modo en el iPad).
 - [ ] **Step 3: Verify completo:** `node --test tests/` PASS; `bash build.sh`; recorrido manual en el navegador con la fábrica falsa de una historia completa (lectura, un modelado, pausa, cierre, repaso, informe); consola sin errores.
 - [ ] **Step 4: Commit y publicar:** `git add -A && git commit -m "Práctica en voz alta: informe para adultos y documentación"`; **no** hacer `git push` hasta que Carlos lo confirme.
-- [ ] **Step 5: Prueba real (Carlos, iPad):** abrir la página publicada, activar el dictado en Ajustes, aceptar el micrófono, leer una historia con su hija y anotar: ¿marca palabras bien leídas como dudosas? ¿tarda en responder? ¿el modelado suena claro? Esas notas alimentan el ajuste de umbrales de `alignReading`.
+- [ ] **Step 5: Prueba real (Carlos, iPad):** abrir la página publicada, activar el dictado en Ajustes, aceptar el micrófono, leer una historia acompañando a quien practica y anotar: ¿marca palabras bien leídas como dudosas? ¿tarda en responder? ¿el modelado suena claro? Esas notas alimentan el ajuste de umbrales de `alignReading`.

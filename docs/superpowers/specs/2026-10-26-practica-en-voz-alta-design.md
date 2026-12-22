@@ -4,28 +4,28 @@ Fecha: 2026-10-26 · Base: LecturAventura (HTML/CSS/JS puro, ya en español/ingl
 
 ## 1. Intención y por qué
 
-La hija de Carlos tiene 8 años y TDAH. Le gustan los libros y lee, pero lee **lento, casi palabra por palabra**, y cuando se apura **adivina palabras** (ve una imagen o las primeras letras y completa). Hoy un adulto la frena ("no es lo que leíste") para que vuelva atrás y lea con foco; eso la **frustra y la desanima** a leer en voz alta. Lo que sí la motiva es **leer historias**.
+La app está dirigida a lectores infantiles que ya leen, pero **lento, casi palabra por palabra**, y que con prisa pueden **adivinar palabras** (ven una imagen o las primeras letras y completan). Una corrección brusca puede **frustrar y desanimar** la lectura en voz alta. Las **historias** son un buen motivo para leer.
 
-La psicóloga recomendó leer en turnos, adulto primero y ella la misma frase después, para que imite la cadencia. Carlos quiere que la niña pueda **practicar sola, muchas veces**, con una app que la escuche y la corrija **con suavidad**, mientras él la acompaña solo al inicio (para explicarle la app y recoger qué mejorar).
+Se toma como apoyo la lectura en eco (primero el adulto o un audio, luego quien aprende lee la misma frase) para imitar la cadencia. Se busca que pueda **practicar sin ayuda, muchas veces**, con una app que escuche y corrija **con suavidad**, con un adulto acompañando solo al inicio.
 
 El objetivo de fondo es **fluidez y velocidad de lectura** sin matar las ganas de leer.
 
 ## 2. Qué se construye
 
-Un modo nuevo dentro de la app, **"Práctica en voz alta"**, donde la niña lee una historia en voz alta, **frase por frase**, y la app la escucha y le da retroalimentación suave.
+Un modo nuevo dentro de la app, **"Práctica en voz alta"**, donde quien practica lee una historia en voz alta, **frase por frase**, y la app la escucha y le da retroalimentación suave.
 
 La app ya tiene 15 historias (5 mundos, en español e inglés), con versión fácil de cada sección y preguntas de comprensión. Se **reutilizan**; el modo nuevo es una forma distinta de recorrerlas.
 
 ### 2.1 Flujo de una sesión (≈10 minutos)
 
-1. La niña elige una historia (las bloqueadas se desbloquean con progreso; ver 2.5).
+1. Quien practica elige una historia (las bloqueadas se desbloquean con progreso; ver 2.5).
 2. La app muestra **una frase a la vez**, en letra grande. Puede pulsar 🔊 para **oírla antes** de leerla.
 3. Pulsa 🎤 y lee en voz alta. Las palabras se **iluminan mientras las dice**.
 4. Resultado de la frase:
    - **Bien leída:** mensaje breve y positivo; pasa a la siguiente.
    - **Una o más palabras no coinciden (corrección tipo "C", decidida por Carlos):**
      - *Primer intento:* se marcan las palabras dudosas y se le invita a releer ("Casi. Mira otra vez esta palabra y léela despacio"). **No se dice cuál fue el error ni "no".**
-     - *Si vuelve a fallar:* la app **dice la palabra** (voz) y la niña la **repite**; luego sigue.
+     - *Si vuelve a fallar:* la app **dice la palabra** (voz) y quien practica la **repite**; luego sigue.
 5. Al terminar cada sección (≈3 frases) se mantienen las **preguntas de comprensión** que ya existen, como cierre.
 6. **Sin cronómetro visible ni comodines de tiempo** en este modo. Sí hay una **barra de progreso** de la historia.
 7. A los ~10 minutos, si va a mitad de una historia, la app le **ofrece pausar y guardar dónde iba** (sin que parezca un fallo).
@@ -35,11 +35,11 @@ La app ya tiene 15 historias (5 mundos, en español e inglés), con versión fá
 
 - Reconocimiento de voz del navegador (Web Speech API) en español **es-CO**, **solo en el iPad/Safari**, que en las pruebas reconoció español y funcionó **sin internet**.
 - Se compara lo reconocido con la frase esperada **palabra por palabra**, ignorando mayúsculas, tildes y signos.
-- **Anti-objetivo clave:** el reconocimiento con voz de niña de 8 años se equivocará. Ante la duda se **acepta** la palabra. Nunca se debe marcar mal a la niña por un error del reconocedor. Los umbrales deben ser **permisivos** y ajustables.
+- **Anti-objetivo clave:** el reconocimiento con voz infantil se equivocará. Ante la duda se **acepta** la palabra. Nunca se debe marcar mal a quien practica por un error del reconocedor. Los umbrales deben ser **permisivos** y ajustables.
 
 ### 2.3 Palabras difíciles
 
-- La app anota, por sesión, las palabras que necesitaron relectura o ayuda, especialmente **palabras largas y de sílabas complejas** (donde Carlos dice que se confunde).
+- La app anota, por sesión, las palabras que necesitaron relectura o ayuda, especialmente **palabras largas y de sílabas complejas**.
 - Al final propone un **repaso corto** con esas palabras (por ejemplo separadas en sílabas y luego completas) y las guarda para volver a aparecer.
 
 ### 2.4 Medir si funciona
@@ -53,28 +53,28 @@ Premios que Carlos pidió: **desbloquear más historias**, y de forma gradual **
 ## 3. Metas, no metas y anti-metas
 
 **Metas**
-- Que la niña practique sola, con gusto, ~10 minutos por sesión, muchas veces.
+- Que quien practica practique sola, con gusto, ~10 minutos por sesión, muchas veces.
 - Que vuelva atrás y lea lo que dice el texto en vez de adivinar.
 - Medir progreso de fluidez de forma visible para los adultos.
 
 **No metas (por ahora)**
 - No funciona en la tablet **Fire** (Silk no tiene motor de reconocimiento; las pruebas lo confirmaron). Ver sección 5.
-- Sin cuentas ni servidor; nada de grabar ni enviar la voz de la niña a ningún lado.
+- Sin cuentas ni servidor; nada de grabar ni enviar la voz de quien practica a ningún lado.
 - No se crea contenido nuevo de historias en esta fase.
 - El modo no se ofrece en inglés (reconocimiento y práctica solo en español).
-- No sustituye el acompañamiento de la psicóloga ni de los padres.
+- No sustituye el acompañamiento de los padres ni de profesionales.
 
 **Anti-metas (se considera fallo aunque técnicamente funcione)**
 - Que algo suene a regaño o a "no" (tono, texto, colores de error agresivos).
 - Presión de tiempo visible (cronómetros, comodines) en este modo.
 - Marcar mal una palabra bien leída por culpa del reconocedor.
 - Que se atasque sin salida en una palabra.
-- Que la niña termine adivinando por una imagen (el modo no debe apoyarse en ilustraciones que revelen el texto).
+- Que quien practica termine adivinando por una imagen (el modo no debe apoyarse en ilustraciones que revelen el texto).
 
 ## 4. Restricciones
 
 - Sitio estático (HTML/CSS/JS puro), publicado en GitHub Pages: https://chardila.github.io/lecturaventura/ . Sin servidor.
-- Dispositivo objetivo de la niña en esta fase: **iPad (Safari)**. El iPad Pro M1 de Carlos es el equipo real de pruebas.
+- Dispositivo objetivo de quien practica en esta fase: **iPad (Safari)**. El iPad Pro M1 de Carlos es el equipo real de pruebas.
 - Se mantiene el estilo del código existente (JS sin frameworks, `src/` + `bash build.sh` genera `index.html`).
 - La voz modelo ("oír la frase" y "decir la palabra") usa **voces del sistema del iPad** en esta fase.
 - Idioma del modo nuevo: **solo español (es-CO)** por ahora (decidido por Carlos). La app sigue funcionando en español e inglés; el modo "Práctica en voz alta" no aparece en inglés hasta una fase futura.
@@ -83,7 +83,7 @@ Premios que Carlos pidió: **desbloquear más historias**, y de forma gradual **
 
 - La unidad de práctica son **historias**, no frases sueltas (la motivan).
 - Corrección **C**: primero invitar a releer; si falla otra vez, decir la palabra y que la repita.
-- Sesiones de ~**10 minutos** (su límite de atención).
+- Sesiones cortas, de ~**10 minutos**.
 - Practicará en el **iPad** por ahora. La Fire queda para más adelante.
 - Audio modelo a futuro: primero voz neuronal generada y empaquetada; luego grabaciones de Carlos.
 - Premios: desbloquear más historias, más largas.
@@ -113,6 +113,6 @@ Premios que Carlos pidió: **desbloquear más historias**, y de forma gradual **
 
 ## 8. Riesgos abiertos
 
-- La precisión del reconocimiento con voces infantiles en es-CO es desconocida; hay que probarla con la niña real.
+- La precisión del reconocimiento con voces infantiles en es-CO es desconocida; hay que probarla con quien practica real.
 - La calidad de la voz del iPad como modelo de "cadencia" puede ser baja frente a una voz humana.
 - Fire sin solución todavía (candidatos: app Android con Vosk, o usar iPad).

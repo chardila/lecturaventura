@@ -4,10 +4,10 @@ Fecha: 2026-10-26 · Base: LecturAventura (HTML/CSS/JS puro, español/inglés, p
 
 ## 1. Intención y por qué
 
-Hoy LecturAventura guarda **una sola partida** para todo el dispositivo: estrellas, monedas, historias terminadas, estadísticas, idioma, tamaño de letra, tema y la práctica en voz alta. Carlos tiene dos hijos con necesidades distintas:
+Hoy LecturAventura guarda **una sola partida** para todo el dispositivo: estrellas, monedas, historias terminadas, estadísticas, idioma, tamaño de letra, tema y la práctica en voz alta. Varios niños que comparten dispositivo pueden tener necesidades distintas:
 
-- Su **hija** (8 años, TDAH) lee despacio y es para quien se construye el sitio. Practica en español, con la práctica en voz alta.
-- Su **hijo** lee muy bien y debería poder usar la app en **inglés**.
+- Quien lee despacio practica en español, con la práctica en voz alta.
+- Quien lee con soltura puede usar la app en **inglés**.
 
 Además Carlos quiere compartir el sitio con otros padres, y muchos tendrán varios hijos pequeños. Por eso la solución debe ser **general**, no hecha a la medida de dos niños.
 
@@ -58,7 +58,7 @@ Un perfil nunca ve ni modifica el progreso de otro.
 **Metas**
 - Dos niños (o más) comparten una tablet con progreso y ajustes totalmente separados.
 - Un padre que no conoce el proyecto crea sus perfiles en pocos minutos sin ayuda.
-- Carlos puede dar a su hijo inglés y a su hija español sin tocar nada más.
+- Se puede dar inglés a un perfil y español a otro sin tocar nada más.
 
 **No metas (por ahora)**
 - **Historias nuevas y más largas**, sobre todo en inglés: es un proyecto aparte que sigue a este. Aquí solo se deja lista la estructura para que cada perfil use su idioma.
@@ -88,7 +88,7 @@ Un perfil nunca ve ni modifica el progreso de otro.
 - La pantalla «¿Quién juega?» se muestra siempre.
 - **Todos** los ajustes los decide el padre.
 - Se empieza **sin perfiles** (no se migra la partida actual) y debe haber forma de **resetear o limpiar** perfiles.
-- El idioma es del perfil: el hijo en inglés, la hija en español.
+- El idioma es del perfil: uno puede usar inglés y otro español.
 - Pensado también para otros padres con varios hijos.
 
 ## 6. Mi criterio (para que Carlos lo revise)

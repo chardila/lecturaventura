@@ -4,26 +4,26 @@ Fecha: 2026-10-27 · Base: LecturAventura (HTML/CSS/JS puro, español/inglés, p
 
 ## 1. Intención y por qué
 
-Las 15 historias actuales son cortas (unas 5 secciones de ~6 frases) y se acaban pronto. Carlos tiene dos hijos con necesidades distintas:
+Las 15 historias actuales son cortas (unas 5 secciones de ~6 frases) y se acaban pronto. Se consideran dos perfiles de lectura:
 
-- Su **hija** (8 años, TDAH) lee despacio, casi palabra por palabra. Aguanta unos 10 minutos leyendo en voz alta. Le gustan *Chloe y su unicornio*, *Ana Kadabra* y *Marcus Pocus*.
-- Su **hijo** (6 años) lee muy bien para su edad y disfruta libros largos, como *El diario de Greg*. También le gustan *Ana Kadabra* y *Marcus Pocus*.
+- **Lectura pausada:** lee despacio, casi palabra por palabra; conviene un texto de unos 10 minutos en voz alta.
+- **Lectura avanzada:** lee muy bien y disfruta libros largos.
 
-Ambos están aprendiendo inglés. Carlos quiere que cada uno tenga **historias largas de verdad, con las que se enganche**, como los libros de serie que ya le gustan, y que se lean de **una sentada de unos 10 minutos**. Carlos también quiere compartir el sitio con otros padres, así que lo nuevo no debe depender de sus hijos concretos.
+Se busca que cada perfil tenga **historias largas de verdad, con las que se enganche**, como libros de serie, y que se lean de **una sentada de unos 10 minutos**.
 
 ## 2. Qué se construye
 
 ### 2.1 Seis historias nuevas, en dos series, en español y en inglés
 
-Tres historias por serie, cada una escrita **directamente en español y en inglés** (adaptando los chistes, no traduciendo palabra por palabra). Son **originales**: se inspiran en el espíritu de los libros que les gustan, pero no copian personajes ni tramas (tienen derechos de autor). *(Mi decisión.)*
+Tres historias por serie, cada una escrita **directamente en español y en inglés** (adaptando los chistes, no traduciendo palabra por palabra). Son **originales**: se inspiran en el espíritu de series infantiles conocidas, pero no copian personajes ni tramas (tienen derechos de autor). *(Mi decisión.)*
 
-**Serie 1: Mili y Nubi (para la hija, unas 300–400 palabras cada una).**
+**Serie 1: Mili y Nubi (lectura pausada, unas 300–400 palabras cada una).**
 Mili tiene 8 años, es curiosa y algo despistada. Nubi es una nubecita traviesa y cariñosa que cambia de forma según su ánimo: se vuelve corazón cuando está feliz, se pone gris y llovizna cuando se pone nerviosa. Los acompañan Tomás (mejor amigo de Mili) y la abuela Rosa.
 1. *Nubi llega a casa.* Mili encuentra una nubecita atascada en su ventana. Nubi se esconde y llovizna dentro del cuarto de los nervios. Mili descubre que, cantándole bajito, se calma, y juntas hacen un arcoíris en la pared.
 2. *Nubi va al colegio.* Nubi se cuela en la mochila. Mili la esconde toda la mañana mientras Nubi imita un lápiz, un borrador y un globo. La profesora la descubre y, en vez de enojarse, la deja ayudar en la clase de ciencias.
 3. *El regalo de Tomás.* Es el cumpleaños de Tomás y hace calor. Nubi quiere regalarle algo y hace nevar copos de colores solo sobre el pastel. Tomás pide un deseo y la fiesta se vuelve una nevada de helado.
 
-**Serie 2: Dani Mala Pata (para el hijo, unas 800–1.200 palabras cada una).**
+**Serie 2: Dani Mala Pata (lectura avanzada, unas 800–1.200 palabras cada una).**
 Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, lo mal (y a veces bien) que le ha ido, con exageración («el peor día de la historia de los días»). Lo acompañan su hermanita Lola (4 años, que siempre sabe más de lo que parece), su amigo Beto y su perro Croqueta, un desastre con buena intención.
 1. *El truco de magia.* Dani se apunta al concurso de talentos del colegio con un truco que ensayó mil veces. Todo sale mal, Croqueta se roba el sombrero y el público se muere de risa. Terminan ganando como dúo cómico.
 2. *El hámster del salón.* Le toca cuidar al hámster de la clase el fin de semana y desaparece. Dani, Lola y Beto lo buscan por toda la casa con planes cada vez más ridículos hasta que lo encuentran en el lugar más inesperado.
@@ -33,15 +33,15 @@ Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, l
 
 ### 2.2 Tono y reglas de escritura
 
-- **Nada de miedo ni de tristeza fuerte** *(decidido por Carlos: ambos niños son sensibles).* Se permite suspenso suave de curiosidad que se resuelve bien. Los problemas son de humor y mala suerte, nunca de peligro real. Cada historia termina en positivo.
+- **Nada de miedo ni de tristeza fuerte** *(decidido por Carlos: tono apto para niños sensibles).* Se permite suspenso suave de curiosidad que se resuelve bien. Los problemas son de humor y mala suerte, nunca de peligro real. Cada historia termina en positivo.
 - **Serie con protagonista fijo** *(decidido por Carlos).* Cada historia se entiende sola, pero la segunda y la tercera retoman personajes y detalles de las anteriores.
-- **Para la hija:** frases cortas, vocabulario conocido y alguna palabra nueva apoyada por el contexto. Que nada la haga sentir que no puede. El inglés de su serie es igual de sencillo, porque aprende el idioma.
-- **Para el hijo:** el lenguaje es divertido y exagerado, con frases cortas y palabras que un niño de 6 años entienda, aunque la historia sea larga. El humor es de situaciones y de física (el perro, el hámster, la carpa), nada de ironía de adultos ni burlas. En inglés, igual de claro.
-- Sin ilustraciones que revelen el texto (por el hábito de adivinar de la niña).
+- **Para lectura pausada:** frases cortas, vocabulario conocido y alguna palabra nueva apoyada por el contexto. Que nada haga sentir que no se puede. El inglés de su serie es igual de sencillo, porque se está aprendiendo el idioma.
+- **Para lectura avanzada:** el lenguaje es divertido y exagerado, con frases cortas y palabras que un niño pequeño entienda, aunque la historia sea larga. El humor es de situaciones y de física (el perro, el hámster, la carpa), nada de ironía de adultos ni burlas. En inglés, igual de claro.
+- Sin ilustraciones que revelen el texto (para no favorecer que se adivine el texto).
 
 ### 2.3 Largo y partes
 
-- «Una sentada de ~10 minutos» *(decidido por Carlos)*. Para la hija son unas **300–400 palabras** leídas en voz alta; para el hijo, unas **800–1.200 palabras** *(cálculo mío; Carlos aprobó el largo del hijo)*.
+- «Una sentada de ~10 minutos» *(decidido por Carlos)*. Para lectura pausada son unas **300–400 palabras** leídas en voz alta; para lectura avanzada, unas **800–1.200 palabras** *(cálculo mío; Carlos aprobó el largo de lectura avanzada)*.
 - Cada historia se parte en **secciones de unas 150–250 palabras**, con **una o dos preguntas de comprensión al final de cada sección** *(mi propuesta)*. Los tipos de pregunta son los que ya existen (comprensión, predecir, vocabulario, etc.), y el autor escoge los que mejor encajen con lo ocurrido en esa parte *(Carlos: «de todo tipo»)*.
 - Estas historias tienen **menos actividades por sección que las cortas**, para que se sigan leyendo de una sentada. No llevan las diez actividades de las cortas.
 
@@ -57,10 +57,10 @@ Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, l
 ## 3. Metas, no metas y anti-metas
 
 **Metas**
-- Cada hijo tiene tres historias largas de una serie que le dan ganas de leer la siguiente.
+- Cada perfil tiene tres historias largas de una serie que le dan ganas de leer la siguiente.
 - Una historia se lee en unos 10 minutos.
 - Los dos pueden leerlas en español y en inglés.
-- Un padre que no conoce el proyecto elige qué ve cada hijo en pocos minutos.
+- Un padre que no conoce el proyecto elige qué ve cada hijo o hija en pocos minutos.
 
 **No metas (por ahora)**
 - Más de seis historias.
@@ -70,11 +70,11 @@ Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, l
 - Capítulos que se continúen varios días dentro de una misma historia (cada historia se lee de una vez).
 
 **Anti-metas** (se considera fallo aunque técnicamente funcione)
-- Que algo asuste, entristezca mucho o desanime, sobre todo a la hija.
-- Que las historias de la hija le resulten largas o difíciles de leer en voz alta.
+- Que algo asuste, entristezca mucho o desanime, sobre todo a quien lee despacio.
+- Que las historias de lectura pausada resulten largas o difíciles de leer en voz alta.
 - Que parezcan copia de los libros en los que se inspiran.
 - Que una traducción literal suene torpe o pierda el chiste.
-- Que la hija o el hijo se encuentren con historias que su padre no eligió para ellos.
+- Que alguien se encuentre con historias que su padre no eligió para ese perfil.
 - Que se rompa lo que ya existe (progreso guardado, perfiles, historias cortas).
 
 ## 4. Restricciones
@@ -87,10 +87,10 @@ Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, l
 
 ## 5. Decisiones tomadas por Carlos
 
-- Seis historias, **tres para cada hijo**, empezando con pocas para probarlas antes de hacer más.
-- Gusto de la hija: *Chloe y su unicornio*, *Ana Kadabra*, *Marcus Pocus*. Gusto del hijo: *El diario de Greg*, *Ana Kadabra*, *Marcus Pocus*.
-- Una sentada de ~10 minutos; hijo de 6 años con largo 800–1.200 palabras.
-- Ambos idiomas para las seis; ambos aprenden inglés.
+- Seis historias, **tres por serie**, empezando con pocas para probarlas antes de hacer más.
+- Referencias de tono: series infantiles de magia, amistad y humor.
+- Una sentada de ~10 minutos; la serie para lectura avanzada tiene 800–1.200 palabras.
+- Ambos idiomas para las seis; pensadas para quien aprende inglés.
 - Sección propia, con elección del padre por perfil.
 - Preguntas de cualquier tipo al final de cada sección.
 - Serie con protagonista fijo.
@@ -120,4 +120,4 @@ Dani tiene 8 años y cuenta en primera persona, como un cuaderno de aventuras, l
 - La calidad de la escritura es el riesgo principal: un texto largo poco gracioso desengancha. Se mitiga revisando con Carlos y con los niños y ajustando.
 - El largo real depende de cada niño; los tiempos son estimados y habrá que ajustar tras probar.
 - Derechos de autor: las historias son originales, pero conviene no acercarse a tramas conocidas.
-- Los chistes de la serie del hijo pueden perder gracia en inglés si se adaptan mal.
+- Los chistes de la serie de lectura avanzada pueden perder gracia en inglés si se adaptan mal.

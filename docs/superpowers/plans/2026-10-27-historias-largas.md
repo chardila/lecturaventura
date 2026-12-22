@@ -16,8 +16,8 @@
 - Pruebas: `node --test tests/*.test.js` (Node 22 no acepta `tests/` solo).
 - Textos de interfaz en `UI.es` y `UI.en` de `src/content.js`.
 - Las historias son originales; el tono excluye miedo y tristeza fuerte: suspenso suave, finales positivos.
-- Serie *Mili y Nubi* (hija, 8 años): unas 300–400 palabras por historia, frases cortas, inglés igual de sencillo.
-- Serie *Dani Mala Pata* (hijo, 6 años): unas 800–1.200 palabras por historia, narrador Dani de 8 años, hermanita Lola de 4, amigo Beto, perro Croqueta; lenguaje corto y claro.
+- Serie *Mili y Nubi* (lectura pausada): unas 300–400 palabras por historia, frases cortas, inglés igual de sencillo.
+- Serie *Dani Mala Pata* (lectura avanzada): unas 800–1.200 palabras por historia, narrador Dani de 8 años, hermanita Lola de 4, amigo Beto, perro Croqueta; lenguaje corto y claro.
 - Cada sección termina con una o dos preguntas; solo tipos de opción múltiple ya existentes (no `detector`).
 - Perfiles existentes siguen funcionando: el campo nuevo `stories` tiene valor por defecto `"all"`.
 - Commit con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. **No hacer push sin que Carlos lo confirme.**
@@ -32,7 +32,7 @@
 
 ## Rulings del plan (decisiones mías sobre el diseño)
 
-- Las historias de Mili tienen 3 secciones de ~100–140 palabras, no de 150–250 como indica el diseño: con 300–400 palabras en total, secciones de 150–250 dejarían solo 2, y una niña que lee casi palabra por palabra aguanta mejor trozos más cortos.
+- Las historias de Mili tienen 3 secciones de ~100–140 palabras, no de 150–250 como indica el diseño: con 300–400 palabras en total, secciones de 150–250 dejarían solo 2, y quien lee casi palabra por palabra aguanta mejor trozos más cortos.
 - Las pruebas de largo, frases cortas y tono del Task 3 se comitean en rojo y se ponen en verde con cada historia; es intencional (TDD por historia).
 - La práctica en voz alta no exige el orden de la serie; solo el mapa lo exige (el diseño dice que la práctica funciona en cualquier historia en español).
 

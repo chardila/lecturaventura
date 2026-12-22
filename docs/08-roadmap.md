@@ -30,6 +30,8 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 1.10 «Oír la frase» y «Ya la leímos» cierran el micrófono | #12 |
 | 1.13 Las pausas de la práctica no se pierden | #13 |
 
+En ramas, sin publicar y encadenadas: **1.4** (`feat/sin-estrellas-quien-juega`), **1.9** (`fix/semana-y-fechas`), **1.8** (`feat/aviso-voz`) y **1.7** (`fix/accesibilidad`).
+
 ## Fase 0 — Red de seguridad
 
 | # | Entrega | Cubre | Criterio de aceptación | Tipo | Tam. |

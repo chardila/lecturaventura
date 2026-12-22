@@ -96,6 +96,24 @@ var Practice = (function () {
   // un silencio, al segundo intento seguido.
   function needsAdultHelp(err, misses) { return err === "other" || misses >= 2; }
 
+  // Antes había una sola pausa (`resume`); ahora hay una por historia.
+  function migratePauses(p) {
+    if (!p.resumes || typeof p.resumes !== "object") p.resumes = {};
+    if (p.resume && p.resume.storyId && !p.resumes[p.resume.storyId]) p.resumes[p.resume.storyId] = p.resume;
+    p.resume = null;
+  }
+
+  // Lo necesario para retomar una práctica a medias, o null si no hay nada que guardar.
+  function snapshot(s) {
+    if (s.done || !s.sentDone) return null;
+    var answers = s.phase === "tasks" && s.tasksBase ? s.tasksBase : s;   // las preguntas se repiten al volver
+    return {
+      storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
+      words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
+      correct: answers.correct, answered: answers.answered, sentDone: s.sentDone
+    };
+  }
+
   var PAUSE_AFTER_MS = 600000;
   function shouldOfferPause(elapsedMs) { return elapsedMs >= PAUSE_AFTER_MS; }
 
@@ -214,6 +232,8 @@ var Practice = (function () {
     alignReading: alignReading,
     decideNext: decideNext,
     needsAdultHelp: needsAdultHelp,
+    migratePauses: migratePauses,
+    snapshot: snapshot,
     syllabify: syllabify,
     PAUSE_AFTER_MS: PAUSE_AFTER_MS,
     shouldOfferPause: shouldOfferPause,

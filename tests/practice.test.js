@@ -226,3 +226,37 @@ test("isFluent: lo que no se escuchó no cuenta como leído con fluidez", functi
   assert.equal(Practice.isFluent(0, 100, 10), true);      // un fallo suelto no bloquea
   assert.equal(Practice.isFluent(15, 90, 10), false);     // ayuda y sin escuchar se suman
 });
+
+function sess(extra) {
+  return Object.assign({ story: { id: "s1" }, si: 0, sn: 1, sentDone: 1, sentClosed: false, phase: "read",
+    words: 5, readMs: 900, unverified: 0, helped: ["cofre"], rereads: 0, correct: 0, answered: 0 }, extra);
+}
+
+test("migratePauses: la pausa única anterior pasa a la lista por historia", function () {
+  var p = { resume: { storyId: "a", si: 1, sn: 2 } };
+  Practice.migratePauses(p);
+  assert.deepEqual(p.resumes, { a: { storyId: "a", si: 1, sn: 2 } });
+  assert.equal(p.resume, null);
+  Practice.migratePauses(p);
+  assert.deepEqual(Object.keys(p.resumes), ["a"]);
+});
+
+test("snapshot: guarda dónde retomar", function () {
+  var r = Practice.snapshot(sess({}));
+  assert.equal(r.storyId, "s1"); assert.equal(r.sn, 1); assert.equal(r.words, 5);
+  assert.notEqual(r.helped, undefined);
+});
+
+test("snapshot: una frase ya cerrada no se repite al volver", function () {
+  assert.equal(Practice.snapshot(sess({ sentClosed: true })).sn, 2);
+});
+
+test("snapshot: a mitad de las preguntas no cuenta dos veces las respuestas", function () {
+  var r = Practice.snapshot(sess({ phase: "tasks", correct: 3, answered: 4, tasksBase: { correct: 2, answered: 2 } }));
+  assert.equal(r.correct, 2); assert.equal(r.answered, 2);
+});
+
+test("snapshot: nada que guardar sin avance o con la historia terminada", function () {
+  assert.equal(Practice.snapshot(sess({ sentDone: 0 })), null);
+  assert.equal(Practice.snapshot(sess({ done: true })), null);
+});

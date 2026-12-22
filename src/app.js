@@ -28,7 +28,7 @@
   var activeId = null;
   function baseState(lang) {
     return Profiles.toState({ name: "", avatar: "", lang: lang, theme: "light", readScale: "normal",
-      readFont: "standard", sound: true, timers: true, stories: "all", game: Profiles.defaultGame() });
+      readFont: "standard", sound: true, timers: false, stories: "all", game: Profiles.defaultGame() });
   }
   var state = baseState(Profiles.defaultUiLang(store.lastLang, navigator.language));
   var session = null;
@@ -1186,7 +1186,7 @@
 
   function newDraft() {
     return { id: null, name: "", avatar: Profiles.AVATARS[0], lang: state.lang === "en" ? "en" : "es",
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: true, stories: "all" };
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all" };
   }
   function readDraftName() { var i = $("#profile-name"); if (i && parentDraft) parentDraft.name = i.value; }
 

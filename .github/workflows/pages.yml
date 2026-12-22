@@ -3,6 +3,8 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,11 +13,28 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Un grupo por rama: las pruebas de un PR no deben cancelar una publicación en curso.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pruebas
+        run: node --test tests/*.test.js
+      - name: index.html al día
+        run: |
+          bash build.sh
+          git diff --exit-code --stat index.html || { echo "::error::index.html no coincide con src/: ejecuta bash build.sh y súbelo"; exit 1; }
+
   build:
+    needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +50,7 @@ jobs:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -40,10 +40,9 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 1.11 Sin palabras por minuto para quien lee | #22 |
 | 1.12 Informe sin palabras por minuto | #23 |
 | 0.3 Exportar e importar perfiles | #24 |
+| Las preguntas respondidas no se repiten al retomar la práctica | #25 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
-
-En rama, sin publicar: corrección de las preguntas repetidas al retomar la práctica (`fix/preguntas-repetidas`).
 
 Nada de lo anterior se ha probado en iPad.
 

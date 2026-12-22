@@ -141,13 +141,12 @@ Sin umbrales fijos como verdad: los que se propongan serán hipótesis configura
 
 | Decisión | Afecta a | Propuesta |
 |---|---|---|
-| ¿Meta principal: velocidad (`BACKLOG.md`) o fluidez amplia (`docs/02`)? | 2.1, 2.4 | Fluidez amplia; ritmo solo como contexto |
-| Comportamiento de la tarjeta de vocabulario | 1.1 | La de la tabla |
-| Cronómetro en perfiles existentes | 1.3 | Apagarlo y que el adulto lo active si quiere |
-| Estrellas, monedas, rachas y sorpresas (R-12) | fases 1 y 4 | No añadir más; revisar después de la fase 2 con datos de uso |
+| Observación del adulto, registro en lectura silenciosa y límite de eventos (`docs/09` §10) | 2.2 a 2.4 | Las de ese documento |
+| Estrellas, monedas, rachas y sorpresas (R-12) | fase 4 | No añadir más; revisar después de la fase 2 con datos de uso |
 | Sin reconocimiento, ¿la confirmación del adulto debe desbloquear historias? | práctica | Sí, sin contarlo en métricas, si se usa un dispositivo sin reconocimiento |
-| ¿Ocultar WPM a quien lee? ¿Y en el informe? | 1.11, 1.12 | Sí a ambos |
 | Términos de los audios de `edge-tts`: ¿se mantienen o se cambia de proveedor? | publicación | Mantenerlos para uso familiar; decidir antes de promocionar la app |
+
+Resuelta: la meta principal es la **fluidez amplia** (`docs/02`), con el ritmo solo como contexto; sustituye a la meta de velocidad de `BACKLOG.md`.
 
 ## Fuera de alcance
 
@@ -155,4 +154,4 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 
 ## Siguiente paso propuesto
 
-**0.1 → 0.2 → 1.1.** Son acotadas y no dependen del iPad. 0.1 y 0.2 pueden empezar ya; 1.1 espera la decisión sobre la tarjeta de vocabulario.
+Aprobar `docs/09-events-and-metrics.md` (2.1) y después planificar 2.2.

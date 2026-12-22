@@ -325,3 +325,5 @@ p { margin: 0 0 .8em; }
 .avatar-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .avatar-opt { font-size: 2rem; width: var(--tap); height: var(--tap); border-radius: 50%; border: 3px solid transparent; background: var(--c-surface-2); }
 .avatar-opt.on { border-color: var(--c-primary); }
+.text-peek { margin-bottom: 12px; }
+.text-peek summary { cursor: pointer; padding: 8px 0; font-weight: 700; touch-action: manipulation; }

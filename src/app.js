@@ -414,6 +414,13 @@
     return session.taskView;
   }
 
+  // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
+  function textPeekHtml(sec, task) {
+    if (taskCategory(task.type) === "spelling") return "";
+    return '<details class="text-peek"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+      '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
+  }
+
   function renderTask() {
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
@@ -434,7 +441,7 @@
       '</div>';
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
-      intro + '<h2>' + loc(task.q) + '</h2>';
+      textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
     if (showHintNow) html += '<p class="muted">\uD83D\uDCA1 ' + loc(task.hint) + '</p>';
 
     var view = taskViewFor(task);

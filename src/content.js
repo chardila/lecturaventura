@@ -95,7 +95,6 @@ const UI = {
     practiceReviewBtn: "Repasar palabras",
     practiceLocked: "Lee bien una historia para abrir la siguiente",
     parentPractice: "Práctica en voz alta",
-    parentWpm: "Palabras por minuto",
     parentHelped: "Palabras con ayuda",
     parentLastSessions: "Últimas prácticas",
     chooseStory: "Elige una historia",

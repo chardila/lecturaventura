@@ -1344,9 +1344,9 @@
       html += '<div class="spacer"></div><h3>\uD83D\uDDE3\uFE0F ' + t("parentPractice") + '</h3>';
       if (!ps.length) html += '<p class="muted">' + t("noData") + '</p>';
       else {
-        html += '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentWpm") + ' \u00b7 ' + t("parentHelped") + '</strong></div>';
+        html += '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentHelped") + '</strong></div>';
         ps.slice(0, 8).forEach(function (p) {
-          html += '<div class="row"><span>' + p.date + '</span><strong>' + (p.wpm || '\u2014') + ' \u00b7 ' + p.helped + '</strong></div>';
+          html += '<div class="row"><span>' + p.date + '</span><strong>' + p.helped + '</strong></div>';
         });
       }
     }

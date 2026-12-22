@@ -325,8 +325,7 @@
       ti: 0,                        // aktuelle Aufgabe
       timeLeft: totalSecs, jokers: JOKER_PER_SESSION,
       correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
-      adapt: 0,                     // adaptiver Schwierigkeits-Drift (-2..+2)
-      easyText: null,               // null=auto (folgt adapt), true/false = manuell gewaehlt
+      easyText: false,              // texto fácil: solo si se pide
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
       surpriseUsed: false, timer: null
     };
@@ -359,15 +358,8 @@
     elx.classList.toggle("low", session.timeLeft <= 30);
   }
 
-  /* ---------- Adaptive Textvariante: leicht vs. normal ---------- */
-  // Auto: bei Schwierigkeiten (adapt<0) wird automatisch die kuerzere,
-  // einfachere Variante gezeigt. Das Kind kann jederzeit manuell umschalten.
-  function useEasy(sec) {
-    if (!sec || !sec.easy) return false;
-    if (session.easyText === true) return true;
-    if (session.easyText === false) return false;
-    return session.adapt < 0;
-  }
+  // La dificultad no cambia sola: el texto fácil y la pista se piden.
+  function useEasy(sec) { return !!(sec && sec.easy && session.easyText); }
   function sectionDisplayText(sec) { return useEasy(sec) ? loc(sec.easy) : loc(sec.text); }
 
   function renderSection() {
@@ -430,8 +422,6 @@
     var w = $("#screen-session");
     var total = session.story.sections.length;
 
-    // adaptiver Hinweis: bei Schwierigkeiten (adapt<0) Hilfe direkt zeigen
-    var showHintNow = session.adapt < 0 && task.hint;
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
     var html = '<div class="sec-head">' +
@@ -442,7 +432,7 @@
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (showHintNow) html += '<p class="muted">\uD83D\uDCA1 ' + loc(task.hint) + '</p>';
+    if (task.hint) html += '<details class="text-peek"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -560,7 +550,6 @@
     if (correct) {
       buttons[optIndex].classList.add("correct");
       session.coins += COINS_CORRECT;
-      session.adapt = Math.min(2, session.adapt + 1);   // adaptiv: schwerer
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
@@ -568,7 +557,6 @@
     } else {
       buttons[optIndex].classList.add("wrong");
       if (buttons[view.answer]) buttons[view.answer].classList.add("correct");
-      session.adapt = Math.max(-2, session.adapt - 1);  // adaptiv: leichter + Hilfe
       fb.className = "feedback no show";
       fb.innerHTML = t("wrong") + (task.hint ? "<br>\uD83D\uDCA1 " + loc(task.hint) : "") + "<br>" + t("showAnswer");
       ding(false);
@@ -749,7 +737,7 @@
       world: info.world, story: info.story, mode: "practice",
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
       correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
-      adapt: 0, easyText: false, elapsed: 0, surpriseUsed: false, timer: null,
+      easyText: false, elapsed: 0, surpriseUsed: false, timer: null,
       sents: [], sn: 0, sentDone: 0, attempt: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0, modeling: null
     };
@@ -1620,7 +1608,7 @@
       case "speak": speak(sectionDisplayText(session.story.sections[session.si])); break;
       case "toggleEasy": {
         var s0 = session.story.sections[session.si];
-        session.easyText = useEasy(s0) ? false : true;
+        session.easyText = !useEasy(s0);
         renderSection();
         break;
       }

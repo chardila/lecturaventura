@@ -180,3 +180,58 @@ test("stories: viaja en toState y applyState, no en game", function () {
   assert.equal(p.stories, "short");
   assert.equal("stories" in p.game, false);
 });
+
+function fakeStorage(init) {
+  var data = Object.assign({}, init);
+  return {
+    data: data,
+    get length() { return Object.keys(data).length; },
+    key: function (i) { return Object.keys(data)[i]; },
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+    setItem: function (k, v) { data[k] = String(v); },
+    removeItem: function (k) { delete data[k]; }
+  };
+}
+function copies(st) {
+  return Object.keys(st.data).filter(function (k) { return k.indexOf(Profiles.BACKUP_PREFIX) === 0; });
+}
+var good = { id: "a", name: "Ana", avatar: "🦊", lang: "es", game: {} };
+
+test("loadStore: datos sanos o ausentes no generan copia ni aviso", function () {
+  [{}, (function () { var o = {}; o[Profiles.SAVE_KEY] = JSON.stringify({ version: 2, profiles: [good] }); return o; })()].forEach(function (init) {
+    var st = fakeStorage(init), r = Profiles.loadStore(st);
+    assert.equal(r.damaged, false); assert.equal(r.writable, true); assert.equal(copies(st).length, 0);
+  });
+});
+
+test("loadStore: datos ilegibles, de otra versión o con pérdidas quedan copiados una sola vez", function () {
+  ["{no json", '{"profiles":5}', JSON.stringify({ version: 99, profiles: [good] }),
+   JSON.stringify({ version: 2, profiles: [good, { id: "b", name: "" }] }),
+   JSON.stringify({ version: 2, profiles: [Object.assign({}, good, { game: "x" })] })].forEach(function (raw) {
+    var init = {}; init[Profiles.SAVE_KEY] = raw;
+    var st = fakeStorage(init), r = Profiles.loadStore(st);
+    assert.equal(r.damaged, true, raw); assert.equal(r.writable, true, raw);
+    Profiles.loadStore(st);
+    assert.deepEqual(copies(st).map(function (k) { return st.data[k]; }), [raw], raw);
+  });
+});
+
+test("loadStore: si no se puede copiar, no se permite sobrescribir", function () {
+  var init = {}; init[Profiles.SAVE_KEY] = "{roto";
+  var st = fakeStorage(init);
+  st.setItem = function () { throw new Error("cuota"); };
+  assert.equal(Profiles.loadStore(st).writable, false);
+});
+
+test("loadStore: sin acceso al almacenamiento no rompe y no escribe", function () {
+  var r = Profiles.loadStore(null);
+  assert.deepEqual(r.store, Profiles.emptyStore()); assert.equal(r.writable, false);
+});
+
+test("removeBackups: borrar todo también borra las copias", function () {
+  var init = { otra: "1" }; init[Profiles.SAVE_KEY] = "{roto";
+  var st = fakeStorage(init);
+  Profiles.loadStore(st);
+  Profiles.removeBackups(st);
+  assert.equal(copies(st).length, 0); assert.equal(st.data.otra, "1");
+});

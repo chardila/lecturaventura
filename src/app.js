@@ -22,8 +22,9 @@
 
   /* ---------- Perfiles: tienda y estado del jugador activo ---------- */
   // `state` es una copia plana del perfil activo (Profiles.toState); save() la escribe de vuelta.
-  function readRaw() { try { return localStorage.getItem(Profiles.SAVE_KEY); } catch (e) { return null; } }
-  var store = Profiles.parseStore(readRaw());
+  function storage() { try { return window.localStorage; } catch (e) { return null; } }
+  var loaded = Profiles.loadStore(storage());
+  var store = loaded.store, saveFailed = !loaded.writable;
   var activeId = null;
   function baseState(lang) {
     return Profiles.toState({ name: "", avatar: "", lang: lang, theme: "light", readScale: "normal",
@@ -86,7 +87,16 @@
 
   /* ---------- Guardar ---------- */
   function persistStore() {
-    try { localStorage.setItem(Profiles.SAVE_KEY, JSON.stringify(store)); } catch (e) {}
+    if (!loaded.writable) return;           // hay datos sin copiar: no sobrescribirlos
+    try { storage().setItem(Profiles.SAVE_KEY, JSON.stringify(store)); saveFailed = false; }
+    catch (e) { saveFailed = true; }
+  }
+  // Avisos para el adulto sobre los datos guardados
+  function dataWarnings() {
+    var out = [];
+    if (loaded.damaged) out.push(t(loaded.writable ? "dataDamaged" : "dataDamagedNoCopy"));
+    if (saveFailed) out.push(t("dataNotSaved"));
+    return out;
   }
   function save() {
     var p = activeId && Profiles.findProfile(store, activeId);
@@ -182,6 +192,7 @@
       });
       html += '</div>';
     }
+    if (dataWarnings().length) html += '<p class="data-warning" role="alert">⚠️ ' + t("dataAskAdult") + '</p>';
     html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">\uD83D\uDD12 ' + t("parentZone") + '</button>' +
       '<p class="muted" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div>';
     $("#screen-profiles").innerHTML = html;
@@ -1137,6 +1148,7 @@
   function renderParentsHome() {
     var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
+    dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">⚠️ ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
       html += '<div class="mission"><span class="big-ic">' + p.avatar + '</span><div style="flex:1">' +
         '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ⭐ ' + (p.game.stars || 0) + '</span></div>' +
@@ -1152,7 +1164,7 @@
       (store.profiles.length >= Profiles.MAX_PROFILES
         ? '<p class="muted">' + t("limitReached") + '</p>'
         : '<button class="btn primary" data-act="parents-new">＋ ' + t("newProfile") + '</button>') +
-      (store.profiles.length ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
+      (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
       '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div></div>';
     parentsScreen(html);
   }
@@ -1251,7 +1263,11 @@
       return true;
     }
     if (act === "parents-reset-all") {
-      if (confirm(t("confirmResetAll"))) { store = Profiles.resetAll(); persistStore(); renderParentsHome(); }
+      if (confirm(t("confirmResetAll"))) {
+        // El adulto pide borrar todo: se van también las copias y se vuelve a escribir.
+        Profiles.removeBackups(storage()); loaded = { damaged: false, writable: true };
+        store = Profiles.resetAll(); persistStore(); renderParentsHome();
+      }
       return true;
     }
     if (act === "voices-download") { if (!voiceDl) startVoicesDownload(tg.dataset.lang); return true; }

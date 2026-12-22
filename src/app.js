@@ -478,7 +478,7 @@
       timerHtml() +
       '</div>';
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge("detector") + '</p>' +
-      '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
+      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
     html += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
@@ -1185,7 +1185,7 @@
     var a = document.createElement("a");
     a.href = url; a.download = "lecturaventura-perfiles-" + todayKey() + ".json";
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);   // iPad puede preguntar antes de bajar
   }
 
   function importProfiles(text) {

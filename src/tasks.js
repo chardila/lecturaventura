@@ -20,7 +20,19 @@ var Tasks = (function () {
     return { options: out, answer: nextAnswer };
   }
 
-  return { shuffleOptions: shuffleOptions };
+  // Hace tocables las palabras de vocabulario. La definición no va en el texto: sería la respuesta
+  // de la pregunta que viene después. `loc` elige el idioma.
+  function markVocab(text, tasks, loc) {
+    (tasks || []).forEach(function (task) {
+      var word = task.type === "vocab" && loc(task.word);
+      if (!word) return;
+      var re = new RegExp("(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
+      text = text.replace(re, '<span class="vocab" data-vocab="' + encodeURIComponent(word) + '">$1</span>');
+    });
+    return text;
+  }
+
+  return { shuffleOptions: shuffleOptions, markVocab: markVocab };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;

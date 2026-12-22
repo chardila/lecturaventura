@@ -1,6 +1,6 @@
 # 09 — Eventos y métricas (entrega 2.1)
 
-**Estado:** borrador para aprobación. No hay código. La implementación son las entregas 2.2 a 2.4.
+**Estado:** aprobado el 22 de diciembre de 2026, con las propuestas de §10. No hay código todavía. La implementación son las entregas 2.2 a 2.4.
 
 Las marcas `evidence-supported`, `design-choice` y `product-hypothesis` son las de `docs/CLAUDE.md`. **«Propuesta»** señala lo que decidí al redactar y se puede cambiar.
 
@@ -152,8 +152,8 @@ Nombres de funciones y módulo, cómo calcular la huella `h`, el diseño visual 
 - Ningún evento guarda audio, transcripciones ni la hora del día.
 - El límite de 2000 se cumple y nunca parte una sesión.
 
-## 10. Para que decidas al revisar
+## 10. Decisiones aprobadas
 
-1. **Observación del adulto** (§6): ¿la incluimos? Propongo que sí, omisible.
-2. **Lectura silenciosa** (§4.4): ¿registramos sus apoyos? Propongo que sí, sin contar palabras.
+1. **Observación del adulto** (§6): se incluye y se puede omitir.
+2. **Lectura silenciosa** (§4.4): se registran sus apoyos, sin contar palabras.
 3. **Límite** (§7): 2000 eventos por perfil.

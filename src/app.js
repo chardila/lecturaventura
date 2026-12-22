@@ -754,8 +754,8 @@
       session.resumeTi = resume.ti || 0;
     }
     loadSents();
-    renderPracticeSentence();
     show("screen-session");
+    renderPracticeSentence();             // al retomar puede llevar directo al resultado
   }
 
   function practiceHead() {

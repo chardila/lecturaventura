@@ -45,7 +45,7 @@ Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), a
 
 En rama, sin publicar: corrección de las preguntas repetidas al retomar la práctica (`fix/preguntas-repetidas`).
 
-Sin probar en iPad: nada de lo anterior.
+Nada de lo anterior se ha probado en iPad.
 
 ## Fase 0 — Red de seguridad
 

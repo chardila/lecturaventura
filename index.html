@@ -6159,8 +6159,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var html = m.sentences.total ? sentenceLines(m.sentences) : "";
     [["comprehension", "comprehension"], ["spelling", "spelling"], ["vocab", "vocabulary"]].forEach(function (k) {
       var q = m.questions[k[0]];
-      html += readLine(t(k[1]), t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
-        t("withHelp") + " " + ofText(q.supported.ok, q.supported.n));
+      html += readLine(t(k[1]), helpText(q));
     });
     var words = Object.keys(m.miss);
     if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
@@ -6179,16 +6178,30 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }
     return html + '<button class="btn ghost" data-act="reading-void' + ids + '>' + t(s["void"] ? "restore" : "voidSession") + '</button></div>';
   }
+  // En todo el contenido: un ajuste como «solo cortas» no puede borrar el título de lo ya leído.
+  function anyStory(id) {
+    for (var i = 0; i < CONTENT.worlds.length; i++) {
+      var found = CONTENT.worlds[i].stories.filter(function (x) { return x.id === id; })[0];
+      if (found) return found;
+    }
+    return null;
+  }
+  function helpText(q) {
+    return t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
+      t("withHelp") + " " + ofText(q.supported.ok, q.supported.n);
+  }
   function sessionCard(s, pid) {
-    var info = findStory(s.story), x = s.metrics.sentences, ok = 0, n = 0;
+    var story = anyStory(s.story), x = s.metrics.sentences;
+    var sum = { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } };
     ["comprehension", "spelling", "vocab"].forEach(function (k) {
-      var q = s.metrics.questions[k];
-      ok += q.alone.ok + q.supported.ok; n += q.alone.n + q.supported.n;
+      ["alone", "supported"].forEach(function (h) {
+        sum[h].ok += s.metrics.questions[k][h].ok; sum[h].n += s.metrics.questions[k][h].n;
+      });
     });
     return '<div class="reading-session">' +
-      '<strong>' + esc(info ? loc(info.story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
+      '<strong>' + esc(story ? loc(story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
       t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
-      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), ofText(ok, n)) + sessionActions(s, pid) + '</div>';
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), helpText(sum)) + sessionActions(s, pid) + '</div>';
   }
   function readingHtml(log, pid) {
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
@@ -6198,6 +6211,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
     blocks.forEach(function (b) {
       if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
+      if (!b.weeks.length) html += '<p class="muted">' + t("noDataShort") + '</p>';     // todo anulado
       b.weeks.forEach(function (w) {
         html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
           w.all.ratings.map(function (r) { return RATING_KEYS[r.rating] ? readLine(esc(r.day), t(RATING_KEYS[r.rating])) : ""; }).join("") +

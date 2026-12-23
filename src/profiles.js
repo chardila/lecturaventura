@@ -13,7 +13,7 @@ var Profiles = (function () {
   var NAME_MAX = 20;
   var AVATARS = ["🦊", "🐙", "🐼", "🦁", "🐸", "🐵",
     "🦄", "🐢", "🐧", "🦉", "🐬", "🐝"];
-  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories", "mascot", "mascotChosen"];
+  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories", "mascot", "mascotChosen", "allBooks"];
   var LANGS = ["es", "en"];
   var CHOICES = {
     theme: ["light", "dark"],
@@ -41,7 +41,8 @@ var Profiles = (function () {
       history: [],
       mission: { day: null, read: false, correct: 0, finished: false },
       week: { id: null, count: 0 },
-      practice: { sessions: [], difficult: {}, fluentDone: [], resume: null }
+      practice: { sessions: [], difficult: {}, fluentDone: [], resume: null },
+      books: { won: [], pending: 0, offer: [] }
     };
   }
 
@@ -70,6 +71,7 @@ var Profiles = (function () {
       // Los perfiles anteriores (sin `timersOff`) pasan una vez a no tener cronómetro.
       timers: isObj(p.game) && p.game.timersOff && typeof p.timers === "boolean" ? p.timers : false,
       stories: CHOICES.stories.indexOf(p.stories) >= 0 ? p.stories : "all",
+      allBooks: p.allBooks === true,
       game: Object.assign(defaultGame(), isObj(p.game) ? p.game : {}, { timersOff: true })
     };
   }
@@ -159,7 +161,7 @@ var Profiles = (function () {
     if (key === "avatar") return AVATARS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "avatar" };
     if (key === "lang") return LANGS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "lang" };
     if (key === "mascot") return Kit.IDS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
-    if (key === "sound" || key === "timers" || key === "mascotChosen") return typeof value === "boolean" ? { ok: true, value: value } : { ok: false, error: "value" };
+    if (key === "sound" || key === "timers" || key === "mascotChosen" || key === "allBooks") return typeof value === "boolean" ? { ok: true, value: value } : { ok: false, error: "value" };
     return CHOICES[key].indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
   }
 
@@ -174,7 +176,7 @@ var Profiles = (function () {
     }
     var profile = {
       id: newId(store), name: checked.name, avatar: checked.avatar, lang: checked.lang, mascot: Kit.fromAvatar(checked.avatar), mascotChosen: false,
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", game: defaultGame()
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false, game: defaultGame()
     };
     store.profiles.push(profile);
     return { ok: true, profile: profile };

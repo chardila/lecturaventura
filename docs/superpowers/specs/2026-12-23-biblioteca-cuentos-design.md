@@ -154,9 +154,17 @@ Tableta acostada                         Parada
 - En el navegador, ambas orientaciones y sin internet tras descargar.
 - En la Fire: nitidez de las imágenes (546 px en media pantalla puede verse borroso), tamaño del texto y audio.
 
-## Esto cambia una decisión anterior
+## Evidencia y habilidades
 
-El diseño «sin puntos» dice «no se añaden premios nuevos». Aquí se añade uno, a sabiendas: el premio es más lectura. Como apoyo, Marinak y Gambrell (2008), tercer grado, 75 niños, con libros físicos, conocido solo por resúmenes: https://drum.lib.umd.edu/handle/1903/1969. No se afirma que desbloquear cuentos en una app mejore la motivación.
+| Parte | Habilidad que trabaja | Cómo se ve el resultado | Etiqueta |
+|---|---|---|---|
+| Leer el cuento ilustrado | lectura de texto conectado, vocabulario | cuento terminado en el registro de lectura | `design-choice` |
+| 3 preguntas al final | comprensión literal, secuencia o causa, inferencia o vocabulario | aciertos por cuento en el informe | `design-choice` |
+| Desbloquear al terminar y escoger entre 3 | hábito y autonomía | cuántos cuentos se terminan | `product-hypothesis` |
+
+Fuente propuesta para revisión (ya listada en `docs/01-evidence-review.md`): Marinak y Gambrell (2008), tercer grado, 75 niños, con libros físicos, leído solo en resúmenes: https://drum.lib.umd.edu/handle/1903/1969. No demuestra que desbloquear cuentos en una app mejore la motivación ni la lectura.
+
+El diseño «sin puntos» dice «no se añaden premios nuevos». Aquí se añade uno, a sabiendas: el premio es más lectura.
 
 ## Decisiones de quien diseña, para revisar
 

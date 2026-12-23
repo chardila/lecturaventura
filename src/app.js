@@ -1920,7 +1920,7 @@
   function blobUrlOf(resp) {
     return resp.blob().then(function (b) { return URL.createObjectURL(b); });
   }
-  // Sin red y con el audio regrabado aún sin bajar, sirve el que ya estaba guardado (misma ruta sin huella).
+  // Sin red y con el audio regrabado aún sin bajar, sirve una grabación anterior que esté guardada.
   function fetchClip(url) {
     return openVoiceCache().then(function (cache) {
       var cached = cache ? cache.match(url).catch(function () { return null; }) : Promise.resolve(null);
@@ -1933,8 +1933,11 @@
           return cache.put(url, copy).catch(function () {}).then(function () { return blobUrlOf(r); });
         }).catch(function (err) {
           var plain = url.split("?")[0];
-          if (!cache || plain === url) throw err;
-          return cache.match(plain).then(function (old) { if (!old) throw err; return blobUrlOf(old); });
+          if (!cache) throw err;
+          return cache.matchAll(plain, { ignoreSearch: true }).then(function (old) {   // la última guardada, con cualquier huella
+            if (!old.length) throw err;
+            return blobUrlOf(old[old.length - 1]);
+          });
         });
       });
     });

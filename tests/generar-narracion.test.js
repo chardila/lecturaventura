@@ -85,3 +85,13 @@ test("gain: hacia -18 LUFS sin pasar el pico de -2", function () {
   assert.equal(N.gain("  I:         -23.0 LUFS\n  Peak:       -4.0 dBFS"), 2);
   assert.throws(function () { N.gain("nada"); });
 });
+
+test("narrate: si falla guardar no vuelve a pedir el audio (se paga) y se detiene", async function () {
+  var calls = 0;
+  var r = await N.narrate(N.pageClips(books, estilos, ["x"]), {
+    synthesize: async function () { calls++; return Buffer.from("w"); },
+    save: async function () { throw new Error("ffmpeg falló"); },
+    record: function () {}, sleep: async function () {}
+  });
+  assert.deepEqual([calls, r.stopped, r.done], [1, true, 0]);
+});

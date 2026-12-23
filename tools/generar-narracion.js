@@ -80,23 +80,25 @@ function gain(summary) {
 async function narrate(pages, deps) {
   var out = { done: 0, failed: 0, stopped: false, suspects: [] };
   for (var page of pages) {
-    var retried = false;
+    var retried = false, wav = null;
     for (;;) {
       try {
-        var wav = await deps.synthesize(page);
+        wav = await deps.synthesize(page);
         var saved = await deps.save(page, wav);
         deps.record(page.key, entry(page, saved.sha));
         out.done++;
         if (suspicious(page.text, saved.seconds)) out.suspects.push(page.bookId + " pág. " + page.page);
       } catch (e) {
         var rejected = e.status === 401 || e.status === 403;
-        if (!rejected && !retried) {
+        // Con el audio ya en la mano el fallo es de este computador: repetir o seguir solo volvería a cobrar.
+        var local = wav !== null;
+        if (!rejected && !local && !retried) {
           retried = true;
           if (e.status === 429) await deps.sleep(60000);
           continue;
         }
         console.error(page.bookId + " pág. " + page.page + ": " + e.message);
-        if (rejected || e.status === 429) { out.stopped = true; return out; }
+        if (rejected || local || e.status === 429) { out.stopped = true; return out; }
         out.failed++;
       }
       break;

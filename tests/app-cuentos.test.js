@@ -209,5 +209,24 @@ test("música y voz de los cuentos", { skip: !browser.available && "no hay Chrom
         await act("speak"); await caches.delete("voces-v1"); return n;`);
       assert.equal(calls, 0);
     });
+
+    await t.test("sirve también una grabación anterior con otra huella", async function () {
+      var old = Voice.clipUrl("es", Voice.key("es", require("../src/books.js").filter(function (b) { return b.id === "c0350"; })[0].pages[0].es));
+      var calls = await play(`
+        const cache = await caches.open("voces-v1");
+        const head = atob("UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
+        await cache.put(new URL("${old}?v=antigua1", location.href).href, new Response(Uint8Array.from(head, c => c.charCodeAt(0))));
+        const real = window.fetch;
+        window.fetch = async (u, o) => {
+          const s = String(u.url || u);
+          if (s.endsWith("manifest.json")) { const j = await (await real(u, o)).json();
+            Object.values(j.clips).forEach(c => c.v = "deadbeef"); return new Response(JSON.stringify(j)); }
+          if (s.indexOf(".mp3") >= 0) return new Response("", { status: 404 });
+          return real(u, o);
+        };
+        let n = 0; speechSynthesis.speak = () => n++;
+        await act("speak"); await caches.delete("voces-v1"); return n;`);
+      assert.equal(calls, 0);
+    });
   } finally { await page.close(); }
 });

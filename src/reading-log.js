@@ -58,7 +58,7 @@ var ReadingLog = (function () {
 
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
   var UNITS = {
-    s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "ms"], sup: ["audio", "model"] },
+    s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "said", "ms"], sup: ["audio", "model", "syl"] },
     q: { fields: ["sec", "i", "h", "type", "level", "ok"], sup: ["text", "hint", "easy"] },
     r: { fields: ["sec"], sup: ["audio", "easy"] }
   };
@@ -115,13 +115,17 @@ var ReadingLog = (function () {
     return "comprehension";
   }
 
+  function count(into, words) {
+    words.forEach(function (w) { into[w] = (Object.prototype.hasOwnProperty.call(into, w) ? into[w] : 0) + 1; });
+  }
+
   // Solo recuentos, nunca porcentajes: quien los muestra decide qué hacer sin datos.
   function metrics(log, opts) {
     function pair() { return { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } }; }
     var out = {
       sentences: { total: 0, accepted: { alone: 0, supported: 0 }, adult: { alone: 0, supported: 0 },
         doubt: 0, undetermined: 0, firstTry: 0 },
-      miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
+      miss: {}, heard: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
       if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
@@ -140,9 +144,9 @@ var ReadingLog = (function () {
             if (alone && u.out === "first") t.firstTry++;
           } else if (u.src === "asr" && (u.out === "doubt" || u.out === "modeled")) t.doubt++;
           else t.undetermined++;
-          (Array.isArray(u.miss) ? u.miss : []).forEach(function (w) {
-            out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
-          });
+          var asked = Array.isArray(u.miss) ? u.miss : [];
+          count(out.miss, asked);
+          count(out.heard, Array.isArray(u.said) ? u.said : asked);   // antes solo se podía oír
         } else if (u.k === "q" && typeof u.ok === "boolean") {
           var c = out.questions[skillOf(u.type)][alone ? "alone" : "supported"];
           c.n++;
@@ -186,18 +190,23 @@ var ReadingLog = (function () {
   }
 
   // Lo que se sabe de la frase o pregunta en curso, hasta que se cierra.
-  function newTrack() { return { sup: [], n: 0, miss: [] }; }
+  function newTrack() { return { sup: [], n: 0, miss: [], said: [] }; }
   function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
 
+  function add(list, word) { if (list.indexOf(word) < 0) list.push(word); }
+  // Una pausa guardada antes no trae `said`: entonces pedir una palabra era oírla.
+  function saidOf(track) { return track.said || (track.said = track.miss.slice()); }
+  function seeSyllables(track, word) { saidOf(track); add(track.miss, word); mark(track, "syl"); }
   function askWord(track, word) {
-    if (track.miss.indexOf(word) < 0) track.miss.push(word);
+    add(saidOf(track), word);
+    add(track.miss, word);
     mark(track, "model");
   }
 
   function sentenceUnit(track, info) {
     var how = sentenceOutcome(info.by, track.n);
     return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
-      out: how.out, src: how.src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+      out: how.out, src: how.src, sup: track.sup.slice(), miss: track.miss.slice(), said: saidOf(track).slice(), ms: info.ms };
   }
 
   function questionUnit(track, info) {
@@ -257,7 +266,7 @@ var ReadingLog = (function () {
   return {
     summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
-    newTrack: newTrack, mark: mark, askWord: askWord, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
+    newTrack: newTrack, mark: mark, askWord: askWord, seeSyllables: seeSyllables, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,

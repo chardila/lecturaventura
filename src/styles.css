@@ -311,6 +311,7 @@ p { margin: 0 0 .8em; }
 .practice-sentence button.pw { font: inherit; color: inherit; line-height: inherit; border: 0; background: transparent; touch-action: manipulation; }
 .practice-sentence button.pw:disabled { color: inherit; opacity: 1; }
 .practice-sentence button.pw.doubt { cursor: pointer; }
+.practice-sentence button.pw.syl { white-space: nowrap; }
 .practice-sentence button.pw.doubt:focus-visible { outline: 3px solid #3aa0ff; outline-offset: 2px; }
 .practice-sentence .pw.lit, .practice-sentence button.pw.lit, .practice-sentence button.pw.lit:disabled { background: #ffe08a; color: #2a2118; }
 .practice-sentence .pw.ok, .practice-sentence button.pw.ok, .practice-sentence button.pw.ok:disabled { color: #1c7a52; }

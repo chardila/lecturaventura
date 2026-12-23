@@ -254,3 +254,36 @@ test("report: separa idiomas y tolera registros vacíos o ajenos", function () {
   assert.deepEqual(Log.report({ v: 1, sessions: [] }, Calendar.weekStart), []);
   assert.deepEqual(Log.report(null, Calendar.weekStart), []);
 });
+
+test("sílabas y audio: se anota cuáles se oyeron", function () {
+  var t = Log.newTrack();
+  Log.seeSyllables(t, "cofre");
+  assert.deepEqual([t.miss, t.said, t.sup], [["cofre"], [], ["syl"]]);
+  Log.askWord(t, "cofre");
+  assert.deepEqual([t.miss, t.said, t.sup], [["cofre"], ["cofre"], ["syl", "model"]]);
+});
+
+test("pausa de la versión anterior (sin said): lo ya pedido sigue contando como oído", function () {
+  var info = { sec: 0, i: 0, text: "El mar.", w: 2, ms: 1, by: "next" };
+  var old = function () { return { sup: ["model"], n: 1, miss: ["mar"] }; };
+  assert.deepEqual(Log.sentenceUnit(old(), info).said, ["mar"]);
+  var t = old(); Log.seeSyllables(t, "cofre");
+  assert.deepEqual([t.said, t.miss], [["mar"], ["mar", "cofre"]]);
+});
+
+test("el registro guarda said y syl; ver sílabas es con apoyo", function () {
+  var t = Log.newTrack(); t.n = 1; Log.seeSyllables(t, "cofre");
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  Log.putUnit(s, Log.sentenceUnit(t, { sec: 0, i: 0, text: "El cofre.", w: 2, ms: 1, by: "app" }));
+  assert.deepEqual([s.units[0].said, s.units[0].sup], [[], ["syl"]]);
+  assert.equal(Log.metrics(log).sentences.accepted.supported, 1);
+});
+
+test("metrics: oídas aparte; un evento sin said cuenta todas como oídas", function () {
+  var log = Log.ensureLog({}), s = Log.startSession(log, INFO);
+  Log.putUnit(s, { k: "s", sec: 0, i: 0, src: "asr", out: "doubt", miss: ["a", "b"], said: ["b"] });
+  Log.putUnit(s, { k: "s", sec: 0, i: 1, src: "asr", out: "doubt", miss: ["c"] });
+  var m = Log.metrics(log);
+  assert.deepEqual(m.miss, { a: 1, b: 1, c: 1 });
+  assert.deepEqual(m.heard, { b: 1, c: 1 });
+});

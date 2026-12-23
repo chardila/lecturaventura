@@ -9,7 +9,7 @@ var VoskEngine = (function () {
   function session(opts, io) {
     var mic = null, model = null, rec = null, tracker = null, cancelTick = null;
     var begun = false, finishing = false, ended = false;
-    var sent = 0, got = 0, finals = [], partial = "", askedAt = 0, finishedAt = 0;
+    var sent = 0, got = 0, finals = [], partial = "", askedAt = 0, finishedAt = 0, repliedAt = 0;
 
     function call(name, arg) { if (opts[name]) opts[name](arg); }
     function text() { return finals.concat(partial ? [partial] : []).join(" "); }
@@ -30,12 +30,19 @@ var VoskEngine = (function () {
       if (all) call("onFinal", all);
       call("onEnd");
     }
+    // El reconocedor dejó de funcionar: se entrega lo oído (si hay algo) y se abandona el motor.
+    function broke() {
+      if (ended) return;
+      if (io.broken) io.broken();
+      if (text()) deliver(); else fail("other");
+    }
     // Cada bloque enviado devuelve una respuesta; la que sobra es el resultado final.
     function reply(value, isFinal) {
       if (ended) return;
       got++;
+      repliedAt = io.now();
       if (isFinal) { if (value) finals.push(value); partial = ""; }
-      else if (value !== null) partial = value;
+      else partial = value;
       if (finishing) { if (got > sent) deliver(); return; }
       tracker.heard(text(), io.now());
       if (text()) call("onInterim", text());
@@ -43,7 +50,7 @@ var VoskEngine = (function () {
     function onChunk(buffer, rms) {
       if (ended || finishing || !rec) return;
       tracker.level(rms, io.now());
-      try { rec.acceptWaveform(buffer); sent++; } catch (e) { fail("other"); }
+      try { rec.acceptWaveform(buffer); sent++; } catch (e) { broke(); }
     }
     function begin() {
       if (ended || begun || !mic || !model) return;
@@ -52,7 +59,7 @@ var VoskEngine = (function () {
         rec = new model.KaldiRecognizer(mic.sampleRate);       // sin gramática: no convierte errores en aciertos
         rec.on("partialresult", function (m) { reply(m.result.partial, false); });
         rec.on("result", function (m) { reply(m.result.text, true); });
-        rec.on("error", function () { reply(null, false); });
+        rec.on("error", broke);
       } catch (e) { fail("other"); return; }
       tracker = L.create(opts.expected, io.now());
       call("onStart");
@@ -68,7 +75,8 @@ var VoskEngine = (function () {
     function onTick() {
       if (ended) return;
       var now = io.now();
-      if (finishing) { if (now - finishedAt >= DRAIN_MS) deliver(); return; }
+      // Solo se da por muerto si calla del todo: un aparato lento sigue respondiendo.
+      if (finishing) { if (now - Math.max(finishedAt, repliedAt) >= DRAIN_MS) broke(); return; }
       if (begun) { if (tracker.reason(now)) finish(); return; }
       if (!model && now - askedAt >= LOAD_MS) fail("other");
     }
@@ -125,8 +133,8 @@ var VoskEngine = (function () {
 var VoskModel = (function () {
   "use strict";
   var MB = 46, FILE = "voz/modelo-es-0.42.tar.gz", LIB = "voz/vosk.js";   // la versión va en el nombre
-  var DB = "/vosk", STORE = "FILE_DATA", INSTALL_MS = 600000;
-  var loading = null, current = null, script = null;
+  var DB = "/vosk", STORE = "FILE_DATA", INSTALL_MS = 600000, PROBE_MS = 3000;
+  var loading = null, loadJob = null, current = null, script = null;
 
   function storageKey(url) { return DB + "/" + url.replace(/[\W]/g, "_") + "/extracted.ok"; }
   function modelUrl() { return new URL(FILE, location.href).href; }
@@ -140,12 +148,15 @@ var VoskModel = (function () {
   function isInstalled() {
     if (!available()) return Promise.resolve(false);
     return new Promise(function (resolve) {
+      // Con un borrado pendiente, `open` espera sin límite.
+      var settled = false, timer = setTimeout(function () { answer(false); }, PROBE_MS);
+      function answer(found) { if (settled) return; settled = true; clearTimeout(timer); resolve(found); }
       var open = indexedDB.open(DB);
       open.onupgradeneeded = function () { open.transaction.abort(); };
-      open.onerror = function (e) { e.preventDefault(); resolve(false); };
+      open.onerror = function (e) { e.preventDefault(); answer(false); };
       open.onsuccess = function () {
         var db = open.result;
-        function done(found) { db.close(); resolve(found); }
+        function done(found) { db.close(); answer(found); }
         if (!db.objectStoreNames.contains(STORE)) return done(false);
         var get = db.transaction(STORE).objectStore(STORE).getKey(storageKey(modelUrl()));
         get.onsuccess = function () { done(get.result !== undefined); };
@@ -201,10 +212,14 @@ var VoskModel = (function () {
   // Cargar para escuchar. Nunca descarga: si no está instalado, rechaza.
   function load() {
     if (loading) return loading;
+    var job = loadJob = { cancelled: false, fail: null };
     var mine = loading = isInstalled().then(function (yes) {
       if (!yes) throw new Error("not-installed");
-      return open({}, VoskEngine.LOAD_MS);
-    }).then(function (model) { current = model; return model; });
+      return open(job, VoskEngine.LOAD_MS);
+    }).then(function (model) {
+      if (job.cancelled) { model.worker.terminate(); throw new Error("cancelled"); }
+      current = model; return model;
+    });
     mine.catch(function () { if (loading === mine) loading = null; });
     return mine;
   }
@@ -217,17 +232,26 @@ var VoskModel = (function () {
       .catch(function (e) {
         return deleteData().catch(function () {}).then(function () { throw e; });
       });
-    return { done: done, cancel: function () { job.cancelled = true; if (job.fail) job.fail("cancelled"); } };
+    return { done: done, cancel: function () { cancel(job); } };
   }
 
+  function cancel(job) { if (job) { job.cancelled = true; if (job.fail) job.fail("cancelled"); } }
+  // También corta una carga en curso: su conexión impediría borrar la base.
   function release() {
+    cancel(loadJob); loadJob = null;
     if (current) current.terminate();
     current = null; loading = null;
     return Promise.resolve();
   }
   function remove() { return release().then(deleteData); }
+  // Para un modelo que dejó de responder: `terminate()` no serviría.
+  function discard() {
+    cancel(loadJob); loadJob = null;
+    if (current) current.worker.terminate();
+    current = null; loading = null;
+  }
 
-  return { MB: MB, storageKey: storageKey, available: available, isInstalled: isInstalled, load: load, install: install, remove: remove };
+  return { MB: MB, storageKey: storageKey, available: available, isInstalled: isInstalled, load: load, install: install, remove: remove, discard: discard };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine, VoskModel: VoskModel };

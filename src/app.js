@@ -1191,6 +1191,10 @@
 
   /* ---------- Reconocimiento de voz en el aparato ---------- */
   var voskReady = false, voskJob = null, voskError = "";
+  // Vosk falló: se sigue como sin el modelo hasta recargar, y la tarjeta lo dice.
+  function dropVoice() { voskReady = false; voskError = t("voskFailed"); Recognizer.setEngine(null); }
+  // Solo repinta si la tarjeta está a la vista: no borra un perfil a medio escribir.
+  function redrawVosk() { if (parentUnlocked && $("#vosk-msg")) renderParentsHome(); }
   // Usa Vosk solo si el modelo está instalado; si no, el reconocedor del navegador.
   function syncEngine() {
     return VoskModel.isInstalled().then(function (yes) {
@@ -1198,8 +1202,9 @@
       Recognizer.setEngine(yes ? function (opts) {
         var io = VoskEngine.browserIO();
         io.loadModel = function () {                 // si no carga, en esta página se sigue como antes
-          return VoskModel.load().catch(function (e) { Recognizer.setEngine(null); throw e; });
+          return VoskModel.load().catch(function (e) { if (e.message !== "cancelled") dropVoice(); throw e; });
         };
+        io.broken = function () { VoskModel.discard(); dropVoice(); };
         return VoskEngine.session(opts, io);
       } : null);
     });
@@ -1230,17 +1235,20 @@
       clearInterval(mine.tick);
       if (voskJob === mine) voskJob = null;
       voskError = error;
-      syncEngine().then(function () { if (parentUnlocked) renderParentsHome(); });
+      syncEngine().then(redrawVosk);
     }
-    run.done.then(function () { finish(""); }, function () { finish(mine.cancelled ? "" : t("voskError")); });
+    run.done.then(function () { finish(""); }, function (e) {
+      finish(mine.cancelled ? "" : t(e.message === "blocked" ? "voskBlocked" : "voskError"));
+    });
     renderParentsHome();
   }
   function cancelVoskInstall() { if (voskJob) { voskJob.cancelled = true; voskJob.cancel(); } }
   function removeVosk() {
     if (!confirm(t("voskDeleteConfirm"))) return;
     voskError = "";
-    VoskModel.remove().catch(function () { voskError = t("voskBlocked"); }).then(syncEngine)
-      .then(function () { if (parentUnlocked) renderParentsHome(); });
+    VoskModel.remove().then(syncEngine, function () {     // bloqueado: la base no se puede consultar
+      voskReady = false; voskError = t("voskBlocked"); Recognizer.setEngine(null);
+    }).then(redrawVosk);
   }
 
   function renderParentsHome() {

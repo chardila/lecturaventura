@@ -8,7 +8,7 @@ var tick = function () { return new Promise(function (r) { setImmediate(r); }); 
 function deferred() { var d = {}; d.promise = new Promise(function (ok, no) { d.ok = ok; d.no = no; }); return d; }
 
 function setup() {
-  var w = { clock: 0, ticks: [], log: [], closed: 0, recs: [], mic: deferred(), model: deferred() };
+  var w = { clock: 0, ticks: [], log: [], closed: 0, broken: 0, recs: [], mic: deferred(), model: deferred() };
   function FakeRec(rate) {
     var self = { rate: rate, on: {}, chunks: 0, finals: 0, removed: 0,
       acceptWaveform: function () { self.chunks++; },
@@ -20,9 +20,11 @@ function setup() {
     var on = self.on; self.on = function (ev, fn) { on[ev] = fn; };
     self.say = function (text) { on.result({ result: { text: text } }); };
     self.partial = function (text) { on.partialresult({ result: { partial: text } }); };
+    self.fail = function () { on.error({ error: "boom" }); };
     return self;
   }
   var io = {
+    broken: function () { w.broken++; },
     openMic: function (onChunk) { w.chunk = onChunk; return w.mic.promise; },
     loadModel: function () { return w.model.promise; },
     now: function () { return w.clock; },
@@ -134,4 +136,39 @@ test("Recognizer: el motor cuenta como soportado y la fábrica de pruebas manda"
   assert.equal(Recognizer.create({}), "fábrica");
   Recognizer.setFactory(null); Recognizer.setEngine(null);
   assert.equal(Recognizer.isSupported(), false);
+});
+
+test("un error del reconocedor sin texto: falla y se abandona el motor", async function () {
+  var w = setup(), r = await w.ready();
+  w.chunk("b1", 0); r.fail();
+  assert.deepEqual(w.log.slice(1), ["error:other", "end"]);
+  assert.equal(w.broken, 1);
+  assert.equal(w.closed, 1);
+});
+
+test("un error del reconocedor con texto ya oído: se entrega y se abandona el motor", async function () {
+  var w = setup(), r = await w.ready();
+  w.chunk("b1", 0); r.say("el gato"); w.chunk("b2", 0); w.log.length = 0; r.fail();
+  assert.deepEqual(w.log, ["final:el gato", "end"]);
+  assert.equal(w.broken, 1);
+});
+
+test("«Listo» con el reconocedor muerto: a los 10 s falla y se abandona el motor", async function () {
+  var w = setup(); await w.ready();
+  w.chunk("b1", 0); w.rec.finish(); w.log.length = 0;
+  w.advance(VoskEngine.DRAIN_MS);
+  assert.deepEqual(w.log, ["error:other", "end"]);
+  assert.equal(w.broken, 1);
+});
+
+test("un reconocedor lento que sigue respondiendo no se da por muerto", async function () {
+  var w = setup(), r = await w.ready();
+  w.chunk("b1", 0); w.chunk("b2", 0); w.chunk("b3", 0); w.rec.finish(); w.log.length = 0;
+  w.advance(VoskEngine.DRAIN_MS - 1000); r.say("el");
+  w.advance(VoskEngine.DRAIN_MS - 1000); r.say("gato");
+  w.advance(VoskEngine.DRAIN_MS - 1000); r.partial("");
+  assert.deepEqual(w.log, []);
+  r.say("duerme");
+  assert.deepEqual(w.log, ["final:el gato duerme", "end"]);
+  assert.equal(w.broken, 0);
 });

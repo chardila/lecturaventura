@@ -1,6 +1,6 @@
 # Lectura y preguntas con panel al lado
 
-**Estado:** POR APROBAR · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño` · **Maquetas:** `docs/superpowers/mockups/2026-12-23-lectura.html` (opción A)
+**Estado:** APROBADO (2026-12-23) · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño` · **Maquetas:** `docs/superpowers/mockups/2026-12-23-lectura.html` (opción A)
 
 ## Intención
 

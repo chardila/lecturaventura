@@ -1920,7 +1920,7 @@
     switch (act) {
       case "switch": leaveProfile(); break;
       case "poke": pokeMascot(tg); break;
-      case "mascots": renderMascots(); show("screen-mascots"); break;
+      case "mascots": renderMascots(); show("screen-mascots"); ignoreTapsUntil = Date.now() + 400; break;
       case "mascots-back": keepMascot(); break;
       case "close": closeSheet(); break;
       case "collection": collectionSheet(); break;

@@ -70,3 +70,7 @@ test("volver al texto la oculta", function () {
   assert.match(app, /classList\.toggle\("peeking"/);
   assert.match(read("src/styles.css"), /\.peeking \.feedback \.mascot \{ display: none; \}|\.peeking \.mascot \{ display: none; \}/);
 });
+
+test("un doble toque en «Cambiar mascota» no cambia la mascota", function () {
+  assert.match(app, /case "mascots":[^\n]*ignoreTapsUntil = Date\.now\(\) \+ 400;/);
+});

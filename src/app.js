@@ -289,12 +289,12 @@
       }).join("") + '</svg>';
   }
   function stopLabel(it) {
-    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStars)
+    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStories)
       : fmt(t(it.state === "done" ? "stopDone" : "stopOpen"), ofText(it.done, it.total));
     return esc(loc(it.world.name) + ": " + status);
   }
   function stopInfo(it) {
-    if (it.state === "locked") return Icons.svg("lock") + " " + it.world.unlockStars + " " + Icons.svg("star");
+    if (it.state === "locked") return Icons.svg("lock") + " " + fmt(t("stopNeed"), it.world.unlockStories);
     return (it.state === "done" ? Icons.svg("check") + " " : "") + it.done + "/" + it.total;
   }
   function placeHtml(kind, it, p, v) {
@@ -302,7 +302,7 @@
     var pet = it.world.id === v.at ? '<span class="map-mascot">' + Mascots.html(state.mascot, "neutral") + '</span>' : "";
     var cls = kind + " is-" + it.state + (it.world.id === next ? " is-next" : "");
     var open = '<button class="' + cls + '" style="' + at(p) + '" ' +
-      (it.state === "locked" ? 'data-locked="1"' : 'data-world="' + it.world.id + '"') +
+      (it.state === "locked" ? 'data-locked="' + it.world.unlockStories + '"' : 'data-world="' + it.world.id + '"') +
       ' aria-label="' + stopLabel(it) + '">';
     var tag = loc(it.world.name) + '<small>' + stopInfo(it) + '</small>';
     if (kind === "stop")
@@ -348,7 +348,7 @@
   }
   function renderHome() {
     ensureDailyState();
-    var v = Trail.view(worlds(), state.stars, state.finished);
+    var v = Trail.view(worlds(), worldOpen, state.finished);
     $("#screen-home").innerHTML = '<div class="home">' + homeMapHtml(v) + homePanelHtml(v) + '</div>';
   }
   function mission(ic, label, val, max) {
@@ -765,7 +765,9 @@
     earnedStars += session.stars; // Bonussterne aus Ueberraschung
 
     // Spielstand aktualisieren
-    var firstTime = !state.finished[session.story.id];
+    // Antes de marcar nada: qué se abre y si la insignia es nueva.
+    var opened = Library.openedBy(CONTENT.worlds, state.finished, session.story.id, state.stars);
+    var newBadge = !state.badges[session.world.id];
     state.finished[session.story.id] = true;
     ReadingLog.finish(state, session.logId);
     addCoins(session.coins);
@@ -785,10 +787,9 @@
 
     if (session.mode === "practice") finishPracticeBookkeeping();
     var beforeLevel = state.level;
-    var unlockedBefore = unlockedWorldIds();
     addStars(earnedStars);
     var leveledUp = state.level > beforeLevel;
-    var newWorlds = unlockedWorldIds().filter(function (id) { return unlockedBefore.indexOf(id) < 0; });
+    var newWorlds = opened.filter(findWorld);                 // solo los que este perfil ve
     save();
 
     // Ergebnis-Screen
@@ -805,7 +806,7 @@
         '<span class="chip">' + Icons.svg("coin", t("coins")) + ' +' + session.coins + '</span>' +
         '<span class="chip">' + Icons.svg("check") + ' ' + session.correct + '/' + session.answered + '</span>' +
       '</div>';
-    if (firstTime) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
+    if (newBadge) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
     if (leveledUp) html += '<p class="eyebrow pulse">' + Icons.svg("party") + ' ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
     newWorlds.forEach(function (id) {
@@ -823,8 +824,8 @@
     confetti();
   }
 
-  function unlockedWorldIds() {
-    return worlds().filter(function (w) { return state.stars >= w.unlockStars; }).map(function (w) { return w.id; });
+  function worldOpen(world) {
+    return Library.isWorldOpen(world, Library.finishedCount(CONTENT.worlds, state.finished), state.stars);
   }
 
   function updateHudLive() {
@@ -1986,7 +1987,7 @@
       return;
     }
     // Welt / Geschichte / Modus
-    if (tg.dataset.locked) { toast(t("locked"), "lock"); return; }
+    if (tg.dataset.locked) { toast(fmt(t("locked"), tg.dataset.locked), "lock"); return; }
     if (tg.dataset.lockedStory) { toast(t("seriesLocked"), "lock"); return; }
     if (tg.dataset.world && !tg.dataset.act) { renderWorld(tg.dataset.world); show("screen-world"); return; }
     if (tg.dataset.story) { closeSheet(); startSession(tg.dataset.story, "standard"); return; }

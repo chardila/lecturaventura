@@ -8,37 +8,38 @@ function w(id, need, n, long) {
 }
 var ALL = [w("a", 0, 3), w("b", 6, 3), w("c", 14, 3), w("x", 0, 2, true), w("y", 0, 2, true)];
 function fin(s) { var o = {}; s.split(" ").filter(Boolean).forEach(function (k) { o[k] = true; }); return o; }
+function opens(n) { return function (w) { return n >= w.unlockStars; }; }
 function states(v) { return v.stops.map(function (i) { return i.state + ":" + i.done; }); }
 
 test("sin empezar: la primera parada", function () {
-  var v = Trail.view(ALL, 0, {});
+  var v = Trail.view(ALL, opens(0), {});
   assert.deepEqual(states(v), ["open:0", "locked:0", "locked:0"]);
   assert.equal(v.next, "a"); assert.equal(v.at, "a");
   assert.deepEqual(v.cabins.map(function (i) { return i.world.id; }), ["x", "y"]);
 });
 test("a medias: la primera abierta con historias sin terminar", function () {
-  var v = Trail.view(ALL, 8, fin("a1 a2 a3 b1"));
+  var v = Trail.view(ALL, opens(8), fin("a1 a2 a3 b1"));
   assert.deepEqual(states(v), ["done:3", "open:1", "locked:0"]);
   assert.equal(v.next, "b");
 });
 test("esperando estrellas: lleva a una historia larga", function () {
-  var v = Trail.view(ALL, 5, fin("a1 a2 a3 x1 x2"));
+  var v = Trail.view(ALL, opens(5), fin("a1 a2 a3 x1 x2"));
   assert.equal(v.next, "y"); assert.equal(v.at, "y");
 });
 test("todo lo abierto terminado: sin destino, mascota en la última parada abierta", function () {
-  var v = Trail.view(ALL, 8, fin("a1 a2 a3 b1 b2 b3 x1 x2 y1 y2"));
+  var v = Trail.view(ALL, opens(8), fin("a1 a2 a3 b1 b2 b3 x1 x2 y1 y2"));
   assert.equal(v.next, null); assert.equal(v.at, "b");
 });
 test("solo largas y solo cortas", function () {
-  var long = Trail.view(ALL.slice(3), 0, {});
+  var long = Trail.view(ALL.slice(3), opens(0), {});
   assert.deepEqual(long.stops, []); assert.equal(long.next, "x");
-  assert.equal(Trail.view(ALL.slice(3), 0, fin("x1 x2 y1 y2")).at, "y");
-  var short = Trail.view(ALL.slice(0, 3), 5, fin("a1 a2 a3"));
+  assert.equal(Trail.view(ALL.slice(3), opens(0), fin("x1 x2 y1 y2")).at, "y");
+  var short = Trail.view(ALL.slice(0, 3), opens(5), fin("a1 a2 a3"));
   assert.deepEqual(short.cabins, []); assert.equal(short.next, null); assert.equal(short.at, "a");
-  assert.equal(Trail.view([], 0, {}).at, null);
+  assert.equal(Trail.view([], opens(0), {}).at, null);
 });
 test("lo terminado que ya no existe no cuenta", function () {
-  var v = Trail.view(ALL, 0, fin("a1 a9 zz1"));
+  var v = Trail.view(ALL, opens(0), fin("a1 a9 zz1"));
   assert.equal(v.stops[0].done, 1); assert.equal(v.stops[0].total, 3);
 });
 
@@ -68,7 +69,7 @@ test("el panel trae todo", function () {
 test("las paradas abren lo de siempre", function () {
   assert.match(body("homeMapHtml"), /placeHtml\(/);
   var b = body("placeHtml") + body("stopLabel");
-  assert.match(b, /data-world/); assert.match(b, /data-locked="1"/); assert.match(b, /aria-label/);
+  assert.match(b, /data-world/); assert.match(b, /data-locked="/); assert.match(b, /aria-label/);
 });
 test("un doble toque no atraviesa pantallas", function () {
   var b = body("show");
@@ -100,4 +101,11 @@ test("un doble toque en Descubre o Libro no cierra la hoja", function () {
   assert.match(app, /overlay\.addEventListener\("click"[^\n]*ignoreTapsUntil/);
   assert.match(app, /case "collection":[^\n]*ignoreTapsUntil/);
   assert.match(app, /case "discover":[^\n]*ignoreTapsUntil/);
+});
+
+test("lo nuevo se calcula antes de marcar la historia y la insignia", function () {
+  var b = body("finishSession");
+  function before(a, z) { var i = b.indexOf(a), j = b.indexOf(z); assert.ok(i >= 0 && j >= 0 && i < j, a + " < " + z); }
+  before("Library.openedBy(", "state.finished[session.story.id] = true");
+  before("!state.badges[session.world.id]", "state.badges[session.world.id] = true");
 });

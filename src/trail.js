@@ -2,12 +2,12 @@
 var Trail = (function () {
   "use strict";
 
-  function view(worlds, stars, finished) {
+  function view(worlds, isOpen, finished) {
     var stops = [], cabins = [];
     worlds.forEach(function (world) {
       var total = world.stories.length;
       var done = world.stories.filter(function (s) { return finished && finished[s.id]; }).length;
-      var state = stars < world.unlockStars ? "locked" : done >= total ? "done" : "open";
+      var state = !isOpen(world) ? "locked" : done >= total ? "done" : "open";
       (world.long ? cabins : stops).push({ world: world, state: state, done: done, total: total });
     });
     function open(i) { return i.state === "open"; }

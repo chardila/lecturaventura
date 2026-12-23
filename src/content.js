@@ -37,13 +37,14 @@ const UI = {
     level: "Nivel",
     map: "Mapa de aventuras",
     chooseWorld: "Elige tu mundo",
-    locked: "Aún bloqueado",
+    locked: "Aún cerrado. Se abre al terminar {n} historias.",
     unlockAt: "Se abre con {n}",
     greet: "¡Hola, {n}!",
     follow: "Seguir: {n}",
     stopDone: "terminado, {n}",
     stopOpen: "abierto, {n}",
-    stopLocked: "cerrado, pide {n} estrellas",
+    stopLocked: "cerrado, se abre con {n} historias",
+    stopNeed: "Con {n} historias",
     longStories: "Historias largas",
     seriesLocked: "Termina la historia anterior para abrir esta",
     stories: "Historias",
@@ -287,13 +288,14 @@ const UI = {
     level: "Level",
     map: "Adventure map",
     chooseWorld: "Choose your world",
-    locked: "Still locked",
+    locked: "Still closed. It opens after {n} finished stories.",
     unlockAt: "Unlocks at {n}",
     greet: "Hi, {n}!",
     follow: "Keep going: {n}",
     stopDone: "finished, {n}",
     stopOpen: "open, {n}",
-    stopLocked: "locked, needs {n} stars",
+    stopLocked: "locked, opens with {n} stories",
+    stopNeed: "With {n} stories",
     longStories: "Long stories",
     seriesLocked: "Finish the previous story to open this one",
     stories: "Stories",
@@ -540,6 +542,7 @@ const CONTENT = {
         en: "Pirates, maps and hidden secrets."
       },
       unlockStars: 0,
+      unlockStories: 0,
       stories: [
         {
           id: "island-1",
@@ -1106,6 +1109,7 @@ const CONTENT = {
         en: "Animals, plants and exciting nature facts."
       },
       unlockStars: 6,
+      unlockStories: 2,
       stories: [
         {
           id: "jungle-1",
@@ -1580,6 +1584,7 @@ const CONTENT = {
         en: "Travel to planets, stars and comets."
       },
       unlockStars: 14,
+      unlockStories: 4,
       stories: [
         {
           id: "space-1",
@@ -1998,6 +2003,7 @@ const CONTENT = {
         en: "Dive down to fish, corals and whales."
       },
       unlockStars: 22,
+      unlockStories: 6,
       stories: [
         {
           id: "ocean-1",
@@ -2420,6 +2426,7 @@ const CONTENT = {
         en: "Heat, sand and clever desert animals."
       },
       unlockStars: 30,
+      unlockStories: 8,
       stories: [
         {
           id: "desert-1",

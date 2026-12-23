@@ -656,13 +656,14 @@ const UI = {
     level: "Nivel",
     map: "Mapa de aventuras",
     chooseWorld: "Elige tu mundo",
-    locked: "Aún bloqueado",
+    locked: "Aún cerrado. Se abre al terminar {n} historias.",
     unlockAt: "Se abre con {n}",
     greet: "¡Hola, {n}!",
     follow: "Seguir: {n}",
     stopDone: "terminado, {n}",
     stopOpen: "abierto, {n}",
-    stopLocked: "cerrado, pide {n} estrellas",
+    stopLocked: "cerrado, se abre con {n} historias",
+    stopNeed: "Con {n} historias",
     longStories: "Historias largas",
     seriesLocked: "Termina la historia anterior para abrir esta",
     stories: "Historias",
@@ -906,13 +907,14 @@ const UI = {
     level: "Level",
     map: "Adventure map",
     chooseWorld: "Choose your world",
-    locked: "Still locked",
+    locked: "Still closed. It opens after {n} finished stories.",
     unlockAt: "Unlocks at {n}",
     greet: "Hi, {n}!",
     follow: "Keep going: {n}",
     stopDone: "finished, {n}",
     stopOpen: "open, {n}",
-    stopLocked: "locked, needs {n} stars",
+    stopLocked: "locked, opens with {n} stories",
+    stopNeed: "With {n} stories",
     longStories: "Long stories",
     seriesLocked: "Finish the previous story to open this one",
     stories: "Stories",
@@ -1159,6 +1161,7 @@ const CONTENT = {
         en: "Pirates, maps and hidden secrets."
       },
       unlockStars: 0,
+      unlockStories: 0,
       stories: [
         {
           id: "island-1",
@@ -1725,6 +1728,7 @@ const CONTENT = {
         en: "Animals, plants and exciting nature facts."
       },
       unlockStars: 6,
+      unlockStories: 2,
       stories: [
         {
           id: "jungle-1",
@@ -2199,6 +2203,7 @@ const CONTENT = {
         en: "Travel to planets, stars and comets."
       },
       unlockStars: 14,
+      unlockStories: 4,
       stories: [
         {
           id: "space-1",
@@ -2617,6 +2622,7 @@ const CONTENT = {
         en: "Dive down to fish, corals and whales."
       },
       unlockStars: 22,
+      unlockStories: 6,
       stories: [
         {
           id: "ocean-1",
@@ -3039,6 +3045,7 @@ const CONTENT = {
         en: "Heat, sand and clever desert animals."
       },
       unlockStars: 30,
+      unlockStories: 8,
       stories: [
         {
           id: "desert-1",
@@ -5012,7 +5019,28 @@ var Library = (function () {
     return !!(finished && finished[world.stories[index - 1].id]);
   }
 
-  return { visibleWorlds: visibleWorlds, isStoryOpen: isStoryOpen };
+  // Historias distintas terminadas, de todo el contenido: un ajuste que oculta mundos no las descuenta.
+  function finishedCount(worlds, finished) {
+    var n = 0;
+    worlds.forEach(function (w) { w.stories.forEach(function (s) { if (finished && finished[s.id]) n++; }); });
+    return n;
+  }
+
+  // Por historias, o por las estrellas de antes: lo que ya estaba abierto no se cierra.
+  function isWorldOpen(world, count, stars) {
+    return count >= (world.unlockStories || 0) || (stars || 0) >= (world.unlockStars || 0) && (world.unlockStars || 0) > 0;
+  }
+
+  // Ids que pasan a abiertos al terminar `storyId`. No toca `finished`.
+  function openedBy(worlds, finished, storyId, stars) {
+    var after = Object.assign({}, finished);
+    after[storyId] = true;
+    var before = finishedCount(worlds, finished), now = finishedCount(worlds, after);
+    return worlds.filter(function (w) { return !isWorldOpen(w, before, stars) && isWorldOpen(w, now, stars); })
+      .map(function (w) { return w.id; });
+  }
+
+  return { visibleWorlds: visibleWorlds, isStoryOpen: isStoryOpen, finishedCount: finishedCount, isWorldOpen: isWorldOpen, openedBy: openedBy };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Library;
@@ -5543,12 +5571,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
 var Trail = (function () {
   "use strict";
 
-  function view(worlds, stars, finished) {
+  function view(worlds, isOpen, finished) {
     var stops = [], cabins = [];
     worlds.forEach(function (world) {
       var total = world.stories.length;
       var done = world.stories.filter(function (s) { return finished && finished[s.id]; }).length;
-      var state = stars < world.unlockStars ? "locked" : done >= total ? "done" : "open";
+      var state = !isOpen(world) ? "locked" : done >= total ? "done" : "open";
       (world.long ? cabins : stops).push({ world: world, state: state, done: done, total: total });
     });
     function open(i) { return i.state === "open"; }
@@ -5855,12 +5883,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       }).join("") + '</svg>';
   }
   function stopLabel(it) {
-    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStars)
+    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStories)
       : fmt(t(it.state === "done" ? "stopDone" : "stopOpen"), ofText(it.done, it.total));
     return esc(loc(it.world.name) + ": " + status);
   }
   function stopInfo(it) {
-    if (it.state === "locked") return Icons.svg("lock") + " " + it.world.unlockStars + " " + Icons.svg("star");
+    if (it.state === "locked") return Icons.svg("lock") + " " + fmt(t("stopNeed"), it.world.unlockStories);
     return (it.state === "done" ? Icons.svg("check") + " " : "") + it.done + "/" + it.total;
   }
   function placeHtml(kind, it, p, v) {
@@ -5868,7 +5896,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var pet = it.world.id === v.at ? '<span class="map-mascot">' + Mascots.html(state.mascot, "neutral") + '</span>' : "";
     var cls = kind + " is-" + it.state + (it.world.id === next ? " is-next" : "");
     var open = '<button class="' + cls + '" style="' + at(p) + '" ' +
-      (it.state === "locked" ? 'data-locked="1"' : 'data-world="' + it.world.id + '"') +
+      (it.state === "locked" ? 'data-locked="' + it.world.unlockStories + '"' : 'data-world="' + it.world.id + '"') +
       ' aria-label="' + stopLabel(it) + '">';
     var tag = loc(it.world.name) + '<small>' + stopInfo(it) + '</small>';
     if (kind === "stop")
@@ -5914,7 +5942,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
   function renderHome() {
     ensureDailyState();
-    var v = Trail.view(worlds(), state.stars, state.finished);
+    var v = Trail.view(worlds(), worldOpen, state.finished);
     $("#screen-home").innerHTML = '<div class="home">' + homeMapHtml(v) + homePanelHtml(v) + '</div>';
   }
   function mission(ic, label, val, max) {
@@ -6331,7 +6359,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     earnedStars += session.stars; // Bonussterne aus Ueberraschung
 
     // Spielstand aktualisieren
-    var firstTime = !state.finished[session.story.id];
+    // Antes de marcar nada: qué se abre y si la insignia es nueva.
+    var opened = Library.openedBy(CONTENT.worlds, state.finished, session.story.id, state.stars);
+    var newBadge = !state.badges[session.world.id];
     state.finished[session.story.id] = true;
     ReadingLog.finish(state, session.logId);
     addCoins(session.coins);
@@ -6351,10 +6381,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
 
     if (session.mode === "practice") finishPracticeBookkeeping();
     var beforeLevel = state.level;
-    var unlockedBefore = unlockedWorldIds();
     addStars(earnedStars);
     var leveledUp = state.level > beforeLevel;
-    var newWorlds = unlockedWorldIds().filter(function (id) { return unlockedBefore.indexOf(id) < 0; });
+    var newWorlds = opened.filter(findWorld);                 // solo los que este perfil ve
     save();
 
     // Ergebnis-Screen
@@ -6371,7 +6400,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
         '<span class="chip">' + Icons.svg("coin", t("coins")) + ' +' + session.coins + '</span>' +
         '<span class="chip">' + Icons.svg("check") + ' ' + session.correct + '/' + session.answered + '</span>' +
       '</div>';
-    if (firstTime) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
+    if (newBadge) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
     if (leveledUp) html += '<p class="eyebrow pulse">' + Icons.svg("party") + ' ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
     newWorlds.forEach(function (id) {
@@ -6389,8 +6418,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     confetti();
   }
 
-  function unlockedWorldIds() {
-    return worlds().filter(function (w) { return state.stars >= w.unlockStars; }).map(function (w) { return w.id; });
+  function worldOpen(world) {
+    return Library.isWorldOpen(world, Library.finishedCount(CONTENT.worlds, state.finished), state.stars);
   }
 
   function updateHudLive() {
@@ -7552,7 +7581,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       return;
     }
     // Welt / Geschichte / Modus
-    if (tg.dataset.locked) { toast(t("locked"), "lock"); return; }
+    if (tg.dataset.locked) { toast(fmt(t("locked"), tg.dataset.locked), "lock"); return; }
     if (tg.dataset.lockedStory) { toast(t("seriesLocked"), "lock"); return; }
     if (tg.dataset.world && !tg.dataset.act) { renderWorld(tg.dataset.world); show("screen-world"); return; }
     if (tg.dataset.story) { closeSheet(); startSession(tg.dataset.story, "standard"); return; }

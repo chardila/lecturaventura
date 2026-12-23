@@ -6,6 +6,8 @@
 
 El inicio ya se ve entero en la tableta; las pantallas de lectura y preguntas siguen con la distribución de antes. Se acomodan a la Fire HD 10 con un panel al lado, como el inicio, y las respuestas se marcan con ✓ y ✕. Es la cuarta y última entrega.
 
+No se afirma que esta distribución ni las marcas ayuden a leer mejor: son decisiones de diseño (`design-choice`).
+
 Visto en un navegador a 1280×800: con letra grande y para dislexia, «Siguiente» queda fuera de la pantalla al leer; al responder una pregunta, la página crece y «Siguiente» queda al borde aun con letra normal.
 
 ## Metas
@@ -45,6 +47,10 @@ Lectura, preguntas y detector de metales, incluidas las preguntas que siguen a u
 - **Panel:** cerrar, progreso y cronómetro (si está activo); la mascota y el aviso después de responder; «Escuchar», «Texto fácil» y comodín (si está activo) al leer; «Siguiente».
 - La mascota sigue las reglas de hoy: no aparece al leer ni antes de responder, y se oculta si se abre «Volver al texto».
 
+- **Doble toque:** «Siguiente» queda fijo en el mismo punto al preguntar y al leer. Un segundo toque no puede saltarse una lectura ni una pregunta.
+
+**Restricción:** la práctica en voz alta, su pausa y su repaso se dibujan en la misma pantalla y con las mismas piezas; la disposición nueva se aplica solo a lectura, preguntas y detector.
+
 ## Marcas en las respuestas
 
 | Caso | Marca |
@@ -52,14 +58,14 @@ Lectura, preguntas y detector de metales, incluidas las preguntas que siguen a u
 | Elegida y correcta | ✓ en lugar de la letra |
 | Elegida y equivocada | ✕; la correcta lleva ✓ |
 | «Adivinar» (vale cualquiera) | La elegida queda resaltada, sin ✓ ni ✕ y sin los colores de acierto |
-| Detector, encontrado | ✓ |
+| Detector, encontrado | ✓ junto al texto de la opción (no tiene letra) |
 | Detector, otros intentos | Tibio y caliente como hoy, sin ✕ |
 
 Las marcas son iconos propios. Cada opción marcada dice «correcta» o «incorrecta» a un lector de pantalla (`es` y `en`); en «Adivinar», «elegida».
 
 ## Emojis
 
-En lectura y preguntas, iconos propios en lugar de 💡 ✨ 💬, y se quita el emoji del mundo junto al título del texto. En el resultado se quedan el emoji del mundo y el del premio.
+En lectura, preguntas y detector, iconos propios (o nada) en lugar de los emojis de la interfaz, incluidos los de los textos (💡 ✨ 💬 🔇 🔉 🔊 🔔 🎉); las historias, preguntas y opciones no se tocan. Se quita el emoji del mundo junto al título del texto. En el resultado se quedan el emoji del mundo y el del premio.
 
 ## Resultado
 
@@ -69,11 +75,15 @@ Sin panel. Solo se ajusta para que se vea bien en ambas orientaciones; con letra
 
 - Las pruebas de hoy siguen pasando; prueba de que estas pantallas no traen emojis de interfaz.
 - En el navegador, a 1280×800 y 800×1280, de día y de noche, con letra normal y grande para dislexia: texto más largo, pregunta acertada y fallada, «Volver al texto» abierto, adivinar, detector y resultado.
+- Con menos alto útil, por las barras del navegador: acostada 1280×680 y parada 800×1160, sin que se desplace la página.
+- Un doble toque en «Siguiente» no salta nada.
+- La práctica en voz alta se ve igual que antes.
 - Probar en la Fire.
 
 ## Decisiones de quien diseña, para revisar
 
-- En pantallas muy bajas o angostas (un teléfono), la página se desplaza entera como antes, en vez de encoger el recuadro.
+- En «Adivinar» se quitan también los colores de acierto de la opción; el aviso de ánimo sigue como hoy.
+- Solo en un teléfono (bastante más pequeño que la Fire con sus barras) la página se desplaza entera como antes, en vez de encoger el recuadro.
 - Si el aviso es largo (pista, dato curioso y definición), se desplaza dentro del panel; «Siguiente» no se mueve.
 - Si la respuesta correcta queda fuera de la vista al fallar, el recuadro se desplaza para mostrarla.
 

@@ -47,7 +47,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 2.4 Informe de lecturas | #29 |
 | Práctica sin bloqueos (la app sugiere, quien lee decide) | #32 |
 | Reconocimiento en la tableta (Vosk) | #33 |
-| 4.4 Pistas graduadas: sílabas antes que audio (`hipótesis`, sin evaluar) | en rama |
+| 4.4 Pistas graduadas: sílabas antes que audio (`hipótesis`, sin evaluar) | #34 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

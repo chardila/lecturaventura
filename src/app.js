@@ -160,10 +160,10 @@
       '<div class="avatar">' + (state.avatar || "\uD83E\uDDD2") + '</div>' +
       '<div class="who">' + (state.name ? esc(state.name) : t("hello")) +
         '<small>' + t("level") + " " + state.level + '</small></div>' +
-      '<span class="chip gold"><span class="ic">\u2b50</span>' + state.stars + '</span>' +
-      '<span class="chip"><span class="ic">\uD83E\uDE99</span>' + state.coins + '</span>' +
-      '<span class="chip" title="' + t("streak") + '"><span class="ic">\uD83D\uDD25</span>' + state.streak + '</span>' +
-      '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">\uD83D\uDC65</button>' +
+      '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
+      '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
+      '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span>' +
+      '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button>' +
       '</div>';
   }
 
@@ -172,8 +172,8 @@
      ============================================================ */
   function renderProfiles() {
     var html = '<div class="center-col" style="padding-top:5vh;text-align:center">' +
-      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1>' + t("whoPlays") + '</h1>';
-    if (!store.profiles.length) html += '<p class="muted">' + t("noProfiles") + '</p>';
+      '<div class="plate" style="font-size:3.4rem">' + Icons.svg("book") + '</div><br><h1 class="plate">' + t("whoPlays") + '</h1>';
+    if (!store.profiles.length) html += '<p class="muted plate">' + t("noProfiles") + '</p>';
     else {
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
@@ -182,9 +182,9 @@
       });
       html += '</div>';
     }
-    if (dataWarnings().length) html += '<p class="data-warning" role="alert">⚠️ ' + t("dataAskAdult") + '</p>';
-    html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">\uD83D\uDD12 ' + t("parentZone") + '</button>' +
-      '<p class="muted" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div>';
+    if (dataWarnings().length) html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + t("dataAskAdult") + '</p>';
+    html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">' + Icons.svg("lock") + ' ' + t("parentZone") + '</button>' +
+      '<div><p class="muted plate" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div></div>';
     $("#screen-profiles").innerHTML = html;
   }
   function enterProfile(id) {
@@ -214,47 +214,47 @@
     var html = hudHtml() + '<div class="spacer"></div>';
 
     // Missions-Box
-    html += '<section><h2>' + t("missions") + ' \uD83C\uDFAF</h2>';
-    html += mission("\uD83D\uDCD6", t("missionRead"), state.mission.read ? 1 : 0, 1);
-    html += mission("\u2705", t("missionCorrect"), Math.min(state.mission.correct,3), 3);
-    html += mission("\uD83C\uDFC6", t("missionFinish"), state.mission.finished ? 1 : 0, 1);
+    html += '<section><h2 class="plate">' + t("missions") + ' ' + Icons.svg("target") + '</h2>';
+    html += mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1);
+    html += mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct,3), 3);
+    html += mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1);
     var wk = Math.min(state.week.count, WEEK_GOAL);
-    html += '<div class="mission"><span class="big-ic">\uD83D\uDCC5</span><div style="flex:1">' +
+    html += '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
       '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
       '<div class="bar"><span style="width:' + (wk/WEEK_GOAL*100) + '%"></span></div></div></div>';
     html += '</section><div class="spacer"></div>';
 
     // Welten-Karte
-    html += '<section><div class="sec-head"><h2 style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
-      '<button class="btn ghost" data-act="discover">\uD83D\uDD2D ' + t("discover") + '</button>' +
-      '<button class="btn ghost" data-act="collection">\uD83D\uDCD5 ' + t("collection") + '</button>' +
-      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">\uD83D\uDDE3\uFE0F ' + t("practiceTitle") + '</button>' : '') + '</div>';
+    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
+      '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
+      '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
     function worldCard(world) {
       var unlocked = state.stars >= world.unlockStars;
       var done = world.stories.filter(function (s) { return state.finished[s.id]; }).length;
       return '<button class="card' + (unlocked ? "" : " locked") + '" ' +
         (unlocked ? 'data-world="' + world.id + '"' : 'data-locked="1"') + '>' +
-        (unlocked ? "" : '<span class="lock">\uD83D\uDD12</span>') +
+        (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + world.emoji + '</span>' +
         '<h3>' + loc(world.name) + '</h3>' +
         '<p class="meta">' + loc(world.desc) + '</p>' +
         '<p class="meta">' + (unlocked
-          ? ('\u2b50 ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
-          : fmt(t("unlockAt"), world.unlockStars)) + '</p>' +
+          ? (Icons.svg("star", t("stars")) + ' ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
+          : fmt(t("unlockAt"), world.unlockStars) + ' ' + Icons.svg("star", t("stars"))) + '</p>' +
         '</button>';
     }
     var shortWorlds = worlds().filter(function (x) { return !x.long; });
     var longWorlds = worlds().filter(function (x) { return x.long; });
     html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
     if (longWorlds.length)
-      html += '<h2 style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
+      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' ' + Icons.svg("book") + '</h2>' +
         '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
     html += '</div></section>';
     w.innerHTML = html;
   }
   function mission(ic, label, val, max) {
     var done = val >= max;
-    return '<div class="mission' + (done ? " done" : "") + '"><span class="big-ic">' + (done ? "\u2705" : ic) + '</span>' +
+    return '<div class="mission' + (done ? " done" : "") + '"><span class="big-ic">' + (done ? Icons.svg("check") : ic) + '</span>' +
       '<div style="flex:1"><strong>' + label + '</strong>' +
       '<div class="bar"><span style="width:' + (val/max*100) + '%"></span></div></div></div>';
   }
@@ -267,19 +267,19 @@
     var w = $("#screen-world");
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">\u2190 ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>' + world.emoji + ' ' + loc(world.name) + '</h1>' +
-      '<p class="muted">' + t("chooseStory") + '</p><div class="grid cards">';
+      '<section><h1 class="plate">' + world.emoji + ' ' + loc(world.name) + '</h1>' +
+      '<div><p class="muted plate">' + t("chooseStory") + '</p></div><div class="grid cards">';
     world.stories.forEach(function (story, idx) {
       var mins = estimateStoryMinutes(story);
       var fin = state.finished[story.id];
       var open = Library.isStoryOpen(world, idx, state.finished);
       html += '<button class="card' + (open ? "" : " locked") + '" ' +
         (open ? 'data-story="' + story.id + '"' : 'data-locked-story="1"') + '>' +
-        (open ? "" : '<span class="lock">\uD83D\uDD12</span>') +
+        (open ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + world.emoji + '</span>' +
-        '<h3>' + loc(story.title) + (fin ? ' \u2b50' : '') + '</h3>' +
+        '<h3>' + loc(story.title) + (fin ? ' ' + Icons.svg("star", t("stars")) : '') + '</h3>' +
         '<p class="meta">' + loc(story.intro) + '</p>' +
-        '<p class="meta">\u23f1\ufe0f ' + t("readTime") + ': ~' + mins + ' ' + t("minutes") +
+        '<p class="meta">' + Icons.svg("stopwatch") + ' ' + t("readTime") + ': ~' + mins + ' ' + t("minutes") +
         ' \u00b7 ' + difficultyDots(story.level) + '</p></button>';
     });
     html += '</div></section>';
@@ -327,7 +327,7 @@
   function startSession(storyId, mode) {
     var info = findStory(storyId);
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
-      toast("\uD83D\uDD12 " + t("seriesLocked")); return;
+      toast(t("seriesLocked"), "lock"); return;
     }
     var totalSecs = 0;
     info.story.sections.forEach(function (s) { totalSecs += sectionSeconds(s, info.story.level, info.story.wpm); });
@@ -354,7 +354,7 @@
 
   function timerHtml() {                    // en la práctica en voz alta no hay cronómetro visible
     return session && (session.mode === "practice" || state.timers === false) ? "" :
-      '<div class="timer" id="timer"><span>\u23f1\ufe0f</span><span class="ring">0:00</span></div>';
+      '<div class="timer" id="timer"><span>' + Icons.svg("stopwatch") + '</span><span class="ring">0:00</span></div>';
   }
 
   function startTimer() {
@@ -388,7 +388,7 @@
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
       timerHtml() +
       '</div>';
@@ -396,16 +396,16 @@
     // Lese-Karte mit anklickbaren Vokabeln
     html += '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
       ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
-      (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + t("easyOn") + '</span></div>' : '') +
+      (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + Icons.svg("feather") + ' ' + t("easyOn") + '</span></div>' : '') +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div>';
 
     // Aktionsleiste: Vorlesen (nur Helfer-Modus dauerhaft sichtbar), Zeitjoker, Weiter
     html += '<div class="btn-row" style="margin-top:18px">';
-    html += '<button class="btn ghost" data-act="speak">\uD83D\uDD0A ' + t("readAloud") + '</button>';
+    html += '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
     if (sec.easy)
-      html += '<button class="btn ghost" data-act="toggleEasy">\uD83E\uDEB6 ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
+      html += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
     if (state.timers !== false)
-      html += '<button class="btn ghost" data-act="joker">\u23f3 ' + t("timeJoker") +
+      html += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
         (jokerLabel ? ' (' + jokerLabel + ')' : '') + '</button>';
     html += '<button class="btn primary" style="margin-left:auto" data-act="toTasks">' + t("next") + ' \u2192</button>';
     html += '</div></div>';
@@ -427,7 +427,7 @@
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
-    return '<details class="text-peek" data-sup="text"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+    return '<details class="text-peek" data-sup="text"><summary>' + Icons.svg("book") + ' ' + t("backToText") + '</summary>' +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
   }
 
@@ -444,14 +444,14 @@
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar"><span style="width:' + (((session.si + (session.ti+1)/(tasks.length+1)) / total) * 100) + '%"></span></div>' +
       timerHtml() +
       '</div>';
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -471,18 +471,18 @@
 
   function taskBadge(type) {
     var map = {
-      quiz: "\u2753 " + (state.lang==="en"?"Understand":"Comprender"),
-      predict: "\uD83D\uDD2E " + (state.lang==="en"?"Predict":"Adivinar"),
-      vocab: "\uD83D\uDCAC " + (state.lang==="en"?"Word":"Vocabulario"),
-      missing: "\uD83D\uDD24 " + (state.lang==="en"?"Missing letter":"Letra que falta"),
-      syllable: "\uD83E\uDDE9 " + (state.lang==="en"?"Syllables":"Sílabas"),
-      wordimage: "\uD83D\uDDBC\ufe0f " + (state.lang==="en"?"Word & picture":"Palabra e imagen"),
-      sentence: "\uD83D\uDD17 " + (state.lang==="en"?"Sentence":"Ordenar"),
-      spellfix: "\uD83D\uDD0E " + (state.lang==="en"?"Find mistake":"Encuentra el error"),
-      retell: "\uD83D\uDDE3\ufe0f " + (state.lang==="en"?"Retell":"Cuéntalo"),
-      detector: "\uD83D\uDD0D " + (state.lang==="en"?"Metal detector":"Detector de metales")
+      quiz: Icons.svg("question") + " " + (state.lang==="en"?"Understand":"Comprender"),
+      predict: Icons.svg("crystal") + " " + (state.lang==="en"?"Predict":"Adivinar"),
+      vocab: Icons.svg("chat") + " " + (state.lang==="en"?"Word":"Vocabulario"),
+      missing: Icons.svg("letters") + " " + (state.lang==="en"?"Missing letter":"Letra que falta"),
+      syllable: Icons.svg("puzzle") + " " + (state.lang==="en"?"Syllables":"Sílabas"),
+      wordimage: Icons.svg("image") + " " + (state.lang==="en"?"Word & picture":"Palabra e imagen"),
+      sentence: Icons.svg("link") + " " + (state.lang==="en"?"Sentence":"Ordenar"),
+      spellfix: Icons.svg("search") + " " + (state.lang==="en"?"Find mistake":"Encuentra el error"),
+      retell: Icons.svg("voice") + " " + (state.lang==="en"?"Retell":"Cuéntalo"),
+      detector: Icons.svg("detector") + " " + (state.lang==="en"?"Metal detector":"Detector de metales")
     };
-    return map[type] || "\u2753";
+    return map[type] || Icons.svg("question");
   }
 
   /* ---------- Metalldetektor-Suche (Touch, mit Signal-Feedback) ---------- */
@@ -492,7 +492,7 @@
     var w = $("#screen-session");
     var total = session.story.sections.length;
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar"><span style="width:' + (((session.si + (session.ti + 1) / (tasks.length + 1)) / total) * 100) + '%"></span></div>' +
       timerHtml() +
       '</div>';
@@ -603,7 +603,7 @@
     if (Math.random() < 0.18) {
       session.surpriseUsed = true;
       session.stars += 1; session.coins += 10;
-      toast(t("surprise") + " " + t("bonusStar"));
+      toast(t("surprise") + " " + t("bonusStar"), "star");
       confetti();
     }
   }
@@ -659,29 +659,29 @@
 
     // Ergebnis-Screen
     var w = $("#screen-result");
-    var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? "\u2b50" : "\u2606";
-    var html = '<div class="center-col" style="text-align:center;padding-top:4vh">' +
+    var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? Icons.svg("star") : Icons.svg("star-empty");
+    var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       '<h1>' + t("sessionDone") + '</h1>' +
-      '<div class="stars">' + starRow + '</div>' +
+      '<div class="stars" role="img" aria-label="' + (rate>=0.9?3:rate>=0.6?2:1) + '/3 ' + t("stars") + '">' + starRow + '</div>' +
       '<p class="muted">' + t("earned") + ':</p>' +
       '<div class="btn-row" style="justify-content:center">' +
-        '<span class="chip gold">\u2b50 +' + earnedStars + '</span>' +
-        '<span class="chip">\uD83E\uDE99 +' + session.coins + '</span>' +
-        '<span class="chip">\u2705 ' + session.correct + '/' + session.answered + '</span>' +
+        '<span class="chip gold">' + Icons.svg("star", t("stars")) + ' +' + earnedStars + '</span>' +
+        '<span class="chip">' + Icons.svg("coin", t("coins")) + ' +' + session.coins + '</span>' +
+        '<span class="chip">' + Icons.svg("check") + ' ' + session.correct + '/' + session.answered + '</span>' +
       '</div>';
     if (firstTime) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
-    if (leveledUp) html += '<p class="eyebrow pulse">\uD83C\uDF89 ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
+    if (leveledUp) html += '<p class="eyebrow pulse">' + Icons.svg("party") + ' ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
     newWorlds.forEach(function (id) {
       var nw = findWorld(id);
-      html += '<p class="eyebrow pulse">\uD83D\uDDFA\ufe0f ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
+      html += '<p class="eyebrow pulse">' + Icons.svg("map") + ' ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
     if (session.mode === "practice") {
-      if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">\uD83D\uDD0A ' + t("practiceReviewBtn") + '</button>';
+      if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
     }
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
-    html += '<p class="muted" style="margin-top:14px">\uD83D\uDD25 ' + t("streak") + ': ' + state.streak + '</p>';
+    html += '<p class="muted" style="margin-top:14px">' + Icons.svg("flame") + ' ' + t("streak") + ': ' + state.streak + '</p>';
     html += '</div>';
     w.innerHTML = html;
     show("screen-result");
@@ -728,11 +728,11 @@
     var open = Practice.unlockedStoryIds(order, state.practice.fluentDone);
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>🗣️ ' + t("practiceTitle") + '</h1><p class="muted">' + t("practiceIntro") + '</p>';
+      '<section><h1 class="plate">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</h1><div><p class="muted plate">' + t("practiceIntro") + '</p></div>';
     order.forEach(function (id) {
       if (!state.practice.resumes[id] || !byId[id]) return;
       html += '<button class="card" data-practice-story="' + id + '">' +
-        '<span class="emoji">▶️</span><h3>' + t("practiceResume") + '</h3>' +
+        '<span class="emoji">' + Icons.svg("play") + '</span><h3>' + t("practiceResume") + '</h3>' +
         '<p class="meta">' + loc(byId[id].title) + '</p></button><div class="spacer"></div>';
     });
     html += '<div class="grid cards">';
@@ -740,9 +740,9 @@
       var st = byId[id], unlocked = open.indexOf(id) >= 0, info = findStory(id);
       html += '<button class="card' + (unlocked ? "" : " locked") + '" data-practice-story="' + id + '"' +
         (unlocked ? "" : ' data-practice-locked="1"') + '>' +
-        (unlocked ? "" : '<span class="lock">🔒</span>') +
+        (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + info.world.emoji + '</span>' +
-        '<h3>' + loc(st.title) + (state.finished[id] ? ' ⭐' : '') + '</h3>' +
+        '<h3>' + loc(st.title) + (state.finished[id] ? ' ' + Icons.svg("star", t("stars")) : '') + '</h3>' +
         '<p class="meta">' + storyWordCount(st) + ' ' + (state.lang === "en" ? "words" : "palabras") + '</p></button>';
     });
     html += '</div></section>';
@@ -786,7 +786,7 @@
 
   function practiceHead() {
     var pct = session.sentTotal ? Math.round(session.sentDone / session.sentTotal * 100) : 0;
-    return '<div class="sec-head"><button class="icon-btn" data-act="quit">✕</button>' +
+    return '<div class="sec-head"><button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + pct + '%"></span></div></div>';
   }
   function setMsg(html) { var m = $("#practice-msg"); if (m) m.innerHTML = html; }
@@ -810,12 +810,12 @@
       '<p class="practice-sentence" id="practice-sentence">' + words + '</p>' +
       '<div class="practice-msg" id="practice-msg" role="status">' + (supported ? "" : t("practiceUnsupported")) + '</div>' +
       '<div class="practice-actions">' +
-      (supported ? '<button class="btn primary big" id="practice-mic" data-act="practice-listen">' + t("practiceRead") + '</button>' : '') +
-      '<button class="btn ghost" id="practice-hear" data-act="practice-hear">' + t("practiceHear") + '</button>' +
+      (supported ? '<button class="btn primary big" id="practice-mic" data-act="practice-listen">' + Icons.svg("mic") + ' ' + t("practiceRead") + '</button>' : '') +
+      '<button class="btn ghost" id="practice-hear" data-act="practice-hear">' + Icons.svg("speaker") + ' ' + t("practiceHear") + '</button>' +
       '<button class="btn accent hidden" id="practice-next" data-act="practice-next">' + t("next") + ' →</button>' +
       '<button class="btn accent' + (supported && !tried ? " hidden" : "") + '" id="practice-go" data-act="practice-go">' +
       t(supported ? "practiceGo" : "practiceAdultNext") + '</button>' +
-      (supported ? '<button class="btn ghost' + (tried ? "" : " hidden") + '" id="practice-adult" data-act="practice-adult-next">' + t("practiceAdultOk") + '</button>' : '') +
+      (supported ? '<button class="btn ghost' + (tried ? "" : " hidden") + '" id="practice-adult" data-act="practice-adult-next">' + Icons.svg("check") + ' ' + t("practiceAdultOk") + '</button>' : '') +
       '</div></div>';
     $("#screen-session").innerHTML = html;
   }
@@ -827,11 +827,14 @@
     stopSpeech();
   }
 
+  // Rótulo de un botón con icono: textContent borraría el dibujo.
+  function setMicLabel(button, text, icon) { button.innerHTML = Icons.svg(icon) + " " + esc(text); }
+
   // El botón del micrófono vuelve a ofrecer leer (con Vosk, mientras escucha dice «Listo»).
   function micIdle() {
     var mic = $("#practice-mic");
-    if (mic && session) { mic.classList.remove("listening"); mic.textContent = t(session.track.n > 0 ? "practiceAgain" : "practiceRead"); }
-    var review = $("#review-mic"); if (review) review.textContent = t("practiceRead");
+    if (mic && session) { mic.classList.remove("listening"); setMicLabel(mic, t(session.track.n > 0 ? "practiceAgain" : "practiceRead"), "mic"); }
+    var review = $("#review-mic"); if (review) setMicLabel(review, t("practiceRead"), "mic");
   }
   // Los motores con `finish()` no paran solos: avisan cuando escuchan y el segundo toque entrega.
   function finishListening(rec) { setMsg(t("practiceThinking")); rec.finish(); }
@@ -879,7 +882,7 @@
         if (session !== mine || mine.rec !== rec) return;
         mine.listenStart = Date.now();          // cargar el modelo y pedir permiso no es leer
         setMsg(t("practiceListening"));
-        if (mic) mic.textContent = t("practiceDone");
+        if (mic) setMicLabel(mic, t("practiceDone"), "check");
       },
       onInterim: function (txt) { if (session === mine && mine.rec === rec) lightWords(txt); },
       onFinal: function (txt) { got = true; heard = txt; },
@@ -994,7 +997,7 @@
   function renderPracticePause() {
     stopPracticeListening();
     $("#screen-session").innerHTML = practiceHead() +
-      '<div class="read-card" style="text-align:center"><div style="font-size:4rem">🌟</div>' +
+      '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
       '<h2>' + t("practicePause") + '</h2><div class="spacer"></div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="practice-pause-save">' + t("practicePauseSave") + '</button>' +
       '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>';
@@ -1039,9 +1042,9 @@
     drawReview();
   }
   function drawReview() {
-    var rs = reviewState, html = '<div class="sec-head"><button class="icon-btn" data-act="home">✕</button></div>';
+    var rs = reviewState, html = '<div class="sec-head"><button class="icon-btn" data-act="home" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>';
     if (rs.i >= rs.words.length) {
-      html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">🎉</div>' +
+      html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
         '<h2>' + t("practiceReviewDone") + '</h2><div class="spacer"></div>' +
         '<button class="btn primary big" data-act="home">' + t("backMap") + '</button></div>';
       $("#screen-session").innerHTML = html; confetti(); return;
@@ -1051,13 +1054,13 @@
       ' · ' + (rs.i + 1) + '/' + rs.words.length + '</p><p class="muted">' + t("practiceReviewIntro") + '</p>';
     if (rs.step === "syll") {
       html += '<div class="practice-big">' + Practice.syllabify(w).join(" · ") + '</div>' +
-        '<div class="practice-actions"><button class="btn ghost" data-act="review-hear">🔊</button>' +
+        '<div class="practice-actions"><button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
         '<button class="btn primary big" data-act="review-next">' + t("next") + ' →</button></div>';
     } else {
       html += '<div class="practice-big">' + w + '</div><div class="practice-msg" id="practice-msg" role="status"></div>' +
         '<div class="practice-actions">' +
-        (Recognizer.isSupported() ? '<button class="btn primary big" id="review-mic" data-act="review-listen">' + t("practiceRead") + '</button>' : '') +
-        '<button class="btn ghost" data-act="review-hear">🔊</button>' +
+        (Recognizer.isSupported() ? '<button class="btn primary big" id="review-mic" data-act="review-listen">' + Icons.svg("mic") + ' ' + t("practiceRead") + '</button>' : '') +
+        '<button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
         '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
     }
     $("#screen-session").innerHTML = html + '</div>';
@@ -1080,7 +1083,7 @@
         if (reviewState !== rs || rs.rec !== rec) return;
         rs.listenStart = Date.now();
         setMsg(t("practiceListening"));
-        var mic = $("#review-mic"); if (mic) mic.textContent = t("practiceDone");
+        var mic = $("#review-mic"); if (mic) setMicLabel(mic, t("practiceDone"), "check");
       },
       onFinal: function (txt) { got = true; heard = txt; },
       onError: function () {},
@@ -1110,8 +1113,8 @@
   }
 
   function renderLock(wrong) {
-    parentsScreen('<div class="center-col" style="padding-top:8vh;text-align:center">' +
-      '<div style="font-size:3.5rem">🔒</div><h1>' + t("lockTitle") + '</h1>' +
+    parentsScreen('<div class="center-col panel" style="margin-top:8vh;text-align:center">' +
+      '<div style="font-size:3.5rem">' + Icons.svg("lock") + '</div><h1>' + t("lockTitle") + '</h1>' +
       '<p class="muted">' + (wrong ? t("lockWrong") : t("lockAsk")) + '</p>' +
       '<p class="practice-big">' + parentLock.question + ' = ?</p>' +
       '<input id="lock-answer" class="text-input" type="text" inputmode="numeric" autocomplete="off">' +
@@ -1131,7 +1134,7 @@
   function voicesCardHtml() {
     var langs = profileLangs();
     if (!langs.length) return "";
-    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🔊 ' + t("voicesTitle") + '</strong>';
+    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>' + Icons.svg("speaker") + ' ' + t("voicesTitle") + '</strong>';
     if (!window.caches) return h + '<p class="muted" id="voices-msg" role="status">' + t("voicesNoCache") + '</p></div>';
     if (voiceDl) {
       h += '<p class="muted" id="voices-msg" role="status"></p>' +
@@ -1234,7 +1237,7 @@
   }
   function voskCardHtml() {
     if (!VoskModel.available() || profileLangs().indexOf("es") < 0) return "";
-    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>👂 ' + t("voskTitle") + '</strong>' +
+    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>' + Icons.svg("ear") + ' ' + t("voskTitle") + '</strong>' +
       '<p class="muted">' + t("voskIntro") + '</p>';
     if (voskJob) {
       return h + '<p class="muted" id="vosk-msg" role="status">' + voskProgressText() + '</p>' +
@@ -1275,34 +1278,34 @@
   }
 
   function renderParentsHome() {
-    var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
+    var html = '<div class="center-col panel" style="margin-top:3vh"><h1>' + Icons.svg("unlock") + ' ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
-    dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">⚠️ ' + w + '</p>'; });
+    dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
       html += '<div class="mission"><span class="big-ic">' + p.avatar + '</span><div style="flex:1">' +
-        '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ⭐ ' + (p.game.stars || 0) + '</span></div>' +
+        '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ' + Icons.svg("star", t("stars")) + ' ' + (p.game.stars || 0) + '</span></div>' +
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
         '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
-        '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
+        '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-bad-ink)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
     });
     if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
-      html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🎤 ' + t("speechTitle") +
+      html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>' + Icons.svg("mic") + ' ' + t("speechTitle") +
         '</strong><p class="muted">' + t(voskReady ? "speechNoticeDevice" : "speechNotice") + '</p></div>';
     html += voskCardHtml();
     html += voicesCardHtml();
     html += '<div class="spacer"></div><div class="practice-actions">' +
       (store.profiles.length >= Profiles.MAX_PROFILES
         ? '<p class="muted">' + t("limitReached") + '</p>'
-        : '<button class="btn primary" data-act="parents-new">＋ ' + t("newProfile") + '</button>') +
-      (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
+        : '<button class="btn primary" data-act="parents-new">' + Icons.svg("plus") + ' ' + t("newProfile") + '</button>') +
+      (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-bad-ink)">' + t("resetAll") + '</button>' : '') +
       '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div>' +
       '<div class="btn-row" style="justify-content:center;margin-top:14px">' +
-        (store.profiles.length ? '<button class="btn ghost" data-act="parents-export">\u2B07\uFE0F ' + t("exportProfiles") + '</button>' : '') +
-        '<button class="btn ghost" data-act="parents-import">\u2B06\uFE0F ' + t("importProfiles") + '</button></div>' +
+        (store.profiles.length ? '<button class="btn ghost" data-act="parents-export">' + Icons.svg("download") + ' ' + t("exportProfiles") + '</button>' : '') +
+        '<button class="btn ghost" data-act="parents-import">' + Icons.svg("upload") + ' ' + t("importProfiles") + '</button></div>' +
       '<input type="file" id="import-file" accept=".json,application/json" hidden></div>';
     parentsScreen(html);
     $("#import-file").onchange = function () {
@@ -1353,7 +1356,7 @@
     var avatars = Profiles.AVATARS.map(function (a) {
       return '<button class="avatar-opt' + (d.avatar === a ? " on" : "") + '" data-pset="avatar" data-val="' + a + '">' + a + '</button>';
     }).join("");
-    parentsScreen('<div class="center-col" style="padding-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
+    parentsScreen('<div class="center-col panel" style="margin-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
       '<div class="row"><span>' + t("fieldName") + '</span><input id="profile-name" class="text-input" maxlength="' + Profiles.NAME_MAX + '" value="' + esc(d.name) + '"></div>' +
       '<div class="row"><span>' + t("fieldAvatar") + '</span><div class="avatar-grid">' + avatars + '</div></div>' +
       '<div class="row"><span>' + t("language") + '</span>' + seg("lang", SUPPORTED_LANGS.map(function (l) { return { v: l.code, l: l.flag + " " + l.name }; }), d.lang) + '</div>' +
@@ -1530,7 +1533,7 @@
   }
   function readingHtml(log, pid) {
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
-      '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
+      '<h2>' + Icons.svg("chart") + ' ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
     if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
     var blocks = ReadingLog.report(log, Calendar.weekStart);
     if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
@@ -1592,11 +1595,11 @@
     }
 
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
-      '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
+      '<h2>' + Icons.svg("user-report") + ' ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
       '<div class="btn-row">' +
-        '<span class="chip gold">\u2b50 ' + state.stars + '</span>' +
-        '<span class="chip">\uD83E\uDE99 ' + state.coins + '</span>' +
-        '<span class="chip">\uD83D\uDD25 ' + state.streak + '</span>' +
+        '<span class="chip gold">' + Icons.svg("star", t("stars")) + ' ' + state.stars + '</span>' +
+        '<span class="chip">' + Icons.svg("coin", t("coins")) + ' ' + state.coins + '</span>' +
+        '<span class="chip">' + Icons.svg("flame", t("streak")) + ' ' + state.streak + '</span>' +
         '<span class="chip">' + t("level") + ' ' + state.level + '</span>' +
       '</div>' +
       '<div class="row"><span>' + t("sessions") + '</span><strong>' + st.sessions + '</strong></div>' +
@@ -1611,7 +1614,7 @@
     if (state.lang === "es") {
       ensurePractice();
       var ps = state.practice.sessions;
-      html += '<div class="spacer"></div><h3>\uD83D\uDDE3\uFE0F ' + t("parentPractice") + '</h3>';
+      html += '<div class="spacer"></div><h3>' + Icons.svg("voice") + ' ' + t("parentPractice") + '</h3>';
       if (!ps.length) html += '<p class="muted">' + t("noData") + '</p>';
       else {
         html += '<p class="muted">' + t("parentPracticeNote") + '</p>' +
@@ -1635,7 +1638,7 @@
       html += '<div class="spacer"></div><h3>' + t("recent") + '</h3>';
       state.history.slice(0, 6).forEach(function (h) {
         html += '<div class="row"><span>' + h.title + ' <span class="muted">(' + h.date + ')</span></span>' +
-          '<strong>\u2b50' + h.stars + ' \u00b7 ' + h.correct + '/' + h.answered + '</strong></div>';
+          '<strong>' + Icons.svg("star", t("stars")) + h.stars + ' \u00b7 ' + h.correct + '/' + h.answered + '</strong></div>';
       });
     }
 
@@ -1644,13 +1647,13 @@
 
   function collectionSheet() {
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
-      '<h2>\uD83D\uDCD5 ' + t("collection") + '</h2>';
+      '<h2>' + Icons.svg("album") + ' ' + t("collection") + '</h2>';
     var any = Object.keys(state.badges).length > 0;
     if (!any) html += '<p class="muted">' + t("collectionEmpty") + '</p>';
     html += '<div class="collection">';
     worlds().forEach(function (w) {
       var b = BADGES[w.id]; var got = state.badges[w.id];
-      html += '<div class="collect-item' + (got ? "" : " locked") + '"><div class="emoji">' + b.emoji + '</div><small>' + loc(b) + '</small></div>';
+      html += '<div class="collect-item' + (got ? "" : " locked") + '">' + (got ? "" : Icons.svg("lock")) + '<div class="emoji">' + b.emoji + '</div><small>' + loc(b) + '</small></div>';
     });
     html += '</div>';
     openSheet(html);
@@ -1659,18 +1662,18 @@
   function discoverSheet() {
     var d = CONTENT.discover[Math.floor(Math.random() * CONTENT.discover.length)];
     openSheet('<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
-      '<h2>\uD83D\uDD2D ' + t("discover") + '</h2><p class="muted">' + t("discoverDesc") + '</p>' +
+      '<h2>' + Icons.svg("compass") + ' ' + t("discover") + '</h2><p class="muted">' + t("discoverDesc") + '</p>' +
       '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + d.emoji + '</div>' +
       '<p class="story-text">' + loc(d) + '</p></div>' +
-      '<div class="spacer"></div><button class="btn primary big" data-act="discover">\uD83D\uDD04 ' + t("discover") + '</button>');
+      '<div class="spacer"></div><button class="btn primary big" data-act="discover">' + Icons.svg("refresh") + ' ' + t("discover") + '</button>');
   }
 
   function vocabSheet(word) {
     openSheet('<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
-      '<h2>\uD83D\uDCAC ' + t("vocabTitle") + '</h2>' +
-      '<div class="read-card" style="text-align:center"><div style="font-size:2.4rem">\uD83D\uDCDD</div>' +
+      '<h2>' + Icons.svg("chat") + ' ' + t("vocabTitle") + '</h2>' +
+      '<div class="read-card" style="text-align:center"><div style="font-size:2.4rem">' + Icons.svg("note") + '</div>' +
       '<h2>' + word + '</h2><p class="story-text">' + t("vocabAsk") + '</p>' +
-      (session ? '<button class="btn ghost" data-act="speakword" data-w="' + encodeURIComponent(word) + '">\uD83D\uDD0A ' + t("readAloud") + '</button>' : '') +
+      (session ? '<button class="btn ghost" data-act="speakword" data-w="' + encodeURIComponent(word) + '">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' : '') +
       '</div><div class="spacer"></div><button class="btn primary big" data-act="close">' + t("gotIt") + '</button>');
   }
 
@@ -1701,7 +1704,7 @@
     return exact || voices.filter(function (v) { return v.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
   }
   function speakFallback(text) {
-    if (!("speechSynthesis" in window)) { toast("\uD83D\uDD07 " + t("noVoice")); return; }
+    if (!("speechSynthesis" in window)) { toast(t("noVoice"), "speaker"); return; }
     window.speechSynthesis.cancel();
     var tag = state.lang === "en" ? "en-GB" : "es-CO";
     var u = new SpeechSynthesisUtterance(text);
@@ -1709,7 +1712,7 @@
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = tag;
     u.rate = 0.9;
     // Sin voces instaladas o fallo del motor: avisar en vez de quedarse en silencio
-    u.onerror = function (e) { if (e.error !== "canceled" && e.error !== "interrupted") toast("\uD83D\uDD07 " + t("noVoice")); };
+    u.onerror = function (e) { if (e.error !== "canceled" && e.error !== "interrupted") toast(t("noVoice"), "speaker"); };
     window.speechSynthesis.speak(u);
   }
   // Voces pregeneradas: un solo Audio reutilizado (desbloqueado en el primer toque, que iPad/Silk exigen)
@@ -1804,10 +1807,9 @@
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();   // algunos navegadores cargan las voces de forma diferida
   function confetti() {
     if (state.theme === undefined) return;
-    var emojis = ["\u2b50","\uD83C\uDF89","\u2728","\uD83E\uDE99","\uD83C\uDF8A"];
     for (var i = 0; i < 16; i++) {
       (function (i) {
-        var c = el("div", "confetti"); c.textContent = emojis[i % emojis.length];
+        var c = el("div", "confetti c" + (i % 5));
         c.style.left = Math.random() * 100 + "vw";
         c.style.animationDelay = (Math.random() * 0.5) + "s";
         document.body.appendChild(c);
@@ -1816,8 +1818,8 @@
     }
   }
   var toastTimer = null;
-  function toast(msg) {
-    var tEl = $("#toast"); tEl.textContent = msg; tEl.classList.add("show");
+  function toast(msg, icon) {
+    var tEl = $("#toast"); tEl.innerHTML = (icon ? Icons.svg(icon) + " " : "") + esc(msg); tEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { tEl.classList.remove("show"); }, 2600);
   }
@@ -1847,13 +1849,13 @@
     }
     // Práctica en voz alta: tarjeta de historia
     if (tg.dataset.practiceStory) {
-      if (tg.dataset.practiceLocked) { toast("\uD83D\uDD12 " + t("practiceLocked")); return; }
+      if (tg.dataset.practiceLocked) { toast(t("practiceLocked"), "lock"); return; }
       startPractice(tg.dataset.practiceStory);
       return;
     }
     // Welt / Geschichte / Modus
-    if (tg.dataset.locked) { toast("\uD83D\uDD12 " + t("locked")); return; }
-    if (tg.dataset.lockedStory) { toast("\uD83D\uDD12 " + t("seriesLocked")); return; }
+    if (tg.dataset.locked) { toast(t("locked"), "lock"); return; }
+    if (tg.dataset.lockedStory) { toast(t("seriesLocked"), "lock"); return; }
     if (tg.dataset.world && !tg.dataset.act) { renderWorld(tg.dataset.world); show("screen-world"); return; }
     if (tg.dataset.story) { closeSheet(); startSession(tg.dataset.story, "standard"); return; }
     // Antwort-Option
@@ -1893,7 +1895,7 @@
       case "speakword": speak(decodeURIComponent(tg.dataset.w)); break;
       case "joker":
         if (state.timers === false) break;
-        if (session.jokers > 0) { session.jokers--; session.timeLeft += JOKER_SECONDS; updateTimer(); toast(t("jokerUsed"));
+        if (session.jokers > 0) { session.jokers--; session.timeLeft += JOKER_SECONDS; updateTimer(); toast(t("jokerUsed"), "stopwatch");
           if (session.phase === "read") renderSection(); else renderTask(); }
         else toast(t("noJoker"));
         break;

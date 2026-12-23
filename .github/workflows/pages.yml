@@ -45,6 +45,9 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r audio _site/
+      # Temporal (spike/vosk): si falla, se publica igualmente la app.
+      - name: Página de prueba de voz
+        run: bash spike/vosk/preparar.sh _site/prueba-voz || echo "::warning::No se pudo preparar la prueba de voz; se publica solo la app"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

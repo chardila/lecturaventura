@@ -206,3 +206,10 @@ test("los textos de la economía ya no existen", function () {
     assert.ok(UI[l].answersLine && UI[l].doneMark, l);
   });
 });
+
+test("el panel acostado se ajusta a lo que trae, sin repartir el vacío", function () {
+  var r = rules.filter(function (x) { return x.sel === ".home-panel" && /grid-template-areas:\s*"head" "missions"/.test(x.body); });
+  assert.equal(r.length, 1);
+  assert.doesNotMatch(r[0].body, /space-between/);
+  assert.match(r[0].body, /align-self:\s*center/);
+});

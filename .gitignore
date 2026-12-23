@@ -17,3 +17,6 @@ node_modules/
 
 # Audios a medio generar
 audio/**/*.tmp
+
+# Modelo de voz preparado en local
+voz/

@@ -476,6 +476,9 @@ const UI = {
     practiceRead: "🎤 Leer",
     practiceHear: "🔊 Oír la frase",
     practiceListening: "Te escucho…",
+    practiceDone: "✓ Listo",
+    practicePreparing: "Preparando el micrófono…",
+    practiceThinking: "Un momento…",
     practicePraise: ["¡Muy bien leído!", "¡Qué bien suena!", "¡Excelente lectura!"],
     practiceDoubt: "Mira las palabras marcadas. Tócalas para oírlas, lee otra vez o sigue.",
     practiceAgain: "🎤 Otra vez",
@@ -574,6 +577,18 @@ const UI = {
     dataNotSaved: "No se puede guardar en este navegador: el progreso se perderá al cerrar.",
     speechTitle: "La voz en la práctica en voz alta",
     speechNotice: "La app no graba ni guarda la voz. Para reconocer las palabras usa el reconocimiento de voz del navegador, que según el dispositivo puede enviar el audio a servidores de su fabricante. No lo hemos comprobado en cada dispositivo.",
+    speechNoticeDevice: "La app no graba ni guarda la voz. El reconocimiento se hace en esta tableta; si no pudiera cargarse, se usa el del navegador, que puede enviar el audio a su fabricante.",
+    voskTitle: "Que la práctica escuche en este aparato",
+    voskIntro: "Descarga el reconocimiento de voz en español para que funcione aquí sin enviar la voz fuera. Todavía puede equivocarse.",
+    voskDownload: "Descargar ({mb} MB)",
+    voskConfirm: "Se descargarán unos {mb} MB. Mejor con wifi. ¿Continuar?",
+    voskProgress: "Descargando y preparando… {s} s. No cierres esta pantalla.",
+    voskReady: "Listo en este aparato.",
+    voskDelete: "Borrar",
+    voskDeleteConfirm: "¿Borrar el reconocimiento de voz de este aparato?",
+    voskError: "No se pudo descargar. Revisa la conexión y vuelve a intentar.",
+    voskBlocked: "No se pudo borrar. Recarga la página y vuelve a intentar.",
+    voskFailed: "No se pudo usar en este aparato. Recarga la página; si sigue fallando, descárgalo otra vez.",
     vocabTitle: "Tarjetas de palabras",
     vocabAsk: "Escucha la palabra. Después te preguntaré qué significa.",
     gotIt: "¡Entendido!",
@@ -767,6 +782,18 @@ const UI = {
     dataNotSaved: "This browser cannot save: progress will be lost when you close it.",
     speechTitle: "Voice in read-aloud practice",
     speechNotice: "The app does not record or store the voice. To recognise words it uses the browser's speech recognition, which on some devices may send audio to the vendor's servers. We have not checked every device.",
+    speechNoticeDevice: "The app does not record or store the voice. Recognition runs on this device; if it cannot load, the browser's recognition is used, which may send audio to the vendor.",
+    voskTitle: "Let practice listen on this device",
+    voskIntro: "Download Spanish speech recognition so it works here without sending the voice anywhere. It can still make mistakes.",
+    voskDownload: "Download ({mb} MB)",
+    voskConfirm: "About {mb} MB will be downloaded. Wi-Fi is best. Continue?",
+    voskProgress: "Downloading and preparing… {s} s. Do not close this screen.",
+    voskReady: "Ready on this device.",
+    voskDelete: "Delete",
+    voskDeleteConfirm: "Delete the speech recognition from this device?",
+    voskError: "Could not download. Check the connection and try again.",
+    voskBlocked: "Could not delete. Reload the page and try again.",
+    voskFailed: "It could not be used on this device. Reload the page; if it keeps failing, download it again.",
     vocabTitle: "Vocabulary cards",
     vocabAsk: "Listen to the word. Later I will ask you what it means.",
     gotIt: "Got it!",
@@ -4005,18 +4032,51 @@ var Practice = (function () {
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Practice;
+// Cuándo termina una lectura en voz alta (sin DOM; se prueba en Node).
+// Vosk no para solo, así que lo decide esta regla. Los tiempos son product-hypothesis.
+var Listening = (function () {
+  "use strict";
+  var P = typeof Practice !== "undefined" ? Practice : require("./practice.js");
+  var CONFIG = { silenceMs: 3000, maxMs: 60000, tailMs: 500, level: 0.02 };
+
+  function create(expected, startedAt) {
+    var text = "", activeAt = null, allAt = null;
+    return {
+      // `value` es todo lo oído hasta ahora: resultados finales más el parcial.
+      heard: function (value, now) {
+        var v = String(value || "").trim();
+        if (v === text) return;
+        text = v; activeAt = now;
+        if (v && P.alignReading(expected, v).allOk) { if (allAt === null) allAt = now; }
+        else allAt = null;
+      },
+      // Quien suena una sílaba no produce texto nuevo, pero tampoco está en silencio.
+      level: function (rms, now) { if (text && rms > CONFIG.level) activeAt = now; },
+      reason: function (now) {
+        if (allAt !== null && now - allAt >= CONFIG.tailMs) return "all";
+        if (text && now - activeAt >= CONFIG.silenceMs) return "silence";
+        return now - startedAt >= CONFIG.maxMs ? "max" : null;
+      }
+    };
+  }
+
+  return { CONFIG: CONFIG, create: create };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = Listening;
 // Envoltorio del reconocimiento de voz del navegador (Web Speech API).
 // La voz no se graba ni se envía desde la app; solo se usa el texto que devuelve el navegador.
 var Recognizer = (function () {
   "use strict";
-  var factory = null;
+  var factory = null;   // pruebas
+  var engine = null;    // reconocimiento instalado en el aparato
 
   function ctor() {
     if (typeof window === "undefined") return null;
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
-  function isSupported() { return !!factory || !!ctor(); }
+  function isSupported() { return !!factory || !!engine || !!ctor(); }
 
   function mapError(code) {
     if (code === "not-allowed" || code === "service-not-allowed") return "not-allowed";
@@ -4027,6 +4087,7 @@ var Recognizer = (function () {
 
   function create(opts) {
     if (factory) return factory(opts);
+    if (engine) return engine(opts);
     var SR = ctor(), rec = new SR(), active = false;
     rec.lang = opts.lang;
     rec.interimResults = true;
@@ -4071,11 +4132,269 @@ var Recognizer = (function () {
   }
 
   function setFactory(fn) { factory = fn || null; }
+  function setEngine(fn) { engine = fn || null; }
 
-  return { isSupported: isSupported, mapError: mapError, create: create, setFactory: setFactory };
+  return { isSupported: isSupported, mapError: mapError, create: create, setFactory: setFactory, setEngine: setEngine };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Recognizer;
+// Reconocimiento dentro de la página (Vosk), con la misma interfaz que Recognizer más `finish()`.
+// La voz se procesa en el aparato: no se guarda ni se envía.
+var VoskEngine = (function () {
+  "use strict";
+  var L = typeof Listening !== "undefined" ? Listening : require("./listening.js");
+  var DRAIN_MS = 10000, LOAD_MS = 60000;
+
+  // io: openMic(onChunk) -> {sampleRate, close()}, loadModel() -> modelo, now(), every(ms, fn) -> cancelar.
+  function session(opts, io) {
+    var mic = null, model = null, rec = null, tracker = null, cancelTick = null;
+    var begun = false, finishing = false, ended = false;
+    var sent = 0, got = 0, finals = [], partial = "", askedAt = 0, finishedAt = 0, repliedAt = 0;
+
+    function call(name, arg) { if (opts[name]) opts[name](arg); }
+    function text() { return finals.concat(partial ? [partial] : []).join(" "); }
+    function closeMic() { if (mic) { mic.close(); mic = null; } }
+    function end() {
+      ended = true;
+      if (cancelTick) cancelTick();
+      closeMic();
+      if (rec) rec.remove();
+    }
+    function fail(code) {
+      if (ended) return;
+      end(); call("onError", code); call("onEnd");
+    }
+    function deliver() {
+      var all = text();
+      end();
+      if (all) call("onFinal", all);
+      call("onEnd");
+    }
+    // El reconocedor dejó de funcionar: se entrega lo oído (si hay algo) y se abandona el motor.
+    function broke() {
+      if (ended) return;
+      if (io.broken) io.broken();
+      if (text()) deliver(); else fail("other");
+    }
+    // Cada bloque enviado devuelve una respuesta; la que sobra es el resultado final.
+    function reply(value, isFinal) {
+      if (ended) return;
+      got++;
+      repliedAt = io.now();
+      if (isFinal) { if (value) finals.push(value); partial = ""; }
+      else partial = value;
+      if (finishing) { if (got > sent) deliver(); return; }
+      tracker.heard(text(), io.now());
+      if (text()) call("onInterim", text());
+    }
+    function onChunk(buffer, rms) {
+      if (ended || finishing || !rec) return;
+      tracker.level(rms, io.now());
+      try { rec.acceptWaveform(buffer); sent++; } catch (e) { broke(); }
+    }
+    function begin() {
+      if (ended || begun || !mic || !model) return;
+      begun = true;
+      try {
+        rec = new model.KaldiRecognizer(mic.sampleRate);       // sin gramática: no convierte errores en aciertos
+        rec.on("partialresult", function (m) { reply(m.result.partial, false); });
+        rec.on("result", function (m) { reply(m.result.text, true); });
+        rec.on("error", broke);
+      } catch (e) { fail("other"); return; }
+      tracker = L.create(opts.expected, io.now());
+      call("onStart");
+    }
+    function finish() {
+      if (ended || finishing) return;
+      if (!begun) { end(); call("onEnd"); return; }
+      finishing = true;
+      finishedAt = io.now();
+      closeMic();
+      rec.retrieveFinalResult();
+    }
+    function onTick() {
+      if (ended) return;
+      var now = io.now();
+      // Solo se da por muerto si calla del todo: un aparato lento sigue respondiendo.
+      if (finishing) { if (now - Math.max(finishedAt, repliedAt) >= DRAIN_MS) broke(); return; }
+      if (begun) { if (tracker.reason(now)) finish(); return; }
+      if (!model && now - askedAt >= LOAD_MS) fail("other");
+    }
+    function start() {
+      if (ended || cancelTick) return;
+      askedAt = io.now();
+      cancelTick = io.every(200, onTick);
+      // El micrófono se pide ya, dentro del toque: algunos navegadores lo exigen.
+      var asking;
+      try { asking = io.openMic(onChunk); } catch (e) { asking = Promise.reject(e); }
+      asking.then(function (m) {
+        if (ended || finishing) { m.close(); return; }
+        mic = m; begin();
+      }, function (e) { fail(e && e.name === "NotAllowedError" ? "not-allowed" : "other"); });
+      io.loadModel().then(function (m) { model = m; begin(); }, function () { fail("other"); });
+    }
+    function stop() { if (!ended) end(); }
+
+    return { start: start, stop: stop, finish: finish };
+  }
+
+  // Micrófono y modelo reales.
+  function browserIO() {
+    return {
+      openMic: function (onChunk) {
+        var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+        if (ctx.resume) ctx.resume();
+        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } })
+          .then(function (stream) {
+            var source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+            node.onaudioprocess = function (e) {
+              var data = e.inputBuffer.getChannelData(0), sum = 0;
+              for (var i = 0; i < data.length; i++) sum += data[i] * data[i];
+              onChunk(e.inputBuffer, Math.sqrt(sum / data.length));
+            };
+            source.connect(node); node.connect(ctx.destination);
+            return { sampleRate: ctx.sampleRate, close: function () {
+              node.onaudioprocess = null; source.disconnect(); node.disconnect();
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              ctx.close();
+            } };
+          }, function (e) { ctx.close(); throw e; });
+      },
+      loadModel: function () { return VoskModel.load(); },
+      now: function () { return Date.now(); },
+      every: function (ms, fn) { var id = setInterval(fn, ms); return function () { clearInterval(id); }; }
+    };
+  }
+
+  return { DRAIN_MS: DRAIN_MS, LOAD_MS: LOAD_MS, session: session, browserIO: browserIO };
+})();
+
+// El modelo: se instala solo cuando un adulto lo pide y vive en IndexedDB (base `/vosk`).
+var VoskModel = (function () {
+  "use strict";
+  var MB = 46, FILE = "voz/modelo-es-0.42.tar.gz", LIB = "voz/vosk.js";   // la versión va en el nombre
+  var DB = "/vosk", STORE = "FILE_DATA", INSTALL_MS = 600000, PROBE_MS = 3000;
+  var loading = null, loadJob = null, current = null, script = null;
+
+  function storageKey(url) { return DB + "/" + url.replace(/[\W]/g, "_") + "/extracted.ok"; }
+  function modelUrl() { return new URL(FILE, location.href).href; }
+
+  function available() {
+    return typeof window !== "undefined" && !!window.WebAssembly && !!window.indexedDB &&
+      !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && location.protocol !== "file:";
+  }
+
+  // Mira si está extraído sin crear la base ni dejarla abierta.
+  function isInstalled() {
+    if (!available()) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      // Con un borrado pendiente, `open` espera sin límite.
+      var settled = false, timer = setTimeout(function () { answer(false); }, PROBE_MS);
+      function answer(found) { if (settled) return; settled = true; clearTimeout(timer); resolve(found); }
+      var open = indexedDB.open(DB);
+      open.onupgradeneeded = function () { open.transaction.abort(); };
+      open.onerror = function (e) { e.preventDefault(); answer(false); };
+      open.onsuccess = function () {
+        var db = open.result;
+        function done(found) { db.close(); answer(found); }
+        if (!db.objectStoreNames.contains(STORE)) return done(false);
+        var get = db.transaction(STORE).objectStore(STORE).getKey(storageKey(modelUrl()));
+        get.onsuccess = function () { done(get.result !== undefined); };
+        get.onerror = function () { done(false); };
+      };
+    });
+  }
+
+  function deleteData() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.deleteDatabase(DB);
+      var timer = setTimeout(function () { reject(new Error("blocked")); }, 5000);
+      req.onsuccess = function () { clearTimeout(timer); resolve(); };
+      req.onerror = function () { clearTimeout(timer); reject(new Error("delete")); };
+    });
+  }
+
+  function library() {
+    if (window.Vosk) return Promise.resolve();
+    if (script) return script;
+    script = new Promise(function (resolve, reject) {
+      var tag = document.createElement("script");
+      tag.src = LIB;
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { tag.remove(); script = null; reject(new Error("vosk.js")); };
+      document.head.appendChild(tag);
+    });
+    return script;
+  }
+
+  // `new Vosk.Model` y no `createModel`: este último no avisa cuando la carga falla.
+  function open(job, ms) {
+    return library().then(function () {
+      return new Promise(function (resolve, reject) {
+        if (job.cancelled) { reject(new Error("cancelled")); return; }
+        var model = new window.Vosk.Model(modelUrl());
+        var timer = setTimeout(function () { fail("timeout"); }, ms);
+        function fail(why) {
+          clearTimeout(timer); job.fail = null;
+          model.worker.terminate();     // `terminate()` falla si el modelo no llegó a cargar
+          reject(new Error(why));
+        }
+        job.fail = fail;
+        model.on("load", function (m) {
+          if (!m.result) { fail("load"); return; }
+          clearTimeout(timer); job.fail = null; resolve(model);
+        });
+        model.on("error", function () { if (job.fail) fail("error"); });   // tras cargar, los errores son del reconocedor
+      });
+    });
+  }
+
+  // Cargar para escuchar. Nunca descarga: si no está instalado, rechaza.
+  function load() {
+    if (loading) return loading;
+    var job = loadJob = { cancelled: false, fail: null };
+    var mine = loading = isInstalled().then(function (yes) {
+      if (!yes) throw new Error("not-installed");
+      return open(job, VoskEngine.LOAD_MS);
+    }).then(function (model) {
+      if (job.cancelled) { model.worker.terminate(); throw new Error("cancelled"); }
+      current = model; return model;
+    });
+    mine.catch(function () { if (loading === mine) loading = null; });
+    return mine;
+  }
+
+  // Lo pide un adulto. Borra antes la base: solo debe quedar un modelo (se copia entera a memoria).
+  function install() {
+    var job = { cancelled: false, fail: null };
+    var done = release().then(deleteData).then(function () { return open(job, INSTALL_MS); })
+      .then(function (model) { current = model; loading = Promise.resolve(model); })
+      .catch(function (e) {
+        return deleteData().catch(function () {}).then(function () { throw e; });
+      });
+    return { done: done, cancel: function () { cancel(job); } };
+  }
+
+  function cancel(job) { if (job) { job.cancelled = true; if (job.fail) job.fail("cancelled"); } }
+  // También corta una carga en curso: su conexión impediría borrar la base.
+  function release() {
+    cancel(loadJob); loadJob = null;
+    if (current) current.terminate();
+    current = null; loading = null;
+    return Promise.resolve();
+  }
+  function remove() { return release().then(deleteData); }
+  // Para un modelo que dejó de responder: `terminate()` no serviría.
+  function discard() {
+    cancel(loadJob); loadJob = null;
+    if (current) current.worker.terminate();
+    current = null; loading = null;
+  }
+
+  return { MB: MB, storageKey: storageKey, available: available, isInstalled: isInstalled, load: load, install: install, remove: remove, discard: discard };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine, VoskModel: VoskModel };
 // Lógica pura de perfiles (sin DOM; se prueba en Node).
 var Profiles = (function () {
   "use strict";
@@ -5547,6 +5866,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     ensurePractice();
     var resume = state.practice.resumes[storyId];          // una historia a medias se retoma
     stopPracticeListening();
+    preloadVoice();
     session = {
       world: info.world, story: info.story, mode: "practice",
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
@@ -5615,12 +5935,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     stopSpeech();
   }
 
+  // El botón del micrófono vuelve a ofrecer leer (con Vosk, mientras escucha dice «Listo»).
+  function micIdle() {
+    var mic = $("#practice-mic");
+    if (mic && session) { mic.classList.remove("listening"); mic.textContent = t(session.track.n > 0 ? "practiceAgain" : "practiceRead"); }
+    var review = $("#review-mic"); if (review) review.textContent = t("practiceRead");
+  }
+  // Los motores con `finish()` no paran solos: avisan cuando escuchan y el segundo toque entrega.
+  function finishListening(rec) { setMsg(t("practiceThinking")); rec.finish(); }
+  function preloadVoice() { if (voskReady) VoskModel.load().catch(function () {}); }
   // Cierra el micrófono y descarta ese intento: para que no oiga el audio modelo ni cuente dos veces.
   function cancelListening() {
     var was = (session && session.rec) || (reviewState && reviewState.rec);
     stopPracticeListening();
     if (!was) return;
-    var mic = $("#practice-mic"); if (mic) mic.classList.remove("listening");
+    micIdle();
     setMsg("");
     if (session && session.mode === "practice" && !session.sentClosed) showChoices();     // ya hubo un intento
   }
@@ -5640,30 +5969,39 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function practiceListen() {
     if (!session || session.mode !== "practice") return;
     if (session.rec) {                  // un segundo toque deja de escuchar; el doble toque no
-      if (Date.now() - session.listenStart > 1000) { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
+      if (Date.now() - session.listenStart <= 1000) return;
+      if (session.rec.finish) finishListening(session.rec);
+      else { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
       return;
     }
     if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }
     stopSpeech();
     var mine = session, heard = "", got = false, err = null;
     mine.listenStart = Date.now();
-    setMsg(t("practiceListening"));
     var mic = $("#practice-mic"); if (mic) mic.classList.add("listening");
     var rec = Recognizer.create({
       lang: "es-CO",
+      expected: mine.sents[mine.sn],
+      onStart: function () {
+        if (session !== mine || mine.rec !== rec) return;
+        mine.listenStart = Date.now();          // cargar el modelo y pedir permiso no es leer
+        setMsg(t("practiceListening"));
+        if (mic) mic.textContent = t("practiceDone");
+      },
       onInterim: function (txt) { if (session === mine && mine.rec === rec) lightWords(txt); },
       onFinal: function (txt) { got = true; heard = txt; },
       onError: function (code) { err = Recognizer.mapError(code); },
       onEnd: function () {
         if (session !== mine || mine.rec !== rec) return;
         mine.rec = null;
-        if (mic) mic.classList.remove("listening");
+        micIdle();
         if (err === "not-allowed") { setMsg(t("practiceDenied")); showChoices(); return; }
         if (!got && err === "other") { setMsg(t("practiceMicError")); showChoices(); return; }
         onPracticeResult(got ? heard : "");
       }
     });
     mine.rec = rec;
+    setMsg(t(rec.finish ? "practicePreparing" : "practiceListening"));
     rec.start();
   }
 
@@ -5695,7 +6033,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     markWords(r);
     if (act === "accept") { completeSentence("app"); return; }
     setMsg(t("practiceDoubt"));
-    var mic = $("#practice-mic"); if (mic) mic.textContent = t("practiceAgain");
+    micIdle();
     showChoices();
     keepPractice();                         // cerrar la app no debe borrar el intento
   }
@@ -5777,6 +6115,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     ensurePractice();
     var words = Practice.topDifficult(state.practice.difficult, 3);
     if (!words.length) { renderHome(); show("screen-home"); return; }
+    preloadVoice();
     renderPracticeReview(words);
     show("screen-session");
   }
@@ -5802,7 +6141,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     } else {
       html += '<div class="practice-big">' + w + '</div><div class="practice-msg" id="practice-msg" role="status"></div>' +
         '<div class="practice-actions">' +
-        (Recognizer.isSupported() ? '<button class="btn primary big" data-act="review-listen">' + t("practiceRead") + '</button>' : '') +
+        (Recognizer.isSupported() ? '<button class="btn primary big" id="review-mic" data-act="review-listen">' + t("practiceRead") + '</button>' : '') +
         '<button class="btn ghost" data-act="review-hear">🔊</button>' +
         '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
     }
@@ -5815,22 +6154,32 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     drawReview();
   }
   function reviewListen() {
-    var rs = reviewState; if (!rs || rs.rec) return;
+    var rs = reviewState; if (!rs) return;
+    if (rs.rec) { if (rs.rec.finish && Date.now() - rs.listenStart > 1000) finishListening(rs.rec); return; }
     var word = rs.words[rs.i], heard = "", got = false;
-    setMsg(t("practiceListening"));
+    rs.listenStart = Date.now();
     var rec = Recognizer.create({
       lang: "es-CO",
+      expected: word,
+      onStart: function () {
+        if (reviewState !== rs || rs.rec !== rec) return;
+        rs.listenStart = Date.now();
+        setMsg(t("practiceListening"));
+        var mic = $("#review-mic"); if (mic) mic.textContent = t("practiceDone");
+      },
       onFinal: function (txt) { got = true; heard = txt; },
       onError: function () {},
       onEnd: function () {
         if (reviewState !== rs || rs.rec !== rec) return;
         rs.rec = null;
+        micIdle();
         if (!heard.trim()) { setMsg(t("practiceNoHear")); return; }
         if (Practice.alignReading(word, heard).allOk) { setMsg('🌟 ' + randomPraise()); ding(true); }
         else { setMsg(t("practiceModel") + ' <b>' + word + '</b>'); speak(word); }
       }
     });
     rs.rec = rec;
+    setMsg(t(rec.finish ? "practicePreparing" : "practiceListening"));
     rec.start();
   }
 
@@ -5948,6 +6297,68 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }).catch(function () { release(); if (parentUnlocked) renderParentsHome(); setVoicesMsg(t("voicesError")); });
   }
 
+  /* ---------- Reconocimiento de voz en el aparato ---------- */
+  var voskReady = false, voskJob = null, voskError = "";
+  // Vosk falló: se sigue como sin el modelo hasta recargar, y la tarjeta lo dice.
+  function dropVoice() { voskReady = false; voskError = t("voskFailed"); Recognizer.setEngine(null); }
+  // Solo repinta si la tarjeta está a la vista: no borra un perfil a medio escribir.
+  function redrawVosk() { if (parentUnlocked && $("#vosk-msg")) renderParentsHome(); }
+  // Usa Vosk solo si el modelo está instalado; si no, el reconocedor del navegador.
+  function syncEngine() {
+    return VoskModel.isInstalled().then(function (yes) {
+      voskReady = yes;
+      Recognizer.setEngine(yes ? function (opts) {
+        var io = VoskEngine.browserIO();
+        io.loadModel = function () {                 // si no carga, en esta página se sigue como antes
+          return VoskModel.load().catch(function (e) { if (e.message !== "cancelled") dropVoice(); throw e; });
+        };
+        io.broken = function () { VoskModel.discard(); dropVoice(); };
+        return VoskEngine.session(opts, io);
+      } : null);
+    });
+  }
+  function voskCardHtml() {
+    if (!VoskModel.available() || profileLangs().indexOf("es") < 0) return "";
+    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>👂 ' + t("voskTitle") + '</strong>' +
+      '<p class="muted">' + t("voskIntro") + '</p>';
+    if (voskJob) {
+      return h + '<p class="muted" id="vosk-msg" role="status">' + voskProgressText() + '</p>' +
+        '<div class="btn-row"><button class="btn ghost" data-act="vosk-cancel">' + t("voicesCancel") + '</button></div></div>';
+    }
+    h += '<p class="muted" id="vosk-msg" role="status">' + (voskError || (voskReady ? t("voskReady") : "")) + '</p><div class="btn-row">';
+    h += voskReady ? '<button class="btn ghost" data-act="vosk-delete">' + t("voskDelete") + '</button>'
+      : '<button class="btn ghost" data-act="vosk-download">' + t("voskDownload").replace("{mb}", VoskModel.MB) + '</button>';
+    return h + '</div></div>';
+  }
+  function voskProgressText() {
+    return t("voskProgress").replace("{s}", Math.round((Date.now() - voskJob.startedAt) / 1000));
+  }
+  function startVoskInstall() {
+    if (voskJob || !confirm(t("voskConfirm").replace("{mb}", VoskModel.MB))) return;
+    var run = VoskModel.install();
+    var mine = voskJob = { startedAt: Date.now(), cancel: run.cancel, cancelled: false };
+    voskError = "";
+    mine.tick = setInterval(function () { var m = $("#vosk-msg"); if (m && voskJob === mine) m.textContent = voskProgressText(); }, 1000);
+    function finish(error) {
+      clearInterval(mine.tick);
+      if (voskJob === mine) voskJob = null;
+      voskError = error;
+      syncEngine().then(redrawVosk);
+    }
+    run.done.then(function () { finish(""); }, function (e) {
+      finish(mine.cancelled ? "" : t(e.message === "blocked" ? "voskBlocked" : "voskError"));
+    });
+    renderParentsHome();
+  }
+  function cancelVoskInstall() { if (voskJob) { voskJob.cancelled = true; voskJob.cancel(); } }
+  function removeVosk() {
+    if (!confirm(t("voskDeleteConfirm"))) return;
+    voskError = "";
+    VoskModel.remove().then(syncEngine, function () {     // bloqueado: la base no se puede consultar
+      voskReady = false; voskError = t("voskBlocked"); Recognizer.setEngine(null);
+    }).then(redrawVosk);
+  }
+
   function renderParentsHome() {
     var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
@@ -5965,7 +6376,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     });
     if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
       html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🎤 ' + t("speechTitle") +
-        '</strong><p class="muted">' + t("speechNotice") + '</p></div>';
+        '</strong><p class="muted">' + t(voskReady ? "speechNoticeDevice" : "speechNotice") + '</p></div>';
+    html += voskCardHtml();
     html += voicesCardHtml();
     html += '<div class="spacer"></div><div class="practice-actions">' +
       (store.profiles.length >= Profiles.MAX_PROFILES
@@ -6063,6 +6475,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }
     if (act === "parents-exit") {
       if (voiceDl) voiceDl.ctrl.abort();
+      cancelVoskInstall();
       parentUnlocked = false; parentDraft = null; renderProfiles(); show("screen-profiles"); return true;
     }
     if (act === "lock-submit") {
@@ -6072,6 +6485,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       return true;
     }
     if (!parentUnlocked) return false;
+    if (act === "vosk-download") { startVoskInstall(); return true; }
+    if (act === "vosk-cancel") { cancelVoskInstall(); return true; }
+    if (act === "vosk-delete") { removeVosk(); return true; }
     if (act === "parents-new") { parentDraft = newDraft(); renderProfileForm(); return true; }
     if (act === "parents-edit") {
       var p = Profiles.findProfile(store, tg.dataset.id);
@@ -6598,6 +7014,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }
   });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
   // Overlay-Hintergrund schliesst Sheet
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
 
@@ -6617,6 +7034,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function init() {
     try { localStorage.removeItem(Profiles.LEGACY_KEY); } catch (e) {}
     applyPrefs();
+    syncEngine();
     renderProfiles();
     show("screen-profiles");
   }

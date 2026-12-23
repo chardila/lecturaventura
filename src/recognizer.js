@@ -2,14 +2,15 @@
 // La voz no se graba ni se envía desde la app; solo se usa el texto que devuelve el navegador.
 var Recognizer = (function () {
   "use strict";
-  var factory = null;
+  var factory = null;   // pruebas
+  var engine = null;    // reconocimiento instalado en el aparato
 
   function ctor() {
     if (typeof window === "undefined") return null;
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
-  function isSupported() { return !!factory || !!ctor(); }
+  function isSupported() { return !!factory || !!engine || !!ctor(); }
 
   function mapError(code) {
     if (code === "not-allowed" || code === "service-not-allowed") return "not-allowed";
@@ -20,6 +21,7 @@ var Recognizer = (function () {
 
   function create(opts) {
     if (factory) return factory(opts);
+    if (engine) return engine(opts);
     var SR = ctor(), rec = new SR(), active = false;
     rec.lang = opts.lang;
     rec.interimResults = true;
@@ -64,8 +66,9 @@ var Recognizer = (function () {
   }
 
   function setFactory(fn) { factory = fn || null; }
+  function setEngine(fn) { engine = fn || null; }
 
-  return { isSupported: isSupported, mapError: mapError, create: create, setFactory: setFactory };
+  return { isSupported: isSupported, mapError: mapError, create: create, setFactory: setFactory, setEngine: setEngine };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Recognizer;

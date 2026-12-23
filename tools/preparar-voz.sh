@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Arma la página desechable de prueba de voz en la carpeta indicada.
-# La librería y el modelo (Apache-2.0) se descargan aquí y se verifican: no van al repositorio.
+# Deja en la carpeta indicada el reconocimiento de voz que usa la app (voz/).
+# La librería y el modelo se descargan aquí y se verifican: no van al repositorio. Todo o nada.
 set -euo pipefail
 out=$1
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -18,7 +18,9 @@ unzip -q "$tmp/model.zip" -d "$tmp/m"
 mv "$tmp"/m/vosk-model-small-es-0.42 "$tmp/m/model"
 
 mkdir "$tmp/site"
-cp "$repo/spike/vosk/index.html" "$repo/src/practice.js" "$tmp/package/dist/vosk.js" "$tmp/site/"
-tar czf "$tmp/site/model.tar.gz" -C "$tmp/m" model
+cp "$tmp/package/dist/vosk.js" "$tmp/site/"
+cp "$here/voz-LICENCIA.txt" "$tmp/site/LICENCIA.txt"
+tar czf "$tmp/site/modelo-es-0.42.tar.gz" -C "$tmp/m" model
 mkdir -p "$(dirname "$out")"
-mv "$tmp/site" "$out"       # entera o nada
+rm -rf "$out"
+mv "$tmp/site" "$out"

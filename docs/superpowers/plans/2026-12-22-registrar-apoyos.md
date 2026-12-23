@@ -23,7 +23,7 @@
 ## Decisiones de este plan
 
 - La práctica guarda la pausa **tras cada frase cerrada**, no solo al responder o salir. Consecuencia visible: si se cierra la app a media historia, aparece «seguir».
-- Antes de cerrar la primera frase no hay pausa: volver a entrar es un intento nuevo.
+- Antes de cerrar la primera frase hay pausa solo si ya se oyó, se releyó o se modeló algo (cambiado tras la revisión).
 - Oír una palabra del vocabulario no cuenta como `audio`; solo oír la frase o la sección.
 - En el detector cuenta el primer toque.
 

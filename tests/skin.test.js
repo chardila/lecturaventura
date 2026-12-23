@@ -86,3 +86,18 @@ test("aviso oculto del todo, pero en el árbol de accesibilidad", function () {
   assert.doesNotMatch(off, /visibility|display\s*:/);
   assert.match(on, /opacity:\s*1/);
 });
+
+test("index.html incrusta la fuente y su licencia", function () {
+  var html = read("index.html");
+  assert.equal(html.split("src:url(data:font/woff2;base64,").length - 1, 2);
+  assert.match(html, /Copyright 2016 The Nunito Project Authors/);
+  assert.match(html, /SIL Open Font License/);
+});
+
+test("Nunito no toca lo que se lee", function () {
+  var bad = rules.filter(function (r) {
+    return r.body.indexOf("var(--font-ui)") >= 0 && /\.mc\b|story-text|practice-sentence|practice-big|\.read-card h2/.test(r.sel);
+  }).map(function (r) { return r.sel; });
+  assert.ok(rules.some(function (r) { return r.body.indexOf("var(--font-ui)") >= 0; }), "se usa");
+  assert.deepEqual(bad, []);
+});

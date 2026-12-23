@@ -15,6 +15,13 @@ OUT=index.html
   echo '<meta name="theme-color" content="#d4ecd9">'
   echo '<title>LecturAventura - Aprende a leer</title>'
   echo '<style>'
+  echo '/* Nunito: Copyright 2016 The Nunito Project Authors (https://github.com/googlefonts/nunito).'
+  echo '   SIL Open Font License, Version 1.1, https://openfontlicense.org */'
+  for w in 800 900; do
+    printf '@font-face{font-family:"Nunito";font-weight:%s;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,' "$w"
+    base64 < "src/fonts/nunito-latin-$w-normal.woff2" | tr -d '\n'
+    printf ') format("woff2")}\n'
+  done
   cat src/styles.css
   echo '</style>'
   echo '</head>'

@@ -49,6 +49,7 @@
   --radius: 24px;
   --radius-sm: 16px;
   --tap: 64px;                 /* Mindest-Touchflaeche */
+  --font-ui: "Nunito", var(--font-body);
   --read-scale: 1;             /* per Einstellungen skaliert */
   --font-body: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   --font-read: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
@@ -129,6 +130,11 @@ h2 { font-size: 1.5rem; }
 p { margin: 0 0 .8em; }
 
 /* 4. Komponenten ------------------------------------------ */
+
+/* Nunito: controles y títulos; lo que se lee conserva su letra */
+.btn, h1, .sheet > h2, section > h2, .sec-head h2, .plate, .chip, .eyebrow, .hud .who, .seg button, .toast {
+  font-family: var(--font-ui);
+}
 
 /* HUD: Profil-Leiste oben */
 .hud {

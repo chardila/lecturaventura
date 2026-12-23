@@ -172,8 +172,8 @@
      ============================================================ */
   function renderProfiles() {
     var html = '<div class="center-col" style="padding-top:5vh;text-align:center">' +
-      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1>' + t("whoPlays") + '</h1>';
-    if (!store.profiles.length) html += '<p class="muted">' + t("noProfiles") + '</p>';
+      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1 class="plate">' + t("whoPlays") + '</h1>';
+    if (!store.profiles.length) html += '<p class="muted plate">' + t("noProfiles") + '</p>';
     else {
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
@@ -184,7 +184,7 @@
     }
     if (dataWarnings().length) html += '<p class="data-warning" role="alert">⚠️ ' + t("dataAskAdult") + '</p>';
     html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">\uD83D\uDD12 ' + t("parentZone") + '</button>' +
-      '<p class="muted" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div>';
+      '<div><p class="muted plate" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div></div>';
     $("#screen-profiles").innerHTML = html;
   }
   function enterProfile(id) {
@@ -214,7 +214,7 @@
     var html = hudHtml() + '<div class="spacer"></div>';
 
     // Missions-Box
-    html += '<section><h2>' + t("missions") + ' \uD83C\uDFAF</h2>';
+    html += '<section><h2 class="plate">' + t("missions") + ' \uD83C\uDFAF</h2>';
     html += mission("\uD83D\uDCD6", t("missionRead"), state.mission.read ? 1 : 0, 1);
     html += mission("\u2705", t("missionCorrect"), Math.min(state.mission.correct,3), 3);
     html += mission("\uD83C\uDFC6", t("missionFinish"), state.mission.finished ? 1 : 0, 1);
@@ -225,7 +225,7 @@
     html += '</section><div class="spacer"></div>';
 
     // Welten-Karte
-    html += '<section><div class="sec-head"><h2 style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
+    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
       '<button class="btn ghost" data-act="discover">\uD83D\uDD2D ' + t("discover") + '</button>' +
       '<button class="btn ghost" data-act="collection">\uD83D\uDCD5 ' + t("collection") + '</button>' +
       (state.lang === "es" ? '<button class="btn ghost" data-act="practice">\uD83D\uDDE3\uFE0F ' + t("practiceTitle") + '</button>' : '') + '</div>';
@@ -247,7 +247,7 @@
     var longWorlds = worlds().filter(function (x) { return x.long; });
     html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
     if (longWorlds.length)
-      html += '<h2 style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
+      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
         '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
     html += '</div></section>';
     w.innerHTML = html;
@@ -267,8 +267,8 @@
     var w = $("#screen-world");
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">\u2190 ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>' + world.emoji + ' ' + loc(world.name) + '</h1>' +
-      '<p class="muted">' + t("chooseStory") + '</p><div class="grid cards">';
+      '<section><h1 class="plate">' + world.emoji + ' ' + loc(world.name) + '</h1>' +
+      '<div><p class="muted plate">' + t("chooseStory") + '</p></div><div class="grid cards">';
     world.stories.forEach(function (story, idx) {
       var mins = estimateStoryMinutes(story);
       var fin = state.finished[story.id];
@@ -660,7 +660,7 @@
     // Ergebnis-Screen
     var w = $("#screen-result");
     var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? "\u2b50" : "\u2606";
-    var html = '<div class="center-col" style="text-align:center;padding-top:4vh">' +
+    var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       '<h1>' + t("sessionDone") + '</h1>' +
       '<div class="stars">' + starRow + '</div>' +
@@ -728,7 +728,7 @@
     var open = Practice.unlockedStoryIds(order, state.practice.fluentDone);
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>🗣️ ' + t("practiceTitle") + '</h1><p class="muted">' + t("practiceIntro") + '</p>';
+      '<section><h1 class="plate">🗣️ ' + t("practiceTitle") + '</h1><div><p class="muted plate">' + t("practiceIntro") + '</p></div>';
     order.forEach(function (id) {
       if (!state.practice.resumes[id] || !byId[id]) return;
       html += '<button class="card" data-practice-story="' + id + '">' +
@@ -1110,7 +1110,7 @@
   }
 
   function renderLock(wrong) {
-    parentsScreen('<div class="center-col" style="padding-top:8vh;text-align:center">' +
+    parentsScreen('<div class="center-col panel" style="margin-top:8vh;text-align:center">' +
       '<div style="font-size:3.5rem">🔒</div><h1>' + t("lockTitle") + '</h1>' +
       '<p class="muted">' + (wrong ? t("lockWrong") : t("lockAsk")) + '</p>' +
       '<p class="practice-big">' + parentLock.question + ' = ?</p>' +
@@ -1275,7 +1275,7 @@
   }
 
   function renderParentsHome() {
-    var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
+    var html = '<div class="center-col panel" style="margin-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
     dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">⚠️ ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
@@ -1353,7 +1353,7 @@
     var avatars = Profiles.AVATARS.map(function (a) {
       return '<button class="avatar-opt' + (d.avatar === a ? " on" : "") + '" data-pset="avatar" data-val="' + a + '">' + a + '</button>';
     }).join("");
-    parentsScreen('<div class="center-col" style="padding-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
+    parentsScreen('<div class="center-col panel" style="margin-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
       '<div class="row"><span>' + t("fieldName") + '</span><input id="profile-name" class="text-input" maxlength="' + Profiles.NAME_MAX + '" value="' + esc(d.name) + '"></div>' +
       '<div class="row"><span>' + t("fieldAvatar") + '</span><div class="avatar-grid">' + avatars + '</div></div>' +
       '<div class="row"><span>' + t("language") + '</span>' + seg("lang", SUPPORTED_LANGS.map(function (l) { return { v: l.code, l: l.flag + " " + l.name }; }), d.lang) + '</div>' +

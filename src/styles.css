@@ -43,6 +43,15 @@
   --c-warm-bg: #fff0c9;
   --c-hot-bg: #ffdcc4;
   --c-scrim: rgba(28, 43, 36, 0.6);
+  --c-scene-hill-1: #a9d98b;
+  --c-scene-hill-2: #86c474;
+  --c-scene-pine: #3f8f5b;
+  --c-scene-trunk: #7a5233;
+  --c-scene-sky: #ffd257;
+  --c-scene-star: #fff6c8;
+  --c-scene-tent: #ff8a4c;
+  --c-scene-door: #5b3320;
+  --c-scene-fire: #ffb02e;
   --shadow: 0 6px 0 var(--c-line);
   --shadow-sm: 0 4px 0 var(--c-line);
   --edge: 3px solid var(--c-line);
@@ -85,6 +94,10 @@
   --c-warm-bg: #4a3d17;
   --c-hot-bg: #5a301c;
   --c-scrim: rgba(3, 8, 14, 0.7);
+  --c-scene-hill-1: #2c5a4e;
+  --c-scene-hill-2: #1f443d;
+  --c-scene-pine: #163630;
+  --c-scene-sky: #f4eecb;
 }
 
 /* 2. Dyslexie-/Lesemodus ---------------------------------- */
@@ -110,6 +123,7 @@ body { min-height: 100vh; }
 
 /* 3. Layout ----------------------------------------------- */
 .app {
+  position: relative; z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) 18px 40px;
@@ -128,6 +142,31 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .4em; }
 h1 { font-size: 2.1rem; }
 h2 { font-size: 1.5rem; }
 p { margin: 0 0 .8em; }
+
+/* Escenario de campamento: fijo a la ventana, detrás del contenido */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene svg { position: absolute; display: block; }
+.scene-stars { inset: 0; width: 100%; height: 100%; fill: var(--c-scene-star); display: none; }
+[data-theme="dark"] .scene-stars { display: block; }
+.scene-sky { top: 6vh; right: 4vw; width: 80px; height: 80px; fill: var(--c-scene-sky); }
+.scene-hills { left: 0; bottom: 0; width: 100%; height: 24vh; }
+.scene-pines-left { left: 0; bottom: 3vh; width: clamp(96px, 18vw, 240px); }
+.scene-pines-right { right: 0; bottom: 4vh; width: clamp(104px, 19vw, 260px); }
+.scene-camp { left: 22vw; bottom: 2vh; width: clamp(80px, 12vw, 160px); }
+.scene-fire { right: 24vw; bottom: 2vh; width: clamp(34px, 5vw, 62px); }
+.s-hill-1 { fill: var(--c-scene-hill-1); }
+.s-hill-2 { fill: var(--c-scene-hill-2); }
+.s-pine { fill: var(--c-scene-pine); }
+.s-trunk { fill: var(--c-scene-trunk); }
+.s-tent { fill: var(--c-scene-tent); }
+.s-tent-door { fill: var(--c-scene-door); }
+.s-fire { fill: var(--c-scene-fire); }
+
+/* Superficies: ningún texto queda sobre el dibujo */
+.panel, .plate { background: var(--c-surface); border: var(--edge); box-shadow: var(--shadow-sm); }
+.panel { border-radius: var(--radius); padding: 24px; }
+.plate { display: inline-block; border-radius: var(--radius-sm); padding: 6px 16px; }
+section > h2.plate { margin-bottom: 14px; }
 
 /* 4. Komponenten ------------------------------------------ */
 
@@ -318,7 +357,7 @@ p { margin: 0 0 .8em; }
 
 .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: .8rem; font-weight: 800; color: var(--c-primary); }
 .muted { color: var(--c-ink-soft); }
-.data-warning { border: 3px solid var(--c-focus); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.data-warning { background: var(--c-surface); border: 3px solid var(--c-focus); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
 .hidden { display: none !important; }
 .spacer { height: 18px; }
 .confetti { position: fixed; top: -10px; font-size: 1.4rem; pointer-events: none; z-index: 80; animation: fall 2.2s linear forwards; }

@@ -101,3 +101,26 @@ test("Nunito no toca lo que se lee", function () {
   assert.ok(rules.some(function (r) { return r.body.indexOf("var(--font-ui)") >= 0; }), "se usa");
   assert.deepEqual(bad, []);
 });
+
+var shell = read("src/shell.html");
+function bodyOf(sel) { return rules.filter(function (r) { return r.sel === sel; }).map(function (r) { return r.body; }).join(";"); }
+
+test("el escenario está fuera de .app y no captura toques", function () {
+  var i = shell.indexOf('class="scene" aria-hidden="true"');
+  assert.ok(i >= 0 && i < shell.indexOf('class="app"'));
+  assert.match(bodyOf(".scene"), /position:\s*fixed/);
+  assert.match(bodyOf(".scene"), /pointer-events:\s*none/);
+  assert.match(bodyOf(".app"), /position:\s*relative/);
+  function z(sel) { return Number((bodyOf(sel).match(/z-index:\s*(-?\d+)/) || [])[1]); }
+  assert.ok(z(".app") > z(".scene"));
+});
+
+test("el escenario no usa colores fijos", function () {
+  assert.doesNotMatch(shell, /#[0-9a-f]{3,8}\b|rgba?\(|fill="(?!none|currentColor)/i);
+});
+
+test("escenario quieto", function () {
+  rules.filter(function (r) { return r.sel.indexOf(".scene") >= 0; }).forEach(function (r) {
+    assert.doesNotMatch(r.body, /animation/);
+  });
+});

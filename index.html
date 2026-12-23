@@ -57,6 +57,15 @@
   --c-warm-bg: #fff0c9;
   --c-hot-bg: #ffdcc4;
   --c-scrim: rgba(28, 43, 36, 0.6);
+  --c-scene-hill-1: #a9d98b;
+  --c-scene-hill-2: #86c474;
+  --c-scene-pine: #3f8f5b;
+  --c-scene-trunk: #7a5233;
+  --c-scene-sky: #ffd257;
+  --c-scene-star: #fff6c8;
+  --c-scene-tent: #ff8a4c;
+  --c-scene-door: #5b3320;
+  --c-scene-fire: #ffb02e;
   --shadow: 0 6px 0 var(--c-line);
   --shadow-sm: 0 4px 0 var(--c-line);
   --edge: 3px solid var(--c-line);
@@ -99,6 +108,10 @@
   --c-warm-bg: #4a3d17;
   --c-hot-bg: #5a301c;
   --c-scrim: rgba(3, 8, 14, 0.7);
+  --c-scene-hill-1: #2c5a4e;
+  --c-scene-hill-2: #1f443d;
+  --c-scene-pine: #163630;
+  --c-scene-sky: #f4eecb;
 }
 
 /* 2. Dyslexie-/Lesemodus ---------------------------------- */
@@ -124,6 +137,7 @@ body { min-height: 100vh; }
 
 /* 3. Layout ----------------------------------------------- */
 .app {
+  position: relative; z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
   padding: max(14px, env(safe-area-inset-top)) 18px 40px;
@@ -142,6 +156,31 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 .4em; }
 h1 { font-size: 2.1rem; }
 h2 { font-size: 1.5rem; }
 p { margin: 0 0 .8em; }
+
+/* Escenario de campamento: fijo a la ventana, detrás del contenido */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene svg { position: absolute; display: block; }
+.scene-stars { inset: 0; width: 100%; height: 100%; fill: var(--c-scene-star); display: none; }
+[data-theme="dark"] .scene-stars { display: block; }
+.scene-sky { top: 6vh; right: 4vw; width: 80px; height: 80px; fill: var(--c-scene-sky); }
+.scene-hills { left: 0; bottom: 0; width: 100%; height: 24vh; }
+.scene-pines-left { left: 0; bottom: 3vh; width: clamp(96px, 18vw, 240px); }
+.scene-pines-right { right: 0; bottom: 4vh; width: clamp(104px, 19vw, 260px); }
+.scene-camp { left: 22vw; bottom: 2vh; width: clamp(80px, 12vw, 160px); }
+.scene-fire { right: 24vw; bottom: 2vh; width: clamp(34px, 5vw, 62px); }
+.s-hill-1 { fill: var(--c-scene-hill-1); }
+.s-hill-2 { fill: var(--c-scene-hill-2); }
+.s-pine { fill: var(--c-scene-pine); }
+.s-trunk { fill: var(--c-scene-trunk); }
+.s-tent { fill: var(--c-scene-tent); }
+.s-tent-door { fill: var(--c-scene-door); }
+.s-fire { fill: var(--c-scene-fire); }
+
+/* Superficies: ningún texto queda sobre el dibujo */
+.panel, .plate { background: var(--c-surface); border: var(--edge); box-shadow: var(--shadow-sm); }
+.panel { border-radius: var(--radius); padding: 24px; }
+.plate { display: inline-block; border-radius: var(--radius-sm); padding: 6px 16px; }
+section > h2.plate { margin-bottom: 14px; }
 
 /* 4. Komponenten ------------------------------------------ */
 
@@ -332,7 +371,7 @@ p { margin: 0 0 .8em; }
 
 .eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: .8rem; font-weight: 800; color: var(--c-primary); }
 .muted { color: var(--c-ink-soft); }
-.data-warning { border: 3px solid var(--c-focus); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.data-warning { background: var(--c-surface); border: 3px solid var(--c-focus); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
 .hidden { display: none !important; }
 .spacer { height: 18px; }
 .confetti { position: fixed; top: -10px; font-size: 1.4rem; pointer-events: none; z-index: 80; animation: fall 2.2s linear forwards; }
@@ -389,6 +428,16 @@ p { margin: 0 0 .8em; }
 </style>
 </head>
 <body>
+<!-- Escenario: campamento de lectura, quieto y detrás de todo -->
+<div class="scene" aria-hidden="true">
+  <svg class="scene-stars" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMin slice"><circle cx="60" cy="90" r="4"/><circle cx="150" cy="300" r="3"/><circle cx="40" cy="480" r="3"/><circle cx="330" cy="40" r="3"/><circle cx="560" cy="30" r="2"/><circle cx="900" cy="45" r="4"/><circle cx="1230" cy="120" r="3"/><circle cx="1180" cy="350" r="3"/><circle cx="1250" cy="520" r="2"/><circle cx="760" cy="20" r="3"/></svg>
+  <svg class="scene-sky" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
+  <svg class="scene-hills" viewBox="0 560 1280 240" preserveAspectRatio="none"><path class="s-hill-1" d="M0 640Q300 560 640 650T1280 610V800H0Z"/><path class="s-hill-2" d="M0 720Q380 660 760 735T1280 700V800H0Z"/></svg>
+  <svg class="scene-pines-left" viewBox="-20 440 250 260"><path class="s-pine" transform="translate(70 610) scale(1.1)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="61" y="678" width="19" height="33"/><path class="s-pine" transform="translate(175 640) scale(0.6)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="170" y="677" width="10" height="18"/></svg>
+  <svg class="scene-pines-right" viewBox="1030 410 270 290"><path class="s-pine" transform="translate(1200 590) scale(1.2)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="1190" y="664" width="21" height="36"/><path class="s-pine" transform="translate(1100 645) scale(0.6)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="1095" y="682" width="10" height="18"/></svg>
+  <svg class="scene-camp" viewBox="300 645 140 120"><path class="s-tent" d="M300 760L370 650L440 760Z"/><path class="s-tent-door" d="M370 690L345 760H395Z"/></svg>
+  <svg class="scene-fire" viewBox="888 682 60 90"><path class="s-fire" d="M905 765q-22-30 8-58q2 22 18 26q-4-30 16-44q28 40 4 76Z"/></svg>
+</div>
 <div class="app">
   <!-- Screens: jeweils nur einer aktiv -->
   <section id="screen-profiles" class="screen"></section>
@@ -5350,8 +5399,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
      ============================================================ */
   function renderProfiles() {
     var html = '<div class="center-col" style="padding-top:5vh;text-align:center">' +
-      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1>' + t("whoPlays") + '</h1>';
-    if (!store.profiles.length) html += '<p class="muted">' + t("noProfiles") + '</p>';
+      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1 class="plate">' + t("whoPlays") + '</h1>';
+    if (!store.profiles.length) html += '<p class="muted plate">' + t("noProfiles") + '</p>';
     else {
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
@@ -5362,7 +5411,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }
     if (dataWarnings().length) html += '<p class="data-warning" role="alert">⚠️ ' + t("dataAskAdult") + '</p>';
     html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">\uD83D\uDD12 ' + t("parentZone") + '</button>' +
-      '<p class="muted" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div>';
+      '<div><p class="muted plate" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div></div>';
     $("#screen-profiles").innerHTML = html;
   }
   function enterProfile(id) {
@@ -5392,7 +5441,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var html = hudHtml() + '<div class="spacer"></div>';
 
     // Missions-Box
-    html += '<section><h2>' + t("missions") + ' \uD83C\uDFAF</h2>';
+    html += '<section><h2 class="plate">' + t("missions") + ' \uD83C\uDFAF</h2>';
     html += mission("\uD83D\uDCD6", t("missionRead"), state.mission.read ? 1 : 0, 1);
     html += mission("\u2705", t("missionCorrect"), Math.min(state.mission.correct,3), 3);
     html += mission("\uD83C\uDFC6", t("missionFinish"), state.mission.finished ? 1 : 0, 1);
@@ -5403,7 +5452,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     html += '</section><div class="spacer"></div>';
 
     // Welten-Karte
-    html += '<section><div class="sec-head"><h2 style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
+    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
       '<button class="btn ghost" data-act="discover">\uD83D\uDD2D ' + t("discover") + '</button>' +
       '<button class="btn ghost" data-act="collection">\uD83D\uDCD5 ' + t("collection") + '</button>' +
       (state.lang === "es" ? '<button class="btn ghost" data-act="practice">\uD83D\uDDE3\uFE0F ' + t("practiceTitle") + '</button>' : '') + '</div>';
@@ -5425,7 +5474,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var longWorlds = worlds().filter(function (x) { return x.long; });
     html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
     if (longWorlds.length)
-      html += '<h2 style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
+      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
         '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
     html += '</div></section>';
     w.innerHTML = html;
@@ -5445,8 +5494,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var w = $("#screen-world");
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">\u2190 ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>' + world.emoji + ' ' + loc(world.name) + '</h1>' +
-      '<p class="muted">' + t("chooseStory") + '</p><div class="grid cards">';
+      '<section><h1 class="plate">' + world.emoji + ' ' + loc(world.name) + '</h1>' +
+      '<div><p class="muted plate">' + t("chooseStory") + '</p></div><div class="grid cards">';
     world.stories.forEach(function (story, idx) {
       var mins = estimateStoryMinutes(story);
       var fin = state.finished[story.id];
@@ -5838,7 +5887,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     // Ergebnis-Screen
     var w = $("#screen-result");
     var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? "\u2b50" : "\u2606";
-    var html = '<div class="center-col" style="text-align:center;padding-top:4vh">' +
+    var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       '<h1>' + t("sessionDone") + '</h1>' +
       '<div class="stars">' + starRow + '</div>' +
@@ -5906,7 +5955,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var open = Practice.unlockedStoryIds(order, state.practice.fluentDone);
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1>🗣️ ' + t("practiceTitle") + '</h1><p class="muted">' + t("practiceIntro") + '</p>';
+      '<section><h1 class="plate">🗣️ ' + t("practiceTitle") + '</h1><div><p class="muted plate">' + t("practiceIntro") + '</p></div>';
     order.forEach(function (id) {
       if (!state.practice.resumes[id] || !byId[id]) return;
       html += '<button class="card" data-practice-story="' + id + '">' +
@@ -6288,7 +6337,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   }
 
   function renderLock(wrong) {
-    parentsScreen('<div class="center-col" style="padding-top:8vh;text-align:center">' +
+    parentsScreen('<div class="center-col panel" style="margin-top:8vh;text-align:center">' +
       '<div style="font-size:3.5rem">🔒</div><h1>' + t("lockTitle") + '</h1>' +
       '<p class="muted">' + (wrong ? t("lockWrong") : t("lockAsk")) + '</p>' +
       '<p class="practice-big">' + parentLock.question + ' = ?</p>' +
@@ -6453,7 +6502,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   }
 
   function renderParentsHome() {
-    var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
+    var html = '<div class="center-col panel" style="margin-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
     dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">⚠️ ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
@@ -6531,7 +6580,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var avatars = Profiles.AVATARS.map(function (a) {
       return '<button class="avatar-opt' + (d.avatar === a ? " on" : "") + '" data-pset="avatar" data-val="' + a + '">' + a + '</button>';
     }).join("");
-    parentsScreen('<div class="center-col" style="padding-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
+    parentsScreen('<div class="center-col panel" style="margin-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
       '<div class="row"><span>' + t("fieldName") + '</span><input id="profile-name" class="text-input" maxlength="' + Profiles.NAME_MAX + '" value="' + esc(d.name) + '"></div>' +
       '<div class="row"><span>' + t("fieldAvatar") + '</span><div class="avatar-grid">' + avatars + '</div></div>' +
       '<div class="row"><span>' + t("language") + '</span>' + seg("lang", SUPPORTED_LANGS.map(function (l) { return { v: l.code, l: l.flag + " " + l.name }; }), d.lang) + '</div>' +

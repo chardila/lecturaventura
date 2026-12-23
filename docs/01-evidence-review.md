@@ -96,6 +96,8 @@ Añadidas el 2026-12-23 al quitar estrellas, monedas y rachas. **Leídas solo en
 - Deci, Koestner y Ryan (1999), meta-análisis sobre recompensas extrínsecas y motivación intrínseca. No estudia puntos en una app. https://pubmed.ncbi.nlm.nih.gov/10589297/
 - Marinak y Gambrell (2008), premios ajenos a la lectura en tercer grado. El enlace es la disertación de Marinak con el mismo diseño. https://drum.lib.umd.edu/handle/1903/1969
 
+Uso en la app (`hipótesis de producto`): terminar de leer abre un cuento ilustrado, un premio de la misma naturaleza que la actividad. El estudio usó libros físicos con 75 niños de tercer grado; no demuestra que desbloquear cuentos en una app mejore la motivación ni la lectura.
+
 ## 9. Criterio de actualización
 
 Revisar esta bibliografía cada seis meses o antes de incorporar una intervención importante. Priorizar meta-análisis, revisiones sistemáticas, guías de práctica con evaluación de evidencia y estudios en español. Registrar fecha de búsqueda, población, edad, idioma, tipo de intervención, resultado y limitaciones.

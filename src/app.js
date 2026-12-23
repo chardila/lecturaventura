@@ -802,7 +802,7 @@
       renderTask(); return;
     }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
-    var words = sent.split(" ").map(function (wd) { return '<button type="button" class="pw" disabled>' + wd + '</button>'; }).join(" ");
+    var words = sent.split(" ").map(function (wd) { return '<button type="button" class="pw" data-word="' + esc(wd) + '" disabled>' + wd + '</button>'; }).join(" ");
     var tried = session.track.n > 0;          // al retomar una frase con duda
     var html = practiceHead() +
       '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
@@ -903,7 +903,9 @@
     var spans = document.querySelectorAll("#practice-sentence .pw");
     r.words.forEach(function (w, i) {
       if (!spans[i]) return;
-      spans[i].classList.remove("lit");
+      spans[i].classList.remove("lit", "syl");       // al releer, la palabra vuelve entera
+      spans[i].textContent = spans[i].dataset.word;
+      spans[i].removeAttribute("aria-label");
       spans[i].classList.toggle("ok", w.ok);
       spans[i].classList.toggle("doubt", !w.ok);
       spans[i].disabled = w.ok;
@@ -930,11 +932,22 @@
     keepPractice();                         // cerrar la app no debe borrar el intento
   }
 
-  function askWord(text) {
-    var word = Practice.cleanWord(text);
-    hearAloud(word);
-    if (session.sentClosed) return;
-    ReadingLog.askWord(session.track, word);
+  // Primer toque: las sílabas, en silencio, para intentarlo. El siguiente la dice.
+  function askWord(button) {
+    var token = button.dataset.word, word = Practice.cleanWord(token);
+    var step = Practice.hintStep(token, button.classList.contains("syl"), session.track.miss.indexOf(word) >= 0);
+    if (step === "syllables") {
+      button.textContent = Practice.syllableText(token);
+      button.setAttribute("aria-label", token);
+      button.classList.add("syl");
+      if (session.sentClosed) return;
+      ReadingLog.seeSyllables(session.track, word);
+      if (!session.rec) setMsg(t("practiceSyllables"));   // con el micrófono abierto, sigue escuchando
+    } else {
+      hearAloud(word);
+      if (session.sentClosed) return;
+      ReadingLog.askWord(session.track, word);
+    }
     keepPractice();
   }
 
@@ -1461,8 +1474,10 @@
       var q = m.questions[k[0]];
       html += readLine(t(k[1]), helpText(q));
     });
-    var words = Object.keys(m.miss);
-    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    var heard = Object.keys(m.heard);
+    var seen = Object.keys(m.miss).filter(function (w) { return !Object.prototype.hasOwnProperty.call(m.heard, w); });
+    if (seen.length) html += readLine(t("wordsSeen"), seen.map(esc).join(", "));
+    if (heard.length) html += readLine(t("wordsHeard"), heard.map(esc).join(", "));
     return html;
   }
   var RATING_KEYS = { words: "rateWords", groups: "rateGroups", expressive: "rateExpressive" };
@@ -1880,7 +1895,7 @@
           if (!session.sentClosed) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
         }
         break;
-      case "practice-word": if (session && session.mode === "practice") askWord(tg.textContent); break;
+      case "practice-word": if (session && session.mode === "practice") askWord(tg); break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-go":
         if (session && session.mode === "practice" && !session.sentClosed) {

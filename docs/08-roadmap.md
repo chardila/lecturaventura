@@ -45,6 +45,9 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 2.2 Módulo de eventos | #27 |
 | 2.3 Registrar apoyos y respuestas | #28 |
 | 2.4 Informe de lecturas | #29 |
+| Práctica sin bloqueos (la app sugiere, quien lee decide) | #32 |
+| Reconocimiento en la tableta (Vosk) | #33 |
+| 4.4 Pistas graduadas: sílabas antes que audio (`hipótesis`, sin evaluar) | en rama |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
@@ -87,7 +90,7 @@ Nada de lo anterior se ha probado en iPad.
 | 2.3 | Registrar apoyos y respuestas, sin juzgar la voz | §5 | Se distingue lectura independiente, con audio, con texto fácil y con adulto | diseño (`docs/03`, MVP-1) | M |
 | 2.4 | Informe por tendencias, con revisión y corrección de una sesión | MVP-1 | Sin diagnósticos ni comparación; el adulto puede anular una observación | `diseño` | M |
 
-## Puerta — Prueba en el iPad
+## Puerta — Prueba en la tableta (Fire HD 10 Kids)
 
 **No bloquea** las fases 0, 1 y 2 (salvo los campos de voz) ni las entregas de la fase 4 que no usan la voz. **Bloquea** la fase 3 y cualquier palabra, habilidad, métrica o recomendación que salga de lo que la app «oyó».
 
@@ -157,8 +160,6 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 
 ## Siguiente paso propuesto
 
-`docs/09-events-and-metrics.md` (2.1) está aprobado. Sigue la 2.2: `docs/superpowers/plans/2026-12-22-eventos-de-lectura.md`.
+Probar en la Fire HD 10 Kids lo publicado (entregas 1 y 2 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`): que no se cierre ni vaya lenta, y cuántas lecturas correctas marca como dudosas. Según eso, fase 3 o el resto de la fase 4.
 
-**Cambio de dispositivo (2026-12-22):** el dispositivo objetivo es la tableta Fire HD 10 Kids, no el iPad. Silk no reconoce voz, así que se usa Vosk dentro de la página (`docs/10-adr-reconocimiento.md`).
-
-Publicada: **práctica sin bloqueos**, entrega 1 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`. Entrega 2, reconocimiento en la tableta: falta probarla en la tableta.
+**Cambio de dispositivo (2026-12-22):** el dispositivo objetivo es la Fire, no el iPad. Silk no reconoce voz, así que se usa Vosk dentro de la página (`docs/10-adr-reconocimiento.md`).

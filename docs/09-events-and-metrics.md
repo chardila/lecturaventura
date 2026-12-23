@@ -60,8 +60,9 @@ No se guarda modelo de dispositivo ni navegador.
 | `n` | intentos con resultado |
 | `out` | resultado (tabla de abajo) |
 | `src` | `asr`, `adult` o `button` |
-| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `model` (se pidió oír una palabra). La práctica no ofrece texto fácil |
-| `miss` | palabras que se pidió oír |
+| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `syl` (se vio una palabra en sílabas), `model` (se oyó una palabra). La práctica no ofrece texto fácil |
+| `miss` | palabras con las que se pidió ayuda (primer toque: sílabas; después, audio) |
+| `said` | las de `miss` que además se oyeron. Un evento sin `said` es anterior: todas cuentan como oídas |
 | `ms` | tiempo de escucha (§4.5) |
 
 | `src` | `out` | Cuándo |
@@ -113,7 +114,8 @@ Cada frase cae en un solo grupo: **aceptada por la app**, **confirmada por un ad
 |---|---|---|
 | Frases por grupo | recuento de cada uno | `design-choice` |
 | A la primera | `first` sin apoyo / aceptadas sin apoyo | `product-hypothesis` |
-| Palabras con ayuda | lista de `miss` | `design-choice` |
+| Vio las sílabas | palabras de `miss` que nunca se oyeron | `design-choice` |
+| La oyó | palabras de `said` | `design-choice` |
 | Comprensión y vocabulario | `ok` / preguntas con `ok`, separando con y sin apoyo | `design-choice` |
 | Expresión | la observación del adulto, sin convertirla en número | `design-choice` |
 | Textos nuevos | las mismas métricas solo con `first = true` | `product-hypothesis` |

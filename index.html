@@ -321,6 +321,7 @@ p { margin: 0 0 .8em; }
 .practice-sentence button.pw { font: inherit; color: inherit; line-height: inherit; border: 0; background: transparent; touch-action: manipulation; }
 .practice-sentence button.pw:disabled { color: inherit; opacity: 1; }
 .practice-sentence button.pw.doubt { cursor: pointer; }
+.practice-sentence button.pw.syl { white-space: nowrap; }
 .practice-sentence button.pw.doubt:focus-visible { outline: 3px solid #3aa0ff; outline-offset: 2px; }
 .practice-sentence .pw.lit, .practice-sentence button.pw.lit, .practice-sentence button.pw.lit:disabled { background: #ffe08a; color: #2a2118; }
 .practice-sentence .pw.ok, .practice-sentence button.pw.ok, .practice-sentence button.pw.ok:disabled { color: #1c7a52; }
@@ -446,7 +447,8 @@ const UI = {
     undetermined: "Sin determinar",
     withoutHelp: "sin ayuda",
     withHelp: "con ayuda",
-    modeledWords: "Palabras con ayuda",
+    wordsSeen: "Vio las sílabas",
+    wordsHeard: "La oyó",
     newTexts: "En textos nuevos",
     weekOfDay: "Semana del",
     modeAloud: "en voz alta",
@@ -480,7 +482,8 @@ const UI = {
     practicePreparing: "Preparando el micrófono…",
     practiceThinking: "Un momento…",
     practicePraise: ["¡Muy bien leído!", "¡Qué bien suena!", "¡Excelente lectura!"],
-    practiceDoubt: "Mira las palabras marcadas. Tócalas para oírlas, lee otra vez o sigue.",
+    practiceDoubt: "Mira las palabras marcadas. Tócalas si quieres ayuda, lee otra vez o sigue.",
+    practiceSyllables: "Léela por partes. Tócala otra vez para oírla.",
     practiceAgain: "🎤 Otra vez",
     practiceGo: "Seguir ➜",
     practiceAdultOk: "✓ Estuvo bien",
@@ -501,7 +504,7 @@ const UI = {
     practiceLocked: "Termina una historia para abrir la siguiente",
     parentPractice: "Práctica en voz alta",
     parentHelped: "Palabras con ayuda",
-    parentPracticeNote: "Ahora cuenta las palabras que pidió oír; en prácticas anteriores, las que la app marcó. Las dudas y lo confirmado están en «Lecturas».",
+    parentPracticeNote: "Ahora cuenta las palabras con las que pidió ayuda; en prácticas anteriores, las que la app marcó. Las dudas y lo confirmado están en «Lecturas».",
     parentLastSessions: "Últimas prácticas",
     chooseStory: "Elige una historia",
     minutes: "min",
@@ -683,7 +686,8 @@ const UI = {
     undetermined: "Undetermined",
     withoutHelp: "no help",
     withHelp: "with help",
-    modeledWords: "Words with help",
+    wordsSeen: "Saw the syllables",
+    wordsHeard: "Heard it",
     newTexts: "In new texts",
     weekOfDay: "Week of",
     modeAloud: "read aloud",
@@ -5935,7 +5939,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       renderTask(); return;
     }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
-    var words = sent.split(" ").map(function (wd) { return '<button type="button" class="pw" disabled>' + wd + '</button>'; }).join(" ");
+    var words = sent.split(" ").map(function (wd) { return '<button type="button" class="pw" data-word="' + esc(wd) + '" disabled>' + wd + '</button>'; }).join(" ");
     var tried = session.track.n > 0;          // al retomar una frase con duda
     var html = practiceHead() +
       '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
@@ -6036,7 +6040,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var spans = document.querySelectorAll("#practice-sentence .pw");
     r.words.forEach(function (w, i) {
       if (!spans[i]) return;
-      spans[i].classList.remove("lit");
+      spans[i].classList.remove("lit", "syl");       // al releer, la palabra vuelve entera
+      spans[i].textContent = spans[i].dataset.word;
+      spans[i].removeAttribute("aria-label");
       spans[i].classList.toggle("ok", w.ok);
       spans[i].classList.toggle("doubt", !w.ok);
       spans[i].disabled = w.ok;
@@ -6063,11 +6069,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     keepPractice();                         // cerrar la app no debe borrar el intento
   }
 
-  function askWord(text) {
-    var word = Practice.cleanWord(text);
-    hearAloud(word);
-    if (session.sentClosed) return;
-    ReadingLog.askWord(session.track, word);
+  // Primer toque: las sílabas, en silencio, para intentarlo. El siguiente la dice.
+  function askWord(button) {
+    var token = button.dataset.word, word = Practice.cleanWord(token);
+    var step = Practice.hintStep(token, button.classList.contains("syl"), session.track.miss.indexOf(word) >= 0);
+    if (step === "syllables") {
+      button.textContent = Practice.syllableText(token);
+      button.setAttribute("aria-label", token);
+      button.classList.add("syl");
+      if (session.sentClosed) return;
+      ReadingLog.seeSyllables(session.track, word);
+      if (!session.rec) setMsg(t("practiceSyllables"));   // con el micrófono abierto, sigue escuchando
+    } else {
+      hearAloud(word);
+      if (session.sentClosed) return;
+      ReadingLog.askWord(session.track, word);
+    }
     keepPractice();
   }
 
@@ -6594,8 +6611,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       var q = m.questions[k[0]];
       html += readLine(t(k[1]), helpText(q));
     });
-    var words = Object.keys(m.miss);
-    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    var heard = Object.keys(m.heard);
+    var seen = Object.keys(m.miss).filter(function (w) { return !Object.prototype.hasOwnProperty.call(m.heard, w); });
+    if (seen.length) html += readLine(t("wordsSeen"), seen.map(esc).join(", "));
+    if (heard.length) html += readLine(t("wordsHeard"), heard.map(esc).join(", "));
     return html;
   }
   var RATING_KEYS = { words: "rateWords", groups: "rateGroups", expressive: "rateExpressive" };
@@ -7013,7 +7032,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
           if (!session.sentClosed) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
         }
         break;
-      case "practice-word": if (session && session.mode === "practice") askWord(tg.textContent); break;
+      case "practice-word": if (session && session.mode === "practice") askWord(tg); break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-go":
         if (session && session.mode === "practice" && !session.sentClosed) {

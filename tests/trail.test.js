@@ -63,7 +63,7 @@ test("el panel trae todo", function () {
   ["poke", "switch", "discover", "collection", "practice", "mascots"].forEach(function (a) {
     assert.ok(b.indexOf('data-act="' + a + '"') >= 0, a);
   });
-  assert.ok(b.split("mission(").length - 1 >= 3);
+  assert.doesNotMatch(b, /mission\(|home-chips/);
   assert.match(b, /weekGoal/); assert.match(b, /follow/);
 });
 test("las paradas abren lo de siempre", function () {

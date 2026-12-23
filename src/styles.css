@@ -207,7 +207,6 @@ section > h2.plate { margin-bottom: 14px; }
   padding: 7px 13px; font-weight: 800; font-size: 1rem;
   border: var(--edge); box-shadow: 0 3px 0 var(--c-line);
 }
-.chip.gold { color: var(--c-ink); }
 .chip .ic { font-size: 1.1rem; }
 .icon-btn {
   width: var(--tap); height: var(--tap); flex: none; border-radius: var(--radius-sm); border: var(--edge);
@@ -382,15 +381,11 @@ section > h2.plate { margin-bottom: 14px; }
 .cabin .map-mascot { left: auto; right: -12px; top: -18px; }
 .map-mascot .mascot { display: block; width: 72px; height: 72px; }
 
-.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "chips missions" "follow missions" "actions missions"; grid-template-rows: auto auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "follow missions" "actions missions"; grid-template-rows: auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
 .home-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
 .home-head .mascot-btn, .home-head .mascot { width: 88px; height: 88px; }
 .home-head .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-ui); font-weight: 800; font-size: 1.4rem; }
-.home-head .who small { display: block; font-size: .9rem; color: var(--c-ink-soft); }
-.home-chips { grid-area: chips; display: flex; gap: 8px; }
-.home-chips .chip { flex: 1; justify-content: center; }
 .home-missions { grid-area: missions; }
-.home-missions h2 { margin: 0 0 6px; font-family: var(--font-ui); font-size: 1.15rem; }
 .home-panel .mission { padding: 5px 10px; gap: 8px; margin-bottom: 6px; box-shadow: none; font-size: .9rem; line-height: 1.25; }
 .home-panel .mission .big-ic { font-size: 1.2rem; }
 .follow { grid-area: follow; }
@@ -399,7 +394,7 @@ section > h2.plate { margin-bottom: 14px; }
 
 @media (orientation: landscape) and (min-width: 1100px) {
   .home { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
-  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
   .trail-land { display: block; }
   .trail-port { display: none; }
   .stop, .cabin { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
@@ -409,7 +404,7 @@ section > h2.plate { margin-bottom: 14px; }
   .home-map { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 0; flex: none; }
   .home-map .trail, .home-map .map-mascot { display: none; }
   .home-map .stop, .home-map .cabin { position: static; transform: none; }
-  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "follow" "actions" "missions"; grid-template-rows: none; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "follow" "actions" "missions"; grid-template-rows: none; }
 }
 
 /* Schatzbuch / Sammlung */
@@ -419,8 +414,6 @@ section > h2.plate { margin-bottom: 14px; }
 .collect-item.locked { background: var(--c-locked-bg); color: var(--c-locked-ink); border: 3px dashed var(--c-locked-line); box-shadow: none; }
 .collect-item small { display:block; font-weight:700; color: var(--c-ink-soft); }
 
-/* Sterne-Reihe */
-.stars { font-size: 2.4rem; letter-spacing: 6px; }
 
 /* Modal / Sheet (Wortschatz, Einstellungen, Eltern) */
 .overlay {

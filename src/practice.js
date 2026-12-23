@@ -111,7 +111,7 @@ var Practice = (function () {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
-      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed,
+      ti: ti,
       logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
   }

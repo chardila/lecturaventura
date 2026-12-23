@@ -176,3 +176,33 @@ test("un doble toque en una opción no pasa la corrección", function () {
   // «Siguiente» solo se destapa donde también se arma la guarda.
   assert.equal(app.split('classList.remove("hidden")').length - 1, 1);
 });
+
+test("ninguna pantalla premia con estrellas, monedas, nivel ni racha", function () {
+  var app = read("src/app.js");
+  assert.doesNotMatch(app, /Icons\.svg\("(star|star-empty|coin|flame)"/);
+  assert.doesNotMatch(app, /state\.(coins|level|streak|mission)\b/);
+  assert.doesNotMatch(app, /session\.(coins|stars)\b|maybeSurprise/);
+  assert.equal(app.split("state.stars").length - 1, 2);      // abrir mundos y anunciarlos
+  assert.doesNotMatch(app, /updateHudLive|addCoins|addStars|checkLevel|levelThreshold|checkWorldUnlock|unlockedWorldIds|COINS_/);
+});
+test("cada texto que pide app.js existe en los dos idiomas", function () {
+  var UI = new Function(read("src/content.js") + "; return UI")();
+  var missing = [];
+  (read("src/app.js").match(/\bt\("[A-Za-z0-9_]+"\)/g) || []).forEach(function (m) {
+    var k = m.slice(3, -2);
+    // La práctica en voz alta es solo en español: sus textos no están en inglés.
+    var langs = /^(practice|parentPractice|parentLast|parentHelped)/.test(k) ? ["es"] : ["es", "en"];
+    langs.forEach(function (l) { if (UI[l][k] === undefined) missing.push(l + "." + k); });
+  });
+  assert.deepEqual(missing, []);
+});
+test("los textos de la economía ya no existen", function () {
+  var UI = new Function(read("src/content.js") + "; return UI")();
+  ["es", "en"].forEach(function (l) {
+    ["level", "coins", "stars", "streak", "earned", "againSoon", "totalStars", "totalCoins", "missions",
+      "missionRead", "missionCorrect", "missionFinish", "surprise", "bonusStar", "newLevel"].forEach(function (k) {
+      assert.equal(UI[l][k], undefined, l + "." + k);
+    });
+    assert.ok(UI[l].answersLine && UI[l].doneMark, l);
+  });
+});

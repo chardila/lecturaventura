@@ -269,7 +269,6 @@ section > h2.plate { margin-bottom: 14px; }
   padding: 7px 13px; font-weight: 800; font-size: 1rem;
   border: var(--edge); box-shadow: 0 3px 0 var(--c-line);
 }
-.chip.gold { color: var(--c-ink); }
 .chip .ic { font-size: 1.1rem; }
 .icon-btn {
   width: var(--tap); height: var(--tap); flex: none; border-radius: var(--radius-sm); border: var(--edge);
@@ -444,15 +443,11 @@ section > h2.plate { margin-bottom: 14px; }
 .cabin .map-mascot { left: auto; right: -12px; top: -18px; }
 .map-mascot .mascot { display: block; width: 72px; height: 72px; }
 
-.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "chips missions" "follow missions" "actions missions"; grid-template-rows: auto auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "follow missions" "actions missions"; grid-template-rows: auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
 .home-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
 .home-head .mascot-btn, .home-head .mascot { width: 88px; height: 88px; }
 .home-head .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-ui); font-weight: 800; font-size: 1.4rem; }
-.home-head .who small { display: block; font-size: .9rem; color: var(--c-ink-soft); }
-.home-chips { grid-area: chips; display: flex; gap: 8px; }
-.home-chips .chip { flex: 1; justify-content: center; }
 .home-missions { grid-area: missions; }
-.home-missions h2 { margin: 0 0 6px; font-family: var(--font-ui); font-size: 1.15rem; }
 .home-panel .mission { padding: 5px 10px; gap: 8px; margin-bottom: 6px; box-shadow: none; font-size: .9rem; line-height: 1.25; }
 .home-panel .mission .big-ic { font-size: 1.2rem; }
 .follow { grid-area: follow; }
@@ -461,7 +456,7 @@ section > h2.plate { margin-bottom: 14px; }
 
 @media (orientation: landscape) and (min-width: 1100px) {
   .home { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
-  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
   .trail-land { display: block; }
   .trail-port { display: none; }
   .stop, .cabin { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
@@ -471,7 +466,7 @@ section > h2.plate { margin-bottom: 14px; }
   .home-map { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 0; flex: none; }
   .home-map .trail, .home-map .map-mascot { display: none; }
   .home-map .stop, .home-map .cabin { position: static; transform: none; }
-  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "follow" "actions" "missions"; grid-template-rows: none; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "follow" "actions" "missions"; grid-template-rows: none; }
 }
 
 /* Schatzbuch / Sammlung */
@@ -481,8 +476,6 @@ section > h2.plate { margin-bottom: 14px; }
 .collect-item.locked { background: var(--c-locked-bg); color: var(--c-locked-ink); border: 3px dashed var(--c-locked-line); box-shadow: none; }
 .collect-item small { display:block; font-weight:700; color: var(--c-ink-soft); }
 
-/* Sterne-Reihe */
-.stars { font-size: 2.4rem; letter-spacing: 6px; }
 
 /* Modal / Sheet (Wortschatz, Einstellungen, Eltern) */
 .overlay {
@@ -653,7 +646,6 @@ const UI = {
     chooseLang: "¿Qué idioma prefieres?",
     start: "¡Vamos!",
     hello: "Hola",
-    level: "Nivel",
     map: "Mapa de aventuras",
     chooseWorld: "Elige tu mundo",
     locked: "Aún cerrado. Se abre al terminar {n} historias.",
@@ -800,13 +792,10 @@ const UI = {
     markRight: "Correcta",
     markWrong: "Incorrecta",
     markChosen: "Elegida",
+    answersLine: "Respuestas: {x} de {n}",
+    doneMark: "Terminada",
     sessionDone: "¡Aventura completada!",
-    earned: "Esto te lo ganaste",
-    coins: "Monedas",
-    stars: "Estrellas",
-    streak: "Días seguidos",
     backMap: "Volver al mapa",
-    againSoon: "¡Vuelve mañana para mantener tu racha!",
     settings: "Ajustes",
     theme: "Pantalla",
     light: "Claro",
@@ -824,8 +813,6 @@ const UI = {
     language: "Idioma",
     parent: "Zona de adultos",
     parentInfo: "Progreso y ajustes para quienes acompañan.",
-    totalStars: "Estrellas en total",
-    totalCoins: "Monedas en total",
     sessions: "Aventuras jugadas",
     accuracy: "Respuestas correctas",
     wordsRead: "Palabras leídas",
@@ -833,7 +820,6 @@ const UI = {
     resetConfirm: "¿Seguro que quieres borrar todo el progreso?",
     collection: "Libro del tesoro",
     collectionEmpty: "¡Reúne insignias de aventura terminando historias!",
-    missions: "Misión del día",
     weekGoal: "Meta de la semana",
     discover: "Descubre",
     discoverDesc: "Datos reales para exploradores curiosos",
@@ -860,15 +846,9 @@ const UI = {
     vocabAsk: "Escucha la palabra. Después te preguntaré qué significa.",
     gotIt: "¡Entendido!",
     close: "Cerrar",
-    surprise: "¡Sorpresa!",
-    bonusStar: "¡Encontraste una estrella extra!",
-    newLevel: "¡Subiste de nivel!",
     worldUnlocked: "¡Se abrió un mundo nuevo!",
     predictIntro: "¿Qué crees que pasará después?",
     yourGuess: "Tu idea siempre vale. ¡Sigue leyendo para descubrirlo!",
-    missionRead: "Termina de leer una parte",
-    missionCorrect: "Responde 3 preguntas bien",
-    missionFinish: "Termina una historia",
     progress: "Tu progreso",
     continue: "Seguir leyendo",
     detectorSweep: "¡Busca con el detector de metales! Toca los lugares.",
@@ -904,7 +884,6 @@ const UI = {
     chooseLang: "Which language would you like?",
     start: "Let's go!",
     hello: "Hi",
-    level: "Level",
     map: "Adventure map",
     chooseWorld: "Choose your world",
     locked: "Still closed. It opens after {n} finished stories.",
@@ -1018,13 +997,10 @@ const UI = {
     markRight: "Correct",
     markWrong: "Incorrect",
     markChosen: "Chosen",
+    answersLine: "Answers: {x} of {n}",
+    doneMark: "Finished",
     sessionDone: "Adventure complete!",
-    earned: "You earned this",
-    coins: "Coins",
-    stars: "Stars",
-    streak: "Day streak",
     backMap: "Back to map",
-    againSoon: "Come back tomorrow for your streak!",
     settings: "Settings",
     theme: "Display",
     light: "Light",
@@ -1042,8 +1018,6 @@ const UI = {
     language: "Language",
     parent: "Parent area",
     parentInfo: "Progress & settings for grown-ups.",
-    totalStars: "Total stars",
-    totalCoins: "Total coins",
     sessions: "Adventures played",
     accuracy: "Correct answers",
     wordsRead: "Words read",
@@ -1051,7 +1025,6 @@ const UI = {
     resetConfirm: "Really delete all progress?",
     collection: "Treasure book",
     collectionEmpty: "Collect adventure badges by finishing stories!",
-    missions: "Daily mission",
     weekGoal: "Weekly goal",
     discover: "Discover",
     discoverDesc: "Real knowledge for clever explorers",
@@ -1078,15 +1051,9 @@ const UI = {
     vocabAsk: "Listen to the word. Later I will ask you what it means.",
     gotIt: "Got it!",
     close: "Close",
-    surprise: "Surprise!",
-    bonusStar: "Found a bonus star!",
-    newLevel: "New level reached!",
     worldUnlocked: "New world unlocked!",
     predictIntro: "What do you think happens next?",
     yourGuess: "Your guess always counts – read on to find out!",
-    missionRead: "Finish reading one section",
-    missionCorrect: "Answer 3 questions correctly",
-    missionFinish: "Finish one story",
     progress: "Your progress",
     continue: "Keep reading",
     detectorSweep: "Search with the metal detector! Tap the spots.",
@@ -4184,7 +4151,7 @@ var Practice = (function () {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
-      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed,
+      ti: ti,
       logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
   }
@@ -5611,7 +5578,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   var TASK_SECONDS = 18;                    // Zeitpuffer je Aufgabe
   var JOKER_PER_SESSION = 3;
   var JOKER_SECONDS = 30;
-  var COINS_CORRECT = 5, COINS_SECTION = 10;
   var WEEK_GOAL = 5;                        // Geschichten pro Woche
 
   /* ---------- Perfiles: tienda y estado del jugador activo ---------- */
@@ -5705,35 +5671,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     root.style.setProperty("--read-scale", scale);
   }
 
-  /* ---------- Datum / Missionen / Streak ---------- */
+  /* ---------- Datum / Woche ---------- */
   function todayKey() { return Calendar.dayKey(new Date()); }
+  // La racha y las misiones guardadas se dejan como están: ya no se usan.
   function ensureDailyState() {
-    var day = todayKey();
-    if (state.mission.day !== day) {
-      // Streak-Pflege: nur fortführen, wenn gestern gespielt
-      if (state.lastPlayed) {
-        if (Calendar.daysBetween(state.lastPlayed, day) > 1) state.streak = 0;
-      }
-      state.mission = { day: day, read: false, correct: 0, finished: false };
-    }
     state.week = Calendar.currentWeek(state.week, state.lastPlayed, new Date());
-  }
-
-  /* ---------- Belohnungen / Level ---------- */
-  function addCoins(n) { state.coins += n; }
-  function addStars(n) { state.stars += n; checkLevel(); checkWorldUnlock(); }
-  function checkLevel() {
-    var need = state.level * 5;            // einfache, sichtbare Kurve
-    while (state.stars >= levelThreshold(state.level)) state.level++;
-    void need;
-  }
-  function levelThreshold(lvl) {           // Sterne, die fuer das *naechste* Level noetig sind
-    var sum = 0; for (var i = 1; i <= lvl; i++) sum += 4 + i; return sum;
-  }
-  function checkWorldUnlock() {
-    worlds().forEach(function (w) {
-      if (state.stars >= w.unlockStars && !state._announced) { /* announce handled elsewhere */ }
-    });
   }
 
   /* ============================================================
@@ -5757,11 +5699,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function hudHtml() {
     return '<div class="hud">' +
       '<button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
-      '<div class="who">' + (state.name ? esc(state.name) : t("hello")) +
-        '<small>' + t("level") + " " + state.level + '</small></div>' +
-      '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
-      '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
-      '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span>' +
+      '<div class="who">' + (state.name ? esc(state.name) : t("hello")) + '</div>' +
       '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button>' +
       '</div>';
   }
@@ -5919,17 +5857,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var wk = Math.min(state.week.count, WEEK_GOAL);
     return '<div class="home-panel">' +
       '<div class="home-head"><button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
-        '<div class="who">' + (state.name ? fmt(t("greet"), esc(state.name)) : t("hello")) + '<small>' + t("level") + " " + state.level + '</small></div>' +
+        '<div class="who">' + (state.name ? fmt(t("greet"), esc(state.name)) : t("hello")) + '</div>' +
         '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button></div>' +
-      '<div class="home-chips">' +
-        '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
-        '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
-        '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span></div>' +
-      '<section class="home-missions"><h2>' + t("missions") + ' ' + Icons.svg("target") + '</h2>' +
-        mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1) +
-        mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct, 3), 3) +
-        mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1) +
-        '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
+      '<section class="home-missions"><div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
         '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
         '<div class="bar"><span style="width:' + (wk / WEEK_GOAL * 100) + '%"></span></div></div></div></section>' +
       (next ? '<button class="btn primary follow" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') +
@@ -5945,13 +5875,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var v = Trail.view(worlds(), worldOpen, state.finished);
     $("#screen-home").innerHTML = '<div class="home">' + homeMapHtml(v) + homePanelHtml(v) + '</div>';
   }
-  function mission(ic, label, val, max) {
-    var done = val >= max;
-    return '<div class="mission' + (done ? " done" : "") + '"><span class="big-ic">' + (done ? Icons.svg("check") : ic) + '</span>' +
-      '<div style="flex:1"><strong>' + label + '</strong>' +
-      '<div class="bar"><span style="width:' + (val/max*100) + '%"></span></div></div></div>';
-  }
-
   /* ============================================================
      3) GESCHICHTEN-AUSWAHL
      ============================================================ */
@@ -5970,7 +5893,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
         (open ? 'data-story="' + story.id + '"' : 'data-locked-story="1"') + '>' +
         (open ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + world.emoji + '</span>' +
-        '<h3>' + loc(story.title) + (fin ? ' ' + Icons.svg("star", t("stars")) : '') + '</h3>' +
+        '<h3>' + loc(story.title) + (fin ? ' ' + Icons.svg("check", t("doneMark")) : '') + '</h3>' +
         '<p class="meta">' + loc(story.intro) + '</p>' +
         '<p class="meta">' + Icons.svg("stopwatch") + ' ' + t("readTime") + ': ~' + mins + ' ' + t("minutes") +
         ' \u00b7 ' + difficultyDots(story.level) + '</p></button>';
@@ -6035,10 +5958,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       si: 0, phase: "read",        // phase: read -> tasks
       ti: 0,                        // aktuelle Aufgabe
       timeLeft: totalSecs, jokers: JOKER_PER_SESSION,
-      correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
+      correct: 0, answered: 0, words: 0,
       easyText: false,              // texto fácil: solo si se pide
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
-      surpriseUsed: false, timer: null
+      timer: null
     };
     session.logId = openLog(storyId, "read");
     session.track = ReadingLog.newTrack();
@@ -6234,11 +6157,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
       btn.insertAdjacentHTML("afterbegin", Icons.svg("check", t("markRight")));
-      session.coins += COINS_CORRECT;
       fb.className = "feedback ok show";
-      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
+      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("compass") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
-      ding(true); maybeSurprise();
+      ding(true);
       showNext();
       session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
@@ -6291,7 +6213,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (!isOpen) {
       var tally = state.stats.byType[taskCategory(task.type)];
       session.answered++; state.stats.answered++; tally.n++;
-      if (correct) { session.correct++; state.stats.correct++; tally.c++; state.mission.correct++; }
+      if (correct) { session.correct++; state.stats.correct++; tally.c++; }
     }
 
     var fb = $("#fb");
@@ -6299,11 +6221,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       if (mark) markOption(buttons[i], mark);
     });
     if (correct) {
-      session.coins += COINS_CORRECT;
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
-      maybeSurprise();
     } else {
       fb.className = "feedback no show";
       fb.innerHTML = t("wrong") + (task.hint ? "<br>" + Icons.svg("bulb") + " " + loc(task.hint) : "") + "<br>" + t("showAnswer");
@@ -6313,7 +6233,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (task.type === "vocab")
       fb.innerHTML += '<br><span class="muted">' + Icons.svg("chat") + ' ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
     // Sachwissen-Einschub
-    if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
+    if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("compass") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
     showNext();
@@ -6322,25 +6242,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     recordUnit(questionUnit(task, isOpen ? undefined : correct));
     session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
-    updateHudLive();
-  }
-
-  // kleine, sparsame Ueberraschung (max 1 pro Session)
-  function maybeSurprise() {
-    if (session.surpriseUsed) return;
-    if (Math.random() < 0.18) {
-      session.surpriseUsed = true;
-      session.stars += 1; session.coins += 10;
-      toast(t("surprise") + " " + t("bonusStar"), "star");
-      confetti();
-    }
   }
 
   function nextSection() {
-    // Abschnitt geschafft -> Belohnung
-    session.coins += COINS_SECTION;
     if (session.mode !== "practice") session.words += countWords(loc(session.story.sections[session.si].text));
-    state.mission.read = true;
     session.si++;
     if (session.si >= session.story.sections.length) { finishSession(); return; }
     session.ti = 0; session.phase = "read";
@@ -6353,56 +6258,37 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     stopTimer();
     if (session.mode === "practice") session.elapsed = Math.round(session.readMs / 1000);
     else if (state.timers === false) session.elapsed = Math.round((Date.now() - session.startedAt) / 1000);
-    // Sterne aus Trefferquote (0–3) + evtl. Bonus
-    var rate = session.answered ? session.correct / session.answered : 0;
-    var earnedStars = rate >= 0.9 ? 3 : rate >= 0.6 ? 2 : 1;
-    earnedStars += session.stars; // Bonussterne aus Ueberraschung
-
     // Spielstand aktualisieren
     // Antes de marcar nada: qué se abre y si la insignia es nueva.
     var opened = Library.openedBy(CONTENT.worlds, state.finished, session.story.id, state.stars);
     var newBadge = !state.badges[session.world.id];
     state.finished[session.story.id] = true;
     ReadingLog.finish(state, session.logId);
-    addCoins(session.coins);
     state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
     if (!state.history) state.history = [];
     state.history.unshift({ date: todayKey(), world: session.world.id, title: loc(session.story.title),
-      correct: session.correct, answered: session.answered, stars: earnedStars, seconds: session.elapsed, mode: session.mode });
+      correct: session.correct, answered: session.answered, stars: 0, seconds: session.elapsed, mode: session.mode });
     state.history = state.history.slice(0, 12);
-    state.mission.finished = true;
     state.badges[session.world.id] = true;
 
-    // Streak / Woche
-    if (state.lastPlayed !== todayKey()) { state.streak++; }
+    // Semana
     state.lastPlayed = todayKey();
     state.week.count++;
 
     if (session.mode === "practice") finishPracticeBookkeeping();
-    var beforeLevel = state.level;
-    addStars(earnedStars);
-    var leveledUp = state.level > beforeLevel;
     var newWorlds = opened.filter(findWorld);                 // solo los que este perfil ve
     save();
 
     // Ergebnis-Screen
     var w = $("#screen-result");
-    var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? Icons.svg("star") : Icons.svg("star-empty");
     var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       Mascots.html(state.mascot, "delighted") +
-      '<h1>' + t("sessionDone") + '</h1>' +
-      '<div class="stars" role="img" aria-label="' + (rate>=0.9?3:rate>=0.6?2:1) + '/3 ' + t("stars") + '">' + starRow + '</div>' +
-      '<p class="muted">' + t("earned") + ':</p>' +
-      '<div class="btn-row" style="justify-content:center">' +
-        '<span class="chip gold">' + Icons.svg("star", t("stars")) + ' +' + earnedStars + '</span>' +
-        '<span class="chip">' + Icons.svg("coin", t("coins")) + ' +' + session.coins + '</span>' +
-        '<span class="chip">' + Icons.svg("check") + ' ' + session.correct + '/' + session.answered + '</span>' +
-      '</div>';
+      '<h1>' + t("sessionDone") + '</h1>';
+    if (session.answered) html += '<p>' + t("answersLine").replace("{x}", session.correct).replace("{n}", session.answered) + '</p>';
     if (newBadge) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
-    if (leveledUp) html += '<p class="eyebrow pulse">' + Icons.svg("party") + ' ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
     newWorlds.forEach(function (id) {
       var nw = findWorld(id);
       html += '<p class="eyebrow pulse">' + Icons.svg("map") + ' ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
@@ -6411,7 +6297,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
     }
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
-    html += '<p class="muted" style="margin-top:14px">' + Icons.svg("flame") + ' ' + t("streak") + ': ' + state.streak + '</p>';
     html += '</div>';
     w.innerHTML = html;
     show("screen-result");
@@ -6420,12 +6305,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
 
   function worldOpen(world) {
     return Library.isWorldOpen(world, Library.finishedCount(CONTENT.worlds, state.finished), state.stars);
-  }
-
-  function updateHudLive() {
-    // Live-Anzeige von gesammelten Münzen/Sternen in der Session (nicht persistent)
-    var who = document.querySelector(".hud");
-    if (!who) return; // HUD ist im Session-Screen nicht vorhanden – bewusst reduziert
   }
 
   /* ============================================================
@@ -6472,7 +6351,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
         (unlocked ? "" : ' data-practice-locked="1"') + '>' +
         (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + info.world.emoji + '</span>' +
-        '<h3>' + loc(st.title) + (state.finished[id] ? ' ' + Icons.svg("star", t("stars")) : '') + '</h3>' +
+        '<h3>' + loc(st.title) + (state.finished[id] ? ' ' + Icons.svg("check", t("doneMark")) : '') + '</h3>' +
         '<p class="meta">' + storyWordCount(st) + ' ' + (state.lang === "en" ? "words" : "palabras") + '</p></button>';
     });
     html += '</div></section>';
@@ -6492,19 +6371,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     session = {
       world: info.world, story: info.story, mode: "practice",
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
-      correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
-      easyText: false, elapsed: 0, surpriseUsed: false, timer: null,
+      correct: 0, answered: 0, words: 0,
+      easyText: false, elapsed: 0, timer: null,
       sents: [], sn: 0, sentDone: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0
     };
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
     if (resume && resume.si < info.story.sections.length) {
-      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified", "coins", "stars"].forEach(function (k) {
+      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
-      session.surpriseUsed = resume.surpriseUsed === true;
       session.resumeTi = resume.ti || 0;
     }
     session.logId = openLog(storyId, "practice", resume && resume.logId);
@@ -6727,7 +6605,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function renderPracticePause() {
     stopPracticeListening();
     paintSession(practiceHead() +
-      '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
+      '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("book") + '</div>' +
       '<h2>' + t("practicePause") + '</h2><div class="spacer"></div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="practice-pause-save">' + t("practicePauseSave") + '</button>' +
       '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>', false);
@@ -6774,7 +6652,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function drawReview() {
     var rs = reviewState, html = '<div class="sec-head"><button class="icon-btn" data-act="home" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>';
     if (rs.i >= rs.words.length) {
-      html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
+      html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("book") + '</div>' +
         '<h2>' + t("practiceReviewDone") + '</h2><div class="spacer"></div>' +
         '<button class="btn primary big" data-act="home">' + t("backMap") + '</button></div>';
       paintSession(html, false); confetti(); return;
@@ -7013,7 +6891,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
       html += '<div class="mission">' + Mascots.html(p.mascot, "neutral") + '<div style="flex:1">' +
-        '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ' + Icons.svg("star", t("stars")) + ' ' + (p.game.stars || 0) + '</span></div>' +
+        '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + '</span></div>' +
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
@@ -7322,12 +7200,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
 
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>' + Icons.svg("user-report") + ' ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
-      '<div class="btn-row">' +
-        '<span class="chip gold">' + Icons.svg("star", t("stars")) + ' ' + state.stars + '</span>' +
-        '<span class="chip">' + Icons.svg("coin", t("coins")) + ' ' + state.coins + '</span>' +
-        '<span class="chip">' + Icons.svg("flame", t("streak")) + ' ' + state.streak + '</span>' +
-        '<span class="chip">' + t("level") + ' ' + state.level + '</span>' +
-      '</div>' +
       '<div class="row"><span>' + t("sessions") + '</span><strong>' + st.sessions + '</strong></div>' +
       '<div class="row"><span>' + t("accuracy") + '</span><strong>' + acc + '</strong></div>' +
       '<div class="row"><span>' + t("wordsRead") + '</span><strong>' + st.words + '</strong></div>' +
@@ -7364,7 +7236,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       html += '<div class="spacer"></div><h3>' + t("recent") + '</h3>';
       state.history.slice(0, 6).forEach(function (h) {
         html += '<div class="row"><span>' + h.title + ' <span class="muted">(' + h.date + ')</span></span>' +
-          '<strong>' + Icons.svg("star", t("stars")) + h.stars + ' \u00b7 ' + h.correct + '/' + h.answered + '</strong></div>';
+          '<strong>' + h.correct + '/' + h.answered + '</strong></div>';
       });
     }
 

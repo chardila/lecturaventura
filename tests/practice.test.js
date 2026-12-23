@@ -266,3 +266,19 @@ test("snapshot: un apoyo en la primera frase ya merece guardar la pausa", functi
   assert.notEqual(first({ sup: [], n: 0, miss: ["sol"] }), null);
   assert.equal(first({ sup: [], n: 0, miss: [] }), null);
 });
+
+test("syllableText: conserva mayúsculas y signos", function () {
+  assert.equal(Practice.syllableText("¡Astronauta!"), "¡As·tro·nau·ta!");
+  assert.equal(Practice.syllableText("tranquilo."), "tran·qui·lo.");
+});
+
+test("syllableText: null si es monosílaba o no es una palabra de letras", function () {
+  ["sol,", "hay", "tic-tac", "3", ""].forEach(function (w) { assert.equal(Practice.syllableText(w), null, w); });
+});
+
+test("hintStep: primero sílabas; después, o si no hay sílabas, suena", function () {
+  assert.equal(Practice.hintStep("Karim", false, false), "syllables");
+  assert.equal(Practice.hintStep("Karim", true, false), "say");
+  assert.equal(Practice.hintStep("Karim", false, true), "say");     // p. ej. la misma palabra, otra vez
+  assert.equal(Practice.hintStep("sol", false, false), "say");
+});

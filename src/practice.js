@@ -220,7 +220,23 @@ var Practice = (function () {
     return sylls;
   }
 
+  // «¡As·tro·nau·ta!»: la palabra en sílabas, con sus mayúsculas y signos; null si no hay qué separar.
+  function syllableText(token) {
+    var m = /^([^\p{L}]*)(\p{L}+)([^\p{L}]*)$/u.exec(String(token));
+    if (!m) return null;
+    var parts = syllabify(m[2]);
+    if (parts.length < 2) return null;
+    var at = 0;
+    return m[1] + parts.map(function (p) { var piece = m[2].slice(at, at + p.length); at += p.length; return piece; }).join("·") + m[3];
+  }
+  // Primero la ocasión de intentarlo; el sonido, al volver a pedirlo.
+  function hintStep(token, shown, asked) {
+    return shown || asked || !syllableText(token) ? "say" : "syllables";
+  }
+
   var api = {
+    syllableText: syllableText,
+    hintStep: hintStep,
     splitSentences: splitSentences,
     normalizeWords: normalizeWords,
     cleanWord: cleanWord,

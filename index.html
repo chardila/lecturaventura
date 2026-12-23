@@ -3808,14 +3808,17 @@ var Practice = (function () {
 
   // Lo necesario para retomar una práctica a medias, o null si no hay nada que guardar.
   function snapshot(s) {
-    if (s.done || !s.sentDone) return null;
+    // Sin frases cerradas solo importa si ya hubo apoyo o intento: perderlo la haría pasar por independiente.
+    var k = s.track, touched = !!k && (k.sup.length > 0 || k.n > 0 || k.miss.length > 0);
+    if (s.done || (!s.sentDone && !touched)) return null;
     // Lo respondido ya está en el informe: se retoma en la primera pregunta sin responder.
     var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
     return {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
-      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed
+      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed,
+      logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
   }
 
@@ -4613,7 +4616,59 @@ var ReadingLog = (function () {
     return out;
   }
 
+  var ID_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
+  // Solo azar: el id no debe decir a qué hora se leyó.
+  function newId(random) {
+    var r = random || Math.random, id = "";
+    for (var i = 0; i < 16; i++) id += ID_CHARS.charAt(Math.floor(r() * ID_CHARS.length));
+    return id;
+  }
+
+  // Abre (o retoma) una sesión y devuelve su id; null si no se puede registrar.
+  function open(game, info) {
+    var fresh = isNewStory(game, info.story), log = ensureLog(game);
+    if (!log) return null;
+    var id = info.id || newId();
+    startSession(log, { id: id, story: info.story, lang: info.lang, mode: info.mode,
+      day: info.day, first: fresh, asr: info.asr });
+    return id;
+  }
+
+  function record(game, id, unit) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s || !putUnit(s, unit)) return false;
+    prune(log, id);
+    return true;
+  }
+
+  function finish(game, id) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s) return false;
+    s.done = true;
+    return true;
+  }
+
+  // Lo que se sabe de la frase o pregunta en curso, hasta que se cierra.
+  function newTrack() { return { sup: [], n: 0, miss: [] }; }
+  function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
+
+  function sentenceUnit(track, info) {
+    var src = info.heard ? "asr" : "button";
+    return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
+      out: sentenceOutcome({ src: src, attempts: track.n, modeled: track.miss.length > 0 }),
+      src: src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+  }
+
+  function questionUnit(track, info) {
+    var u = { k: "q", sec: info.sec, i: info.i, h: hashText(info.text), type: info.type,
+      sup: track.sup.concat(info.easy ? ["easy"] : []) };
+    if (typeof info.ok === "boolean") u.ok = info.ok;
+    return u;
+  }
+
   return {
+    newId: newId, open: open, record: record, finish: finish,
+    newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,
@@ -4930,6 +4985,24 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   /* ============================================================
      5) SESSION (Lesen + Aufgaben)
      ============================================================ */
+  /* ---- Registro de lectura (docs/09): app.js solo marca apoyos; reading-log.js decide qué se guarda ---- */
+  function openLog(storyId, mode, id) {
+    return ReadingLog.open(state, { id: id, story: storyId, lang: state.lang || "es", mode: mode,
+      day: todayKey(), asr: Recognizer.isSupported() });
+  }
+  function recordUnit(unit) { if (ReadingLog.record(state, session.logId, unit)) save(); }
+  function questionUnit(task, ok) {
+    return ReadingLog.questionUnit(session.track, { sec: session.si, i: session.ti, type: task.type,
+      text: loc(task.q), ok: ok, easy: session.sectionEasy });
+  }
+  document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
+    var d = e.target;
+    if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
+    if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
+    ReadingLog.mark(session.track, d.dataset.sup);
+    keepPractice();                              // cerrar la app no debe borrar el apoyo
+  }, true);
+
   function startSession(storyId, mode) {
     var info = findStory(storyId);
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
@@ -4949,6 +5022,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
       surpriseUsed: false, timer: null
     };
+    session.logId = openLog(storyId, "read");
+    session.track = ReadingLog.newTrack();
+    session.sectionEasy = false;
     session.startedAt = Date.now();
     if (state.timers !== false) startTimer();
     renderSection();
@@ -4987,6 +5063,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var total = session.story.sections.length;
     var w = $("#screen-session");
     var progress = (session.si / total) * 100;
+    if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
     var html = '<div class="sec-head">' +
@@ -5029,7 +5106,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
-    return '<details class="text-peek"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+    return '<details class="text-peek" data-sup="text"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
   }
 
@@ -5053,7 +5130,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -5118,6 +5195,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var dist = Math.abs(i - task.answer);
     var fb = $("#fb");
     var btn = btns[i];
+    recordUnit(questionUnit(task, dist === 0));      // cuenta el primer toque
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
@@ -5127,6 +5205,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
+      session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
       btn.classList.remove("warm", "hot");
@@ -5191,6 +5270,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
+    recordUnit(questionUnit(task, isOpen ? undefined : correct));
+    session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
     updateHudLive();
   }
@@ -5231,6 +5312,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     // Spielstand aktualisieren
     var firstTime = !state.finished[session.story.id];
     state.finished[session.story.id] = true;
+    ReadingLog.finish(state, session.logId);
     addCoins(session.coins);
     state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
@@ -5373,6 +5455,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       session.surpriseUsed = resume.surpriseUsed === true;
       session.resumeTi = resume.ti || 0;
     }
+    session.logId = openLog(storyId, "practice", resume && resume.logId);
+    session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
     show("screen-session");
     renderPracticeSentence();             // al retomar puede llevar directo al resultado
@@ -5492,18 +5576,24 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var act = Practice.decideNext(session.attempt + 1, r);
     if (act === "again") { clearMarks(); setMsg(t("practiceNoHear")); return; }
     session.sentMs += Date.now() - session.listenStart;
+    session.track.n++;
     markWords(r);
     if (act === "accept") { completeSentence(true); return; }
     if (act === "reread") {
       session.attempt++; session.rereads++;
       setMsg(t("practiceReread"));
+      keepPractice();                       // cerrar la app no debe borrar que hubo relectura
       return;
     }
     startModeling(r);
   }
 
   function completeSentence(heard) {
-    Practice.tallySentence(session, Practice.normalizeWords(session.sents[session.sn]).length, heard);
+    var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
+    recordUnit(ReadingLog.sentenceUnit(session.track,
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+    session.track = ReadingLog.newTrack();
+    Practice.tallySentence(session, count, heard);
     session.sentDone++;
     session.sentClosed = true;
     session.modeling = null;
@@ -5511,6 +5601,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     setHidden("#practice-mic", true); setHidden("#practice-adult", true);
     setHidden("#practice-next", false);
     ding(true);
+    keepPractice();                         // cada frase cerrada queda guardada
   }
 
   function startModeling(r) {
@@ -5520,6 +5611,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       if (!w.ok && c && words.indexOf(c) < 0) words.push(c);
     });
     session.modeling = { words: words, i: 0, tries: 0 };
+    session.track.miss = words.slice();
+    ReadingLog.mark(session.track, "model");
+    keepPractice();
     renderPracticeModel(words, 0);
   }
   function renderPracticeModel(words, i) {
@@ -6252,11 +6346,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       case "home": closeSheet(); renderHome(); show("screen-home"); break;
       case "world": renderWorld(tg.dataset.world); show("screen-world"); break;
       case "toTasks":
+        if (session.mode !== "practice") {
+          recordUnit({ k: "r", sec: session.si, sup: session.track.sup.slice() });
+          session.sectionEasy = session.track.sup.indexOf("easy") >= 0;
+          session.track = ReadingLog.newTrack();
+        }
         session.phase = "tasks"; session.ti = 0;
         if (!(session.story.sections[session.si].tasks || []).length) nextSection();
         else renderTask();
         break;
-      case "speak": speak(sectionDisplayText(session.story.sections[session.si])); break;
+      case "speak":
+        ReadingLog.mark(session.track, "audio");
+        speak(sectionDisplayText(session.story.sections[session.si])); break;
       case "toggleEasy": {
         var s0 = session.story.sections[session.si];
         session.easyText = !useEasy(s0);
@@ -6273,8 +6374,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       case "practice": renderPracticeList(); show("screen-world"); break;
       case "practice-listen": practiceListen(); break;
       case "practice-hear":
-        if (session && session.mode === "practice")
+        if (session && session.mode === "practice") {
           hearAloud(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
+          if (!session.sentClosed && !session.modeling) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
+        }
         break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-adult-next":

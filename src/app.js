@@ -306,6 +306,24 @@
   /* ============================================================
      5) SESSION (Lesen + Aufgaben)
      ============================================================ */
+  /* ---- Registro de lectura (docs/09): app.js solo marca apoyos; reading-log.js decide qué se guarda ---- */
+  function openLog(storyId, mode, id) {
+    return ReadingLog.open(state, { id: id, story: storyId, lang: state.lang || "es", mode: mode,
+      day: todayKey(), asr: Recognizer.isSupported() });
+  }
+  function recordUnit(unit) { if (ReadingLog.record(state, session.logId, unit)) save(); }
+  function questionUnit(task, ok) {
+    return ReadingLog.questionUnit(session.track, { sec: session.si, i: session.ti, type: task.type,
+      text: loc(task.q), ok: ok, easy: session.sectionEasy });
+  }
+  document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
+    var d = e.target;
+    if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
+    if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
+    ReadingLog.mark(session.track, d.dataset.sup);
+    keepPractice();                              // cerrar la app no debe borrar el apoyo
+  }, true);
+
   function startSession(storyId, mode) {
     var info = findStory(storyId);
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
@@ -325,6 +343,9 @@
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
       surpriseUsed: false, timer: null
     };
+    session.logId = openLog(storyId, "read");
+    session.track = ReadingLog.newTrack();
+    session.sectionEasy = false;
     session.startedAt = Date.now();
     if (state.timers !== false) startTimer();
     renderSection();
@@ -363,6 +384,7 @@
     var total = session.story.sections.length;
     var w = $("#screen-session");
     var progress = (session.si / total) * 100;
+    if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
     var html = '<div class="sec-head">' +
@@ -405,7 +427,7 @@
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
-    return '<details class="text-peek"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+    return '<details class="text-peek" data-sup="text"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
   }
 
@@ -429,7 +451,7 @@
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -494,6 +516,7 @@
     var dist = Math.abs(i - task.answer);
     var fb = $("#fb");
     var btn = btns[i];
+    recordUnit(questionUnit(task, dist === 0));      // cuenta el primer toque
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
@@ -503,6 +526,7 @@
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
+      session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
       btn.classList.remove("warm", "hot");
@@ -567,6 +591,8 @@
 
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
+    recordUnit(questionUnit(task, isOpen ? undefined : correct));
+    session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
     updateHudLive();
   }
@@ -607,6 +633,7 @@
     // Spielstand aktualisieren
     var firstTime = !state.finished[session.story.id];
     state.finished[session.story.id] = true;
+    ReadingLog.finish(state, session.logId);
     addCoins(session.coins);
     state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
@@ -749,6 +776,8 @@
       session.surpriseUsed = resume.surpriseUsed === true;
       session.resumeTi = resume.ti || 0;
     }
+    session.logId = openLog(storyId, "practice", resume && resume.logId);
+    session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
     show("screen-session");
     renderPracticeSentence();             // al retomar puede llevar directo al resultado
@@ -868,18 +897,24 @@
     var act = Practice.decideNext(session.attempt + 1, r);
     if (act === "again") { clearMarks(); setMsg(t("practiceNoHear")); return; }
     session.sentMs += Date.now() - session.listenStart;
+    session.track.n++;
     markWords(r);
     if (act === "accept") { completeSentence(true); return; }
     if (act === "reread") {
       session.attempt++; session.rereads++;
       setMsg(t("practiceReread"));
+      keepPractice();                       // cerrar la app no debe borrar que hubo relectura
       return;
     }
     startModeling(r);
   }
 
   function completeSentence(heard) {
-    Practice.tallySentence(session, Practice.normalizeWords(session.sents[session.sn]).length, heard);
+    var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
+    recordUnit(ReadingLog.sentenceUnit(session.track,
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+    session.track = ReadingLog.newTrack();
+    Practice.tallySentence(session, count, heard);
     session.sentDone++;
     session.sentClosed = true;
     session.modeling = null;
@@ -887,6 +922,7 @@
     setHidden("#practice-mic", true); setHidden("#practice-adult", true);
     setHidden("#practice-next", false);
     ding(true);
+    keepPractice();                         // cada frase cerrada queda guardada
   }
 
   function startModeling(r) {
@@ -896,6 +932,9 @@
       if (!w.ok && c && words.indexOf(c) < 0) words.push(c);
     });
     session.modeling = { words: words, i: 0, tries: 0 };
+    session.track.miss = words.slice();
+    ReadingLog.mark(session.track, "model");
+    keepPractice();
     renderPracticeModel(words, 0);
   }
   function renderPracticeModel(words, i) {
@@ -1628,11 +1667,18 @@
       case "home": closeSheet(); renderHome(); show("screen-home"); break;
       case "world": renderWorld(tg.dataset.world); show("screen-world"); break;
       case "toTasks":
+        if (session.mode !== "practice") {
+          recordUnit({ k: "r", sec: session.si, sup: session.track.sup.slice() });
+          session.sectionEasy = session.track.sup.indexOf("easy") >= 0;
+          session.track = ReadingLog.newTrack();
+        }
         session.phase = "tasks"; session.ti = 0;
         if (!(session.story.sections[session.si].tasks || []).length) nextSection();
         else renderTask();
         break;
-      case "speak": speak(sectionDisplayText(session.story.sections[session.si])); break;
+      case "speak":
+        ReadingLog.mark(session.track, "audio");
+        speak(sectionDisplayText(session.story.sections[session.si])); break;
       case "toggleEasy": {
         var s0 = session.story.sections[session.si];
         session.easyText = !useEasy(s0);
@@ -1649,8 +1695,10 @@
       case "practice": renderPracticeList(); show("screen-world"); break;
       case "practice-listen": practiceListen(); break;
       case "practice-hear":
-        if (session && session.mode === "practice")
+        if (session && session.mode === "practice") {
           hearAloud(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
+          if (!session.sentClosed && !session.modeling) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
+        }
         break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-adult-next":

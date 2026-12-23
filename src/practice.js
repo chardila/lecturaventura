@@ -105,14 +105,17 @@ var Practice = (function () {
 
   // Lo necesario para retomar una práctica a medias, o null si no hay nada que guardar.
   function snapshot(s) {
-    if (s.done || !s.sentDone) return null;
+    // Sin frases cerradas solo importa si ya hubo apoyo o intento: perderlo la haría pasar por independiente.
+    var k = s.track, touched = !!k && (k.sup.length > 0 || k.n > 0 || k.miss.length > 0);
+    if (s.done || (!s.sentDone && !touched)) return null;
     // Lo respondido ya está en el informe: se retoma en la primera pregunta sin responder.
     var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
     return {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
-      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed
+      ti: ti, coins: s.coins, stars: s.stars, surpriseUsed: s.surpriseUsed,
+      logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
   }
 

@@ -268,3 +268,21 @@ test("snapshot: nada que guardar sin avance o con la historia terminada", functi
   assert.equal(Practice.snapshot(sess({ sentDone: 0 })), null);
   assert.equal(Practice.snapshot(sess({ done: true })), null);
 });
+
+test("snapshot: conserva la sesión del registro y los apoyos en curso", function () {
+  var track = { sup: ["audio"], n: 1, miss: [] };
+  var r = Practice.snapshot(sess({ logId: "abc", track: track }));
+  assert.equal(r.logId, "abc");
+  assert.deepEqual(r.track, track);
+  track.sup.push("model");
+  assert.deepEqual(r.track.sup, ["audio"]);
+  assert.equal(Practice.snapshot(sess({})).track, null);
+});
+
+test("snapshot: un apoyo en la primera frase ya merece guardar la pausa", function () {
+  var first = function (track) { return Practice.snapshot(sess({ sn: 0, sentDone: 0, track: track })); };
+  assert.equal(first({ sup: ["audio"], n: 0, miss: [] }).sn, 0);
+  assert.notEqual(first({ sup: [], n: 1, miss: [] }), null);
+  assert.notEqual(first({ sup: [], n: 0, miss: ["sol"] }), null);
+  assert.equal(first({ sup: [], n: 0, miss: [] }), null);
+});

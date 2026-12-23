@@ -306,6 +306,21 @@
   /* ============================================================
      5) SESSION (Lesen + Aufgaben)
      ============================================================ */
+  /* ---- Registro de lectura (docs/09): app.js solo marca apoyos; reading-log.js decide qué se guarda ---- */
+  function openLog(storyId, mode, id) {
+    return ReadingLog.open(state, { id: id, story: storyId, lang: state.lang || "es", mode: mode,
+      day: todayKey(), asr: Recognizer.isSupported() });
+  }
+  function recordUnit(unit) { if (ReadingLog.record(state, session.logId, unit)) save(); }
+  function questionUnit(task, ok) {
+    return ReadingLog.questionUnit(session.track, { sec: session.si, i: session.ti, type: task.type,
+      text: loc(task.q), ok: ok, easy: session.sectionEasy });
+  }
+  document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
+    var d = e.target;
+    if (session && d && d.open && d.dataset && d.dataset.sup) ReadingLog.mark(session.track, d.dataset.sup);
+  }, true);
+
   function startSession(storyId, mode) {
     var info = findStory(storyId);
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
@@ -325,6 +340,9 @@
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
       surpriseUsed: false, timer: null
     };
+    session.logId = openLog(storyId, "read");
+    session.track = ReadingLog.newTrack();
+    session.sectionEasy = false;
     session.startedAt = Date.now();
     if (state.timers !== false) startTimer();
     renderSection();
@@ -363,6 +381,7 @@
     var total = session.story.sections.length;
     var w = $("#screen-session");
     var progress = (session.si / total) * 100;
+    if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
     var html = '<div class="sec-head">' +
@@ -405,7 +424,7 @@
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
-    return '<details class="text-peek"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+    return '<details class="text-peek" data-sup="text"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
   }
 
@@ -429,7 +448,7 @@
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -494,6 +513,7 @@
     var dist = Math.abs(i - task.answer);
     var fb = $("#fb");
     var btn = btns[i];
+    recordUnit(questionUnit(task, dist === 0));      // cuenta el primer toque
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
@@ -503,6 +523,7 @@
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
+      session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
       btn.classList.remove("warm", "hot");
@@ -567,6 +588,8 @@
 
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
+    recordUnit(questionUnit(task, isOpen ? undefined : correct));
+    session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
     updateHudLive();
   }
@@ -607,6 +630,7 @@
     // Spielstand aktualisieren
     var firstTime = !state.finished[session.story.id];
     state.finished[session.story.id] = true;
+    ReadingLog.finish(state, session.logId);
     addCoins(session.coins);
     state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
@@ -1628,11 +1652,18 @@
       case "home": closeSheet(); renderHome(); show("screen-home"); break;
       case "world": renderWorld(tg.dataset.world); show("screen-world"); break;
       case "toTasks":
+        if (session.mode !== "practice") {
+          recordUnit({ k: "r", sec: session.si, sup: session.track.sup.slice() });
+          session.sectionEasy = session.track.sup.indexOf("easy") >= 0;
+          session.track = ReadingLog.newTrack();
+        }
         session.phase = "tasks"; session.ti = 0;
         if (!(session.story.sections[session.si].tasks || []).length) nextSection();
         else renderTask();
         break;
-      case "speak": speak(sectionDisplayText(session.story.sections[session.si])); break;
+      case "speak":
+        ReadingLog.mark(session.track, "audio");
+        speak(sectionDisplayText(session.story.sections[session.si])); break;
       case "toggleEasy": {
         var s0 = session.story.sections[session.si];
         session.easyText = !useEasy(s0);

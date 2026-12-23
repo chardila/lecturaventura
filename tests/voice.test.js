@@ -103,8 +103,8 @@ test("pendingFor: solo clips del idioma que aún no están guardados", function 
   } };
   var cached = { "audio/es/aaa.mp3": true };
   var out = Voice.pendingFor(manifest, "es", function (url) { return !!cached[url]; });
-  assert.deepEqual(out, [{ key: "bbb", bytes: 20 }]);
-  assert.deepEqual(Voice.pendingFor(manifest, "en", function () { return false; }), [{ key: "ccc", bytes: 30 }]);
+  assert.deepEqual(out, [{ url: "audio/es/bbb.mp3", bytes: 20 }]);
+  assert.deepEqual(Voice.pendingFor(manifest, "en", function () { return false; }), [{ url: "audio/en/ccc.mp3", bytes: 30 }]);
   assert.deepEqual(Voice.pendingFor(null, "es", function () { return false; }), []);
 });
 
@@ -125,4 +125,18 @@ test("clipsFor: incluye las palabras de vocabulario (es y en)", function () {
     });
   });
   assert.ok(n > 0);
+});
+
+test("pendingFor: las imágenes de los cuentos se bajan con cualquier idioma", function () {
+  var manifest = { version: 1, clips: {}, images: { "cuentos/b/02.jpg": 5, "cuentos/a/01.jpg": 4 } };
+  assert.deepEqual(Voice.pendingFor(manifest, "en", function (url) { return url === "cuentos/b/02.jpg"; }),
+    [{ url: "cuentos/a/01.jpg", bytes: 4 }]);
+});
+
+test("clipsFor: de un cuento, la página entera y la palabra de vocabulario; sin frases ni palabras sueltas", function () {
+  var book = { pages: [{ es: "Uno dos. Tres cuatro.", en: "One two. Three." }],
+    tasks: [{ type: "vocab", word: { es: "dos", en: "two" } }] };
+  var clips = Voice.clipsFor({ worlds: [] }, Practice, [book]);
+  assert.deepEqual(clips.map(function (c) { return c.lang + ":" + c.text; }).sort(),
+    ["en:One two. Three.", "en:two", "es:Uno dos. Tres cuatro.", "es:dos"]);
 });

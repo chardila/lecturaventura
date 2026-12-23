@@ -336,6 +336,39 @@ section > h2.plate { margin-bottom: 14px; }
   .lesson-actions .btn.primary { margin-left: 0; }
 }
 
+/* Cuentos ilustrados. Teléfono: la página se desplaza; tableta: todo a la vista. */
+.book-item { display: flex; flex-direction: column; gap: 8px; }
+.book-card { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-start; }   /* sin esto el botón centra y la cerrada, sin «Créditos», queda más abajo */
+.book-card .lock { position: absolute; top: 8px; right: 8px; float: none; padding: 4px 8px; border-radius: 10px; background: var(--c-locked-bg); }
+.book-offer { margin: 18px 0; text-align: center; }
+.book-picks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 240px); justify-content: center; }
+.book-picks .card { min-width: 0; padding: 10px; overflow-wrap: break-word; }
+.book-card .cover { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 12px; display: block; margin-bottom: 8px; }
+.credits { font-size: .85rem; color: var(--c-ink-soft); overflow-wrap: anywhere; margin-top: 14px; }
+.credits p { margin: 4px 0; }
+.book { display: flex; flex-direction: column; gap: 14px; }
+.book-head { display: flex; align-items: center; gap: 12px; }
+.book-head .bar { flex: 1; }
+.book-count { font-weight: 800; }
+.book-art img { width: 100%; height: 100%; max-height: 50vh; object-fit: contain; display: block; }
+.book .lesson-body { position: relative; padding: 0; }
+.book-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.book-actions .btn.primary { margin-left: auto; }
+@media (min-width: 600px) and (min-height: 520px) {
+  .in-lesson .book { height: calc(100vh - 28px); height: calc(100dvh - 28px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr) auto; }
+  .book-art { min-height: 0; }
+  .book-art img { max-height: none; }
+  .book .lesson-body { min-height: 0; display: flex; flex-direction: column; }
+  .book .lesson-scroll { display: flex; flex-direction: column; }
+  .book .story-text { margin: auto 0; font-size: calc(1.8rem * var(--read-scale)); }   /* centrado; si no cabe, desplaza desde arriba */
+  .book .story-text.long { font-size: calc(1.45rem * var(--read-scale)); line-height: 1.55; }
+  .book .story-text.longer { font-size: calc(1.3rem * var(--read-scale)); line-height: 1.45; }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
+  .in-lesson .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .book-head, .book-actions { grid-column: 1 / -1; }
+}
+
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }
 .bar > span { display: block; height: 100%; background: var(--c-primary); width: 0; transition: width .4s ease; }

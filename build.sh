@@ -43,6 +43,8 @@ OUT=index.html
   cat src/recognizer.js
   cat src/vosk-recognizer.js
   cat src/mascots.js
+  cat src/books.js
+  cat src/shelf.js
   cat src/profiles.js
   cat src/library.js
   cat src/tasks.js

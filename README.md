@@ -32,6 +32,14 @@ Seis historias originales de ~10 minutos, en español e inglés, en dos series q
 - Están en `src/stories-long.js`; para añadir una, se agrega otra historia al mundo (`mili.stories.push(...)` o `dani.stories.push(...)`) y `tests/long-stories.test.js` comprueba largo, frases cortas, tono y preguntas.
 - Diseño: `docs/superpowers/specs/2026-10-27-historias-largas-design.md`; plan: `docs/superpowers/plans/2026-10-27-historias-largas.md`.
 
+## Cuentos ilustrados
+Botón **Cuentos** en el inicio: doce cuentos de [African Storybook](https://www.africanstorybook.org/), traducidos y adaptados al español de Colombia (con el inglés original). Se leen como un libro, la ilustración junto al texto, y terminan con tres preguntas.
+- Cuatro vienen abiertos. **Terminar** una historia nueva (aciertos aparte; releer no cuenta) deja escoger otro cuento entre tres portadas.
+- En la zona de padres, cada perfil tiene el ajuste **Abrir todos los cuentos**.
+- Importar otro: se agrega a la tabla `STORIES` de `tools/importar-cuentos.js` (con qué imagen va en cada página), se corre `node tools/importar-cuentos.js <número>` para bajar las imágenes a `cuentos/`, se escribe el cuento en `src/books.js` con sus créditos y preguntas, y `node tools/generar-voces.js` (que además pone en cada ruta de imagen la huella de su contenido; hay que correrlo también al corregir una imagen). Las ilustraciones y las traducciones las revisa un adulto antes de publicar.
+- Desbloquear cuentos al terminar es una `hipótesis de producto` (`docs/01-evidence-review.md`): no está demostrado que motive ni que mejore la lectura en una app.
+- Diseño: `docs/superpowers/specs/2026-12-23-biblioteca-cuentos-design.md`.
+
 ## Práctica en voz alta (solo español)
 Botón **Práctica en voz alta** en el panel del inicio. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (un toque las muestra en sílabas; otro las dice) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
 - **Reconocimiento en el aparato (tabletas Fire):** en la zona de padres, un adulto toca **Descargar (46 MB)** una vez. La voz se procesa ahí y no se envía. Al leer, se cierra solo al oír todas las palabras o tras 3 segundos de silencio, o con **✓ Listo**. Sin la descarga, se usa el reconocimiento del navegador.
@@ -47,12 +55,13 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - `audio/es/` y `audio/en/`: un MP3 por texto (historia, frase o palabra), con nombre `<clave>.mp3`; `audio/manifest.json` lista los clips con su tamaño.
 - Regenerar tras editar una historia: `node tools/generar-voces.js` (solo crea lo que falta). Requiere `pipx install edge-tts`. Después, `node --test tests/*.test.js` comprueba que todo el texto tenga su audio.
 - Las voces solo funcionan abriendo la app desde GitHub Pages u otro `http(s)`; desde un archivo (`file://`) el navegador bloquea la carga y se usa la voz del navegador.
-- Sin internet: en la zona de padres, tarjeta **Voces para usar sin internet**, un botón por idioma de los perfiles. Pide confirmar (muestra los MB, mejor con wifi), se puede cancelar y al repetir solo baja lo que falta. Los audios quedan en el caché `voces-v1` del navegador. No hay service worker: solo se guardan los audios, así que para usar la app sin internet la propia página también debe estar disponible sin conexión (instalada en la pantalla de inicio o guardada por el navegador). Safari puede borrar el audio guardado de los sitios que no están en la pantalla de inicio tras ~1 semana sin usarlos: en ese caso volver a pulsar "Descargar voces" o instalar la página en la pantalla de inicio.
+- Sin internet: en la zona de padres, tarjeta **Voces y cuentos para usar sin internet**, un botón por idioma de los perfiles. Pide confirmar (muestra los MB, mejor con wifi), se puede cancelar y al repetir solo baja lo que falta. Los audios y las ilustraciones de los cuentos quedan en el caché `voces-v1` del navegador. No hay service worker: solo se guardan esos archivos, así que para usar la app sin internet la propia página también debe estar disponible sin conexión (instalada en la pantalla de inicio o guardada por el navegador). Safari puede borrar el audio guardado de los sitios que no están en la pantalla de inicio tras ~1 semana sin usarlos: en ese caso volver a pulsar "Descargar voces y cuentos" o instalar la página en la pantalla de inicio.
 - Términos de uso: `edge-tts` usa el servicio de lectura de Microsoft Edge sin ser una API oficial; es una zona gris. Uso familiar sin problema práctico, pero no vender ni promocionar la app con estos audios. Si se quisiera publicar, la alternativa es Azure AI Speech con las mismas voces (de pago, con licencia clara).
 - Diseño: `docs/superpowers/specs/2026-11-02-voces-pregeneradas-design.md`.
 
 ## Desarrollo
 - Pruebas de la lógica pura: `node --test tests/*.test.js` (`src/practice.js`, `src/recognizer.js`, `src/profiles.js`, `src/mascots.js`, `src/library.js`, `src/voice.js` y el contenido de las historias largas).
+- `tests/app-cuentos.test.js` recorre los cuentos en un Chrome sin ventana (`tests/helpers/browser.js`, sin dependencias); se salta si no hay Chrome.
 - `tools/generar-voces.js`: genera los audios de `audio/`; `tests/voice*.test.js` y `tests/generar-voces.test.js` prueban claves, cobertura y generador.
 - `src/content.js`: textos de la interfaz e historias (es/en).
 - `src/app.js`: lógica. `src/styles.css`, `src/shell.html`: diseño y estructura (el escenario de campamento está en `shell.html`).
@@ -65,4 +74,4 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - Un mundo aparece en un idioma solo si sus historias tienen texto en ese idioma. Hoy ambos idiomas tienen los 5 mundos (15 historias) más las 6 historias largas.
 
 ## Licencia
-[MIT](LICENSE) © 2026 Carlos Ardila. La licencia cubre el código; los audios generados con `edge-tts` tienen las salvedades de uso indicadas arriba.
+[MIT](LICENSE) © 2026 Carlos Ardila. La licencia cubre el código. **No cubre los textos ni las imágenes de los cuentos ilustrados** (`cuentos/` y `src/books.js`), que son de sus autores bajo Creative Commons Atribución (CC BY 3.0 o 4.0); cada cuento muestra su autoría, fuente, licencia y los cambios hechos. Los audios generados con `edge-tts` tienen las salvedades de uso indicadas arriba.

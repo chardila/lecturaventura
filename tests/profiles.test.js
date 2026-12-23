@@ -327,3 +327,18 @@ test("elegir mascota pasa por el estado y vuelve al perfil; copiar e importar la
   assert.equal(Profiles.updateProfile(store, p.id, { mascot: "nadie" }).ok, false);
   assert.equal(Profiles.updateProfile(store, p.id, { mascotChosen: "si" }).ok, false);
 });
+
+test("cuentos: perfil antiguo, borrar progreso y ajuste «abrir todos»", function () {
+  var old = prof({ game: { stars: 3, finished: {} } });
+  var store = Profiles.parseStore(JSON.stringify({ version: 2, profiles: [old] }));
+  var p = store.profiles[0];
+  assert.equal(p.allBooks, false);
+  assert.deepEqual(p.game.books, { won: [], pending: 0, offer: [] });
+  assert.equal(Profiles.updateProfile(store, p.id, { allBooks: "on" }).error, "value");
+  assert.equal(Profiles.updateProfile(store, p.id, { allBooks: true }).ok, true);
+  assert.equal(Profiles.toState(p).allBooks, true);
+  p.game.books.won.push("c0092");
+  Profiles.resetProgress(store, p.id);
+  assert.deepEqual(p.game.books, { won: [], pending: 0, offer: [] });
+  assert.equal(p.allBooks, true);
+});

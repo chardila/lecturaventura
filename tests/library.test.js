@@ -76,6 +76,25 @@ test("el contenido pide 0, 2, 4, 6 y 8 y conserva las estrellas de antes", funct
 });
 test("cambiar idioma o «solo cortas» no cierra mundos: cuenta todo el contenido", function () {
   var app = require("fs").readFileSync(require("path").join(__dirname, "../src/app.js"), "utf8");
-  assert.ok(app.indexOf("Library.finishedCount(CONTENT.worlds,") >= 0);
-  assert.ok(app.indexOf("Library.openedBy(CONTENT.worlds,") >= 0);
+  assert.ok(app.indexOf("return CONTENT.worlds.concat([booksWorld]);") >= 0);
+  assert.ok(app.indexOf("Library.finishedCount(allWorlds(),") >= 0);
+  assert.ok(app.indexOf("Library.openedBy(allWorlds(),") >= 0);
+});
+
+test("cuentos: un cuento terminado cuenta para abrir mundos", function () {
+  var Shelf = require("../src/shelf.js");
+  var books = Shelf.world(require("../src/books.js"));
+  var list = [world("w1"), world("w2", { unlockStories: 2 }), books];
+  assert.deepEqual(Library.openedBy(list, { "w1-1": true }, "c0004", 0), ["w2"]);
+  assert.equal(Library.finishedCount(list, { "w1-1": true, c0004: true }), 2);
+});
+
+test("los mensajes de la descarga hablan de voces y de cuentos", function () {
+  var src = require("fs").readFileSync(require("path").join(__dirname, "../src/content.js"), "utf8");
+  ["voicesDownload", "voicesDone", "voicesNoCache"].forEach(function (k) {
+    var found = src.match(new RegExp(k + ': "[^"]*"', "g"));
+    assert.equal(found.length, 2, k);
+    assert.match(found[0], /cuentos/, k);
+    assert.match(found[1], /storybooks/, k);
+  });
 });

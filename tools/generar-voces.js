@@ -15,13 +15,31 @@ function planMissing(clips, exists) {
   return clips.filter(function (c) { return !exists(Voice.clipUrl(c.lang, c.key)); });
 }
 
-function buildManifest(clips, sizeOf) {
+function buildManifest(clips, sizeOf, images) {
   var out = { version: 1, clips: {} };
   clips.forEach(function (c) {
     var bytes = sizeOf(Voice.clipUrl(c.lang, c.key));
     if (bytes > 0) out.clips[c.key] = { lang: c.lang, bytes: bytes };
   });
+  if (images) {
+    out.images = {};
+    images.forEach(function (url) { var bytes = sizeOf(url); if (bytes > 0) out.images[url] = bytes; });
+  }
   return out;
+}
+
+// Cada ruta de imagen lleva la huella de su contenido (?v=…): una imagen corregida es una dirección nueva
+// y la tableta la vuelve a bajar aunque tenga guardada la anterior.
+function stampImages(source, read) {
+  return source.replace(/(cuentos\/\d{4}\/\d{2}\.jpg)(\?v=[0-9a-f]+)?/g, function (all, file) {
+    return file + "?v=" + require("crypto").createHash("sha1").update(read(file)).digest("hex").slice(0, 8);
+  });
+}
+
+function bookImages(books) {
+  return books.reduce(function (all, b) {
+    return all.concat([b.cover], b.pages.map(function (p) { return p.img; }));
+  }, []);
 }
 
 function findEdgeTts() {
@@ -66,7 +84,7 @@ function withRetries(clip, outPath, tries) {
 
 function abs(rel) { return path.join(ROOT, rel); }
 function existsNonEmpty(rel) { try { return fs.statSync(abs(rel)).size > 0; } catch (e) { return false; } }
-function sizeOf(rel) { try { return fs.statSync(abs(rel)).size; } catch (e) { return 0; } }
+function sizeOf(rel) { try { return fs.statSync(abs(rel.split("?")[0])).size; } catch (e) { return 0; } }
 
 function main(argv) {
   var dry = argv.indexOf("--dry-run") !== -1;
@@ -74,7 +92,14 @@ function main(argv) {
   var concurrency = ci !== -1 ? parseInt(argv[ci + 1], 10) : 4;
   if (!(concurrency > 0)) concurrency = 4;
 
-  var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"));
+  var booksFile = abs("src/books.js");
+  if (!dry) {
+    var source = fs.readFileSync(booksFile, "utf8");
+    var stamped = stampImages(source, function (file) { return fs.readFileSync(abs(file)); });
+    if (stamped !== source) fs.writeFileSync(booksFile, stamped);
+  }
+  var books = require("../src/books.js");
+  var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
   var missing = planMissing(clips, existsNonEmpty);
   var chars = missing.reduce(function (n, c) { return n + c.text.length; }, 0);
   var allChars = clips.reduce(function (n, c) { return n + c.text.length; }, 0);
@@ -100,7 +125,7 @@ function main(argv) {
   var workers = [];
   for (var i = 0; i < concurrency; i++) workers.push(worker());
   return Promise.all(workers).then(function () {
-    var manifest = buildManifest(clips, sizeOf);
+    var manifest = buildManifest(clips, sizeOf, bookImages(books));
     fs.writeFileSync(abs("audio/manifest.json"), JSON.stringify(manifest));
     console.log("Generados: " + done + ", fallidos: " + failed + ", en manifest: " + Object.keys(manifest.clips).length);
     if (failed) process.exitCode = 1;

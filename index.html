@@ -419,6 +419,8 @@ section > h2.plate { margin-bottom: 14px; }
   .book-art { min-height: 0; }
   .book-art img { max-height: none; }
   .book .lesson-body { min-height: 0; display: flex; flex-direction: column; }
+  .book .lesson-scroll { display: flex; flex-direction: column; }
+  .book .story-text { margin: auto 0; font-size: calc(1.8rem * var(--read-scale)); }   /* centrado; si no cabe, desplaza desde arriba */
 }
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
   .in-lesson .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }

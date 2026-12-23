@@ -95,7 +95,7 @@ Fuente del texto: `https://raw.githubusercontent.com/global-asp/asp-source/maste
 - [ ] **Step 1: Prueba que falla** de `parseSource` con un fragmento de 2 páginas, saltos de línea internos y una línea `* Adaptation: Nina Orange`.
 - [ ] **Step 2:** Ejecutar → FAIL.
 - [ ] **Step 3:** Implementar. Sin shell para `convert` (`execFile`); falla con mensaje claro si una descarga no es JPEG.
-- [ ] **Step 4:** Ejecutar → PASS. Importar los 12 ids. Comprobar: `du -sh cuentos` ≈ 6 MB o menos.
+- [ ] **Step 4:** Ejecutar → PASS. Importar los 12 ids. Comprobar: `du -sh cuentos` ≈ 7 MB (0027 pesa 2 MB; no recomprimir).
 - [ ] **Step 5:** Hoja de contactos de 0350, 0092 y 0110 (`montage -label '%t' cuentos/<id>/*.jpg /tmp/...`) y confirmar que cada imagen corresponde a su texto.
 - [ ] **Step 6:** Commit `feat: imágenes de los cuentos`.
 
@@ -113,7 +113,7 @@ Fuente del texto: `https://raw.githubusercontent.com/global-asp/asp-source/maste
   credits: { original, lines: ["Text: …", "Illustration: …"], source: "African Storybook", url, license: "CC BY 3.0", licenseUrl, changes: { es, en } } }
 ```
 
-- [ ] **Step 1: Pruebas que fallan** para cada libro: id único `c\d{4}`; `es` y `en` no vacíos en título, páginas y preguntas; cada `img` y `cover` existe en disco; 3 tareas con `type` `quiz` o `vocab`, 3–4 opciones distintas por idioma y `answer` válido; las `vocab` traen `word` en ambos idiomas y esa palabra aparece en el texto; `license` empieza por `CC BY ` sin `NC`; `credits.lines` y `url` no vacíos; páginas en `es` de máximo 75 palabras.
+- [ ] **Step 1: Pruebas que fallan** para cada libro: id único `c\d{4}`; `es` y `en` no vacíos en título, páginas y preguntas; cada `img` y `cover` existe en disco; 3 tareas con `type` `quiz` o `vocab`, 3–4 opciones distintas por idioma y `answer` válido; las `vocab` traen `word` en ambos idiomas y esa palabra aparece en el texto; `license` empieza por `CC BY ` sin `NC`; `credits.lines` y `url` no vacíos; páginas en `es` de máximo 90 palabras.
 - [ ] **Step 2:** Ejecutar → FAIL.
 - [ ] **Step 3:** Escribir los tres libros: esqueleto de la Tarea 2, traducción desde el inglés y 3 preguntas (literal, secuencia o causa, inferencia o vocabulario). La consulta a `global-asp/es/` es opcional y no se copia.
 - [ ] **Step 4:** Ejecutar → PASS.
@@ -133,13 +133,14 @@ Fuente del texto: `https://raw.githubusercontent.com/global-asp/asp-source/maste
 - [ ] **Step 1: Prueba que falla** en `library.test.js`: terminar `c0350` cuenta en `finishedCount` y abre el segundo mundo junto con otra historia (`openedBy` con la lista que incluye `Shelf.world`).
 - [ ] **Step 2:** Implementar integración:
   - `finishedCount` y `openedBy` reciben `allWorlds()`; `findStory` y `anyStory` también miran los cuentos; `allStories`, el sendero y la práctica no.
-  - `finishSession`: sin insignia si `!BADGES[session.world.id]`.
-  - En un cuento no hay cronómetro ni comodín aunque `state.timers` sea verdadero.
+  - `finishSession`: en un cuento la insignia no se muestra **ni se guarda** en `state.badges`.
+  - En un cuento no hay cronómetro ni comodín aunque `state.timers` sea verdadero; `elapsed` se calcula siempre desde `startedAt` (si no, el informe guarda 0 segundos).
+  - Al pasar de página: `stopSpeech()`, `ignoreTapsUntil` de 400 ms y liberar el `blob:` de la imagen cuando termine de cargar.
   - Palabras leídas: se suman una sola vez al terminar, no en `nextSection`.
   - `textPeekHtml` en un cuento muestra el texto de todas las páginas, sin marcar vocabulario.
 - [ ] **Step 3:** Pantallas. Botón «Cuentos» en `homePanelHtml` (icono `book`). Rejilla de portadas (✓ terminados, candado en cerrados; botón «Créditos» en los abiertos). Página propia con barra de progreso, ✕, imagen, texto en `.lesson-scroll`, «Atrás», «Escuchar» y «Siguiente»; dos columnas acostada, imagen arriba parada; en teléfono la página se desplaza. `img` con `alt=""`. Créditos también en el final del cuento.
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS.
-- [ ] **Step 5:** En el navegador (1280×800, 800×1280 y 375 de ancho): leer `c0004` entero, ir y volver páginas (el informe cuenta las palabras una vez), responder, ver créditos; con las imágenes bloqueadas se puede terminar; con cronómetro activado no aparece en el cuento.
+- [ ] **Step 5:** En el navegador (1280×800, 800×1280 y 375 de ancho): leer `c0004` entero, ir y volver páginas (el informe cuenta las palabras una vez), responder, ver créditos; con las imágenes bloqueadas se puede terminar; con cronómetro activado no aparece en el cuento y el informe registra segundos mayores que 0.
 - [ ] **Step 6:** Commit `feat: biblioteca de cuentos ilustrados`.
 
 ### Task 5: Escoger el próximo cuento y ajuste de adultos
@@ -169,7 +170,7 @@ Fuente del texto: `https://raw.githubusercontent.com/global-asp/asp-source/maste
 - [ ] **Step 1: Pruebas que fallan** para las tres firmas, con un libro de juguete; la cobertura exige que cada `img` y `cover` esté en `manifest.images`.
 - [ ] **Step 2:** Ejecutar → FAIL.
 - [ ] **Step 3:** Implementar. El título de la tarjeta de descarga pasa a «Voces y cuentos para usar sin internet». `pages.yml`: `cp -r cuentos _site/` (y «index.html al día» sigue igual).
-- [ ] **Step 4:** `node tools/generar-voces.js --dry-run` (anotar MB), luego sin `--dry-run`.
+- [ ] **Step 4 (solo con el tono ya aprobado, Tarea 3, Step 6; aplica también a los pasos siguientes):** `node tools/generar-voces.js --dry-run` (anotar MB), luego sin `--dry-run`.
 - [ ] **Step 5:** `bash build.sh && node --test tests/*.test.js` → PASS.
 - [ ] **Step 6:** En el navegador servido por `http`: descargar, cortar la red y leer un cuento con imagen y audio.
 - [ ] **Step 7:** Commit `feat: voces e imágenes de los cuentos sin internet`.
@@ -181,7 +182,7 @@ Fuente del texto: `https://raw.githubusercontent.com/global-asp/asp-source/maste
 **Requiere:** el visto bueno del tono (Tarea 3, Step 6).
 
 - [ ] **Step 1:** Añadir a la prueba: 12 libros, 4 con `initial` (`c0350`, `c0095`, `c0004`, `c0256`). Ejecutar → FAIL.
-- [ ] **Step 2:** Escribir los 9 como en la Tarea 3.
+- [ ] **Step 2:** Escribir los 9 como en la Tarea 3. En 0110, `credits.changes` dice además que se recortó el margen de las ilustraciones.
 - [ ] **Step 3:** `node tools/generar-voces.js && bash build.sh && node --test tests/*.test.js` → PASS.
 - [ ] **Step 4:** Commit `content: nueve cuentos más`.
 - [ ] **Step 5:** Pedir la revisión de los 9 textos.

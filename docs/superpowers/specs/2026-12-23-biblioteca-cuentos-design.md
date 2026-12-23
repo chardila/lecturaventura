@@ -139,7 +139,7 @@ Tableta acostada                         Parada
 
 - HTML/CSS/JS sin dependencias; `bash build.sh` genera `index.html`.
 - Los cuentos van **fuera de `CONTENT.worlds`**: dentro aparecerían en el sendero y la práctica en voz alta, y no tienen insignia. Hay que incluirlos a propósito donde se cuentan historias terminadas y donde se generan las voces.
-- Las imágenes son archivos aparte (~5 MB para 12 cuentos), no van dentro de `index.html`. `.github/workflows/pages.yml` debe copiar su carpeta.
+- Las imágenes son archivos aparte (~7 MB para 12 cuentos), no van dentro de `index.html`. `.github/workflows/pages.yml` debe copiar su carpeta.
 - La imagen de cada página se indica **explícitamente** en los datos: el número de archivos no siempre coincide con el de páginas (suele sobrar uno o dos). Cada cuento se revisa con una hoja de contactos.
 - Voces: un audio por página en `es` y `en`, sin frases ni palabras sueltas, salvo la palabra de una pregunta de vocabulario.
 - Sin internet: la descarga de la zona de padres incluye las imágenes junto con las voces, y muestra el peso total.

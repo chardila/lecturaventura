@@ -3827,7 +3827,8 @@ var Practice = (function () {
       else j++;
     }
     var words = tokens.map(function (tk, k) {
-      var ok = unheard ? false : (!norm[k] || matched[k] === true || norm[k].length <= 2);
+      var ok = unheard ? false : (!norm[k] || matched[k] === true ||
+        (norm[k].length <= 2 && norm[k] !== "no"));      // «no» es corta, pero invierte la frase
       return { text: tk, ok: ok };
     });
     return { words: words, allOk: !unheard && words.every(function (w) { return w.ok; }), unheard: unheard };

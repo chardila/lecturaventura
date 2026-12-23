@@ -76,6 +76,16 @@ test("alignReading: palabra omitida (las de ≤2 letras se perdonan)", function 
   assert.equal(r.words[3].ok, true);
 });
 
+test("alignReading: omitir «no» se marca aunque sea corta, porque invierte la frase", function () {
+  var r = Practice.alignReading("No quiero salir hoy.", "quiero salir hoy");
+  assert.equal(r.allOk, false);
+  assert.deepEqual(r.words[0], { text: "No", ok: false });
+  assert.equal(Practice.alignReading("Dijo que ¡no!", "dijo que").allOk, false);
+  assert.equal(Practice.alignReading("No quiero salir hoy.", "no quiero salir hoy").allOk, true);
+  // Las demás palabras cortas se siguen perdonando.
+  assert.equal(Practice.alignReading("El sol se ve.", "sol ve").allOk, true);
+});
+
 test("alignReading: adivinar cama por casa se marca", function () {
   var r = Practice.alignReading(CAMA, "el gato duerme en la casa");
   assert.equal(r.allOk, false);

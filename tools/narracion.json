@@ -1,13 +1,213 @@
 {
+ "00316fd3fc2460": {
+  "sha": "c492b2b4",
+  "voice": "es-419-podcaster-13",
+  "style": "9682f413"
+ },
+ "0094936af1a972": {
+  "sha": "c5fdb192",
+  "voice": "es-419-podcaster-13",
+  "style": "15c526c3"
+ },
+ "00acf0332e38ce": {
+  "sha": "3dc813aa",
+  "voice": "es-419-podcaster-13",
+  "style": "5d644f94"
+ },
+ "00b3e7d246660a": {
+  "sha": "3d42c8c2",
+  "voice": "es-419-podcaster-13",
+  "style": "40053e10"
+ },
+ "00b6b51741b838": {
+  "sha": "0bb58884",
+  "voice": "es-419-podcaster-13",
+  "style": "33cbab08"
+ },
+ "00d57d81914e72": {
+  "sha": "c69a414f",
+  "voice": "es-419-podcaster-13",
+  "style": "0ce98ef0"
+ },
+ "00ddf18b19379a": {
+  "sha": "fe545607",
+  "voice": "es-419-podcaster-13",
+  "style": "751b0d66"
+ },
+ "028e5252c45e69": {
+  "sha": "72b11e7c",
+  "voice": "es-419-podcaster-13",
+  "style": "07a2de55"
+ },
+ "03974a1a6b38b0": {
+  "sha": "fd9f1009",
+  "voice": "es-419-podcaster-13",
+  "style": "43356fa0"
+ },
  "03a557773e0e4b": {
   "sha": "a8c417aa",
   "voice": "es-419-podcaster-13",
   "style": "44e42f77"
  },
+ "03fea51d8fb254": {
+  "sha": "61c47ec7",
+  "voice": "es-419-podcaster-13",
+  "style": "18d00a9e"
+ },
+ "041e6201790558": {
+  "sha": "09aa9176",
+  "voice": "es-419-podcaster-13",
+  "style": "d4cac53a"
+ },
+ "04b336fa0c9c93": {
+  "sha": "08db425e",
+  "voice": "es-419-podcaster-13",
+  "style": "e5b1441f"
+ },
+ "04bf97e4a658ce": {
+  "sha": "1ee48956",
+  "voice": "es-419-podcaster-13",
+  "style": "2a209de0"
+ },
+ "054255a161a137": {
+  "sha": "4b3bd891",
+  "voice": "es-419-podcaster-13",
+  "style": "24aa50d1"
+ },
+ "055923e7f90996": {
+  "sha": "93084537",
+  "voice": "es-419-podcaster-13",
+  "style": "ec67b331"
+ },
+ "0681ce1410a39d": {
+  "sha": "c11cc9cc",
+  "voice": "es-419-podcaster-13",
+  "style": "aaab6f77"
+ },
+ "06c98814e3f01f": {
+  "sha": "f09df505",
+  "voice": "es-419-podcaster-13",
+  "style": "3798d8db"
+ },
+ "07040178c8b617": {
+  "sha": "0573266e",
+  "voice": "es-419-podcaster-13",
+  "style": "db39d0b2"
+ },
+ "07dc5a016028bf": {
+  "sha": "f84b7529",
+  "voice": "es-419-podcaster-13",
+  "style": "801abedf"
+ },
+ "080362c6934f0b": {
+  "sha": "1f6db19d",
+  "voice": "es-419-podcaster-13",
+  "style": "f1223cdf"
+ },
+ "08051cb17bfd95": {
+  "sha": "d8aa8020",
+  "voice": "es-419-podcaster-13",
+  "style": "265a631a"
+ },
+ "08adfca9e8a4e7": {
+  "sha": "2d28974d",
+  "voice": "es-419-podcaster-13",
+  "style": "e0c4fcfa"
+ },
+ "091389103b8deb": {
+  "sha": "5cb20e49",
+  "voice": "es-419-podcaster-13",
+  "style": "3f2fa985"
+ },
+ "093caa56e1525a": {
+  "sha": "a0d6140e",
+  "voice": "es-419-podcaster-13",
+  "style": "15391dba"
+ },
+ "09901d78264f4e": {
+  "sha": "a968d5bd",
+  "voice": "es-419-podcaster-13",
+  "style": "36cbd4f3"
+ },
+ "09eed36b232864": {
+  "sha": "12f7a239",
+  "voice": "es-419-podcaster-13",
+  "style": "527500c1"
+ },
+ "0a5c08a9d727df": {
+  "sha": "1740c717",
+  "voice": "es-419-podcaster-13",
+  "style": "ccb535fd"
+ },
+ "0a9e43d20ddb29": {
+  "sha": "674b9120",
+  "voice": "es-419-podcaster-13",
+  "style": "03a277a6"
+ },
+ "0aa8ae6acbe82a": {
+  "sha": "d688b9d9",
+  "voice": "es-419-podcaster-13",
+  "style": "e7dcfd34"
+ },
+ "0b1a319cad60f3": {
+  "sha": "3439cfd9",
+  "voice": "es-419-podcaster-13",
+  "style": "8a304d75"
+ },
+ "0b3d26c8b68bab": {
+  "sha": "3208c837",
+  "voice": "es-419-podcaster-13",
+  "style": "d6b74943"
+ },
+ "0b4599f2a133f5": {
+  "sha": "b9dffb01",
+  "voice": "es-419-podcaster-13",
+  "style": "a631114b"
+ },
+ "0b5046e054480e": {
+  "sha": "7193d36e",
+  "voice": "es-419-podcaster-13",
+  "style": "243dcca7"
+ },
+ "0ba2a6f86e3200": {
+  "sha": "4a06468b",
+  "voice": "es-419-podcaster-13",
+  "style": "e2cca5e8"
+ },
  "0ba539c350dc6b": {
   "sha": "c389b158",
   "voice": "es-419-podcaster-13",
   "style": "d609f1e6"
+ },
+ "0beb38a3c54869": {
+  "sha": "c2a96ef5",
+  "voice": "es-419-podcaster-13",
+  "style": "6a546d5a"
+ },
+ "0bf916f4e09d45": {
+  "sha": "cba8a50e",
+  "voice": "es-419-podcaster-13",
+  "style": "c7478fcf"
+ },
+ "0c0701d2f3f19b": {
+  "sha": "6cb74678",
+  "voice": "es-419-podcaster-13",
+  "style": "c7d443e6"
+ },
+ "0c19d6148665bf": {
+  "sha": "8ca0417e",
+  "voice": "es-419-podcaster-13",
+  "style": "59f89e27"
+ },
+ "0c23a36253d2ba": {
+  "sha": "72ed4050",
+  "voice": "es-419-podcaster-13",
+  "style": "35bc9c2e"
+ },
+ "0d16a5c091f547": {
+  "sha": "ea81af21",
+  "voice": "es-419-podcaster-13",
+  "style": "a8ef4b0b"
  },
  "0d1e7d7d200ee8": {
   "sha": "6f19d2a6",
@@ -19,30 +219,175 @@
   "voice": "es-419-podcaster-13",
   "style": "de2a1ded"
  },
+ "0d85392ccf7721": {
+  "sha": "6bc70cc3",
+  "voice": "es-419-podcaster-13",
+  "style": "2030c417"
+ },
+ "0ddaa019e95273": {
+  "sha": "4254da0c",
+  "voice": "es-419-podcaster-13",
+  "style": "cdc34dd1"
+ },
  "0f9d89166fd1a7": {
   "sha": "0501760e",
   "voice": "es-419-podcaster-13",
   "style": "b406be43"
+ },
+ "0fd0ea80b8235e": {
+  "sha": "52aec45d",
+  "voice": "es-419-podcaster-13",
+  "style": "43035d8a"
  },
  "1010a3c5e0d931": {
   "sha": "d64001dc",
   "voice": "es-419-podcaster-13",
   "style": "edaac582"
  },
+ "102a2b3bf446a5": {
+  "sha": "fcbc9e86",
+  "voice": "es-419-podcaster-13",
+  "style": "4be8abf2"
+ },
+ "102c95a1d2db5f": {
+  "sha": "d7c1129c",
+  "voice": "es-419-podcaster-13",
+  "style": "42dd89e1"
+ },
+ "10a4aaa05fe1cc": {
+  "sha": "03a5bd68",
+  "voice": "es-419-podcaster-13",
+  "style": "61fd7103"
+ },
+ "10c75f7af356ac": {
+  "sha": "bcb8bd8b",
+  "voice": "es-419-podcaster-13",
+  "style": "db8ac3ad"
+ },
+ "114d0cae35a112": {
+  "sha": "ec5d8d57",
+  "voice": "es-419-podcaster-13",
+  "style": "df5dd674"
+ },
+ "11e740f1c427af": {
+  "sha": "5251ad8c",
+  "voice": "es-419-podcaster-13",
+  "style": "9896992f"
+ },
+ "1272ac406550ef": {
+  "sha": "67f58cfe",
+  "voice": "es-419-podcaster-13",
+  "style": "4da014d2"
+ },
+ "13fc90f260d775": {
+  "sha": "9fe1383f",
+  "voice": "es-419-podcaster-13",
+  "style": "934ac41f"
+ },
+ "14238bb8fc5fea": {
+  "sha": "2d43f5f2",
+  "voice": "es-419-podcaster-13",
+  "style": "e34771f1"
+ },
+ "1435e933ad1167": {
+  "sha": "5c6529bc",
+  "voice": "es-419-podcaster-13",
+  "style": "e86796dc"
+ },
+ "14973dfd6133ac": {
+  "sha": "9750b729",
+  "voice": "es-419-podcaster-13",
+  "style": "4ffe2048"
+ },
+ "149b513d6bf337": {
+  "sha": "de1a1acd",
+  "voice": "es-419-podcaster-13",
+  "style": "cbdd5cfd"
+ },
+ "1509557c47db22": {
+  "sha": "c3bc39b5",
+  "voice": "es-419-podcaster-13",
+  "style": "c138acd7"
+ },
+ "1515505f03f691": {
+  "sha": "fc28fc85",
+  "voice": "es-419-podcaster-13",
+  "style": "edf60e79"
+ },
+ "1534f6e2d956f8": {
+  "sha": "a620f0e4",
+  "voice": "es-419-podcaster-13",
+  "style": "ba61d04f"
+ },
+ "15ef140cd5e623": {
+  "sha": "45b4c247",
+  "voice": "es-419-podcaster-13",
+  "style": "f474274a"
+ },
+ "166af3e80e5770": {
+  "sha": "cd325503",
+  "voice": "es-419-podcaster-13",
+  "style": "b03f7881"
+ },
+ "166c2ffcc45e7c": {
+  "sha": "dd2d2256",
+  "voice": "es-419-podcaster-13",
+  "style": "37abd91b"
+ },
+ "174ad4647adc19": {
+  "sha": "db12064b",
+  "voice": "es-419-podcaster-13",
+  "style": "47786cf7"
+ },
  "181914b9645192": {
   "sha": "32031c47",
   "voice": "es-419-podcaster-13",
   "style": "5cfe09f5"
+ },
+ "1857e5a1f4f0d6": {
+  "sha": "72697900",
+  "voice": "es-419-podcaster-13",
+  "style": "b16765d5"
  },
  "18da5c8956d48b": {
   "sha": "fde0b11e",
   "voice": "es-419-podcaster-13",
   "style": "1aeaac7b"
  },
+ "18ea39232fe461": {
+  "sha": "3163f4fc",
+  "voice": "es-419-podcaster-13",
+  "style": "725b81b4"
+ },
  "1909bda07d3550": {
   "sha": "00b66186",
   "voice": "es-419-podcaster-13",
   "style": "5f8fbe96"
+ },
+ "198f1abfeebf29": {
+  "sha": "77308356",
+  "voice": "es-419-podcaster-13",
+  "style": "c085b5fb"
+ },
+ "1a07dfb6fbeaf3": {
+  "sha": "33980350",
+  "voice": "es-419-podcaster-13",
+  "style": "dc914a62"
+ },
+ "1a3b891759efb2": {
+  "sha": "2fb3017e",
+  "voice": "es-419-podcaster-13",
+  "style": "eeb16947"
+ },
+ "1a46947a0432a7": {
+  "sha": "5ca16396",
+  "voice": "es-419-podcaster-13",
+  "style": "0a4e71ff"
+ },
+ "1aaa098bf43ae1": {
+  "sha": "11f13548",
+  "voice": "es-419-podcaster-13",
+  "style": "b989fc31"
  },
  "1aba00857b7565": {
   "sha": "dcb2c094",
@@ -54,9 +399,99 @@
   "voice": "es-419-podcaster-13",
   "style": "9d282b8d"
  },
+ "1b17275d5a6146": {
+  "sha": "fe04dee0",
+  "voice": "es-419-podcaster-13",
+  "style": "c25529b6"
+ },
+ "1b1adeb454c590": {
+  "sha": "df3a7731",
+  "voice": "es-419-podcaster-13",
+  "style": "2bda7cd0"
+ },
+ "1b3af3c1fb0734": {
+  "sha": "18e916c6",
+  "voice": "es-419-podcaster-13",
+  "style": "616e07aa"
+ },
+ "1c9e8e6a947261": {
+  "sha": "dd5dd81b",
+  "voice": "es-419-podcaster-13",
+  "style": "5272a241"
+ },
+ "1cb0135f4363fb": {
+  "sha": "50787dcd",
+  "voice": "es-419-podcaster-13",
+  "style": "ee148320"
+ },
+ "1d497ca0dca1d8": {
+  "sha": "c6932ebf",
+  "voice": "es-419-podcaster-13",
+  "style": "6f08d935"
+ },
  "1dbfc24e513af2": {
   "sha": "87da051c",
   "voice": "es-419-podcaster-13",
   "style": "ad8c76fc"
+ },
+ "1e4e08e6d1c53b": {
+  "sha": "5df78793",
+  "voice": "es-419-podcaster-13",
+  "style": "76da809a"
+ },
+ "1e63635c28525d": {
+  "sha": "52d2ff03",
+  "voice": "es-419-podcaster-13",
+  "style": "de85dec9"
+ },
+ "1e976708c131fb": {
+  "sha": "48b76a03",
+  "voice": "es-419-podcaster-13",
+  "style": "89c65eb6"
+ },
+ "1e9f354d036ab6": {
+  "sha": "0fa5235f",
+  "voice": "es-419-podcaster-13",
+  "style": "1d9981cb"
+ },
+ "1ecbb10f9ae6c5": {
+  "sha": "cd5feeee",
+  "voice": "es-419-podcaster-13",
+  "style": "a9955c00"
+ },
+ "1f1b9f3893131b": {
+  "sha": "c1777e8f",
+  "voice": "es-419-podcaster-13",
+  "style": "ed74a2fa"
+ },
+ "1f6004ff3375d2": {
+  "sha": "e1925020",
+  "voice": "es-419-podcaster-13",
+  "style": "c79e28f3"
+ },
+ "1f88b4cceb687b": {
+  "sha": "a5df9c29",
+  "voice": "es-419-podcaster-13",
+  "style": "868081e3"
+ },
+ "1f90451b127868": {
+  "sha": "e05d96ce",
+  "voice": "es-419-podcaster-13",
+  "style": "fc94a2e4"
+ },
+ "1fcd1a2650eadb": {
+  "sha": "b61c8ac3",
+  "voice": "es-419-podcaster-13",
+  "style": "a1710c68"
+ },
+ "1ff19239704851": {
+  "sha": "42f3d8c4",
+  "voice": "es-419-podcaster-13",
+  "style": "7b27cb10"
+ },
+ "1ff529a9a29ec9": {
+  "sha": "13be96bc",
+  "voice": "es-419-podcaster-13",
+  "style": "3ff2fb21"
  }
 }

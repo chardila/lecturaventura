@@ -53,7 +53,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Inicio con sendero de campamento, panel y «Seguir» (`diseño`) | PR #37 |
 | Lectura y preguntas con panel al lado y respuestas con ✓ y ✕ (`diseño`) | PR #38 |
 | Mundos por historias terminadas; sin estrellas, monedas, nivel, racha ni misiones (`diseño`) | PR #39 |
-| Biblioteca de 12 cuentos ilustrados; terminar de leer abre otro (`hipótesis`, sin evaluar) | sin publicar |
+| Biblioteca de 12 cuentos ilustrados; terminar de leer abre otro (`hipótesis`, sin evaluar) | PR #40 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

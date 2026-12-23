@@ -23,6 +23,7 @@ Botón **🗣️ Práctica en voz alta** en el mapa. La niña lee una historia f
 - En el iPad: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
 - Si el navegador no puede escuchar (p. ej. Fire/Silk, Brave en Linux), la app avisa y permite oír cada frase y leerla con un adulto.
 - El informe de adultos (⚙️ → Informe) muestra las palabras con ayuda de las últimas prácticas. No muestra palabras por minuto: todavía no hay una medida válida.
+- **Lecturas** (zona de padres, un botón por perfil): muestra por semanas lo que la app registró, con recuentos y sin porcentajes ni consejos, separando lo leído con y sin ayuda. El adulto puede anular una sesión y, en las de voz alta, anotar cómo sonó. Son observaciones, no una evaluación: el reconocimiento de voz no está validado.
 - La zona de padres permite exportar los perfiles a un archivo (nombres y progreso, sin cifrar) e importarlos; importar sustituye a los del dispositivo.
 - Diseño: `docs/superpowers/specs/`; plan: `docs/superpowers/plans/`.
 

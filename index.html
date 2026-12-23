@@ -337,6 +337,10 @@ p { margin: 0 0 .8em; }
 .avatar-opt.on { border-color: var(--c-primary); }
 .text-peek { margin-bottom: 12px; }
 .text-peek summary { cursor: pointer; padding: 8px 0; font-weight: 700; touch-action: manipulation; }
+.reading-week, .reading-session { margin-bottom: 18px; }
+.reading-week .row strong, .reading-session .row strong { text-align: right; }
+.reading-session .btn-row { flex-wrap: wrap; align-items: center; }
+.reading-session [aria-pressed="true"] { outline: 3px solid var(--c-ink); }
 </style>
 </head>
 <body>
@@ -424,6 +428,31 @@ const UI = {
     storiesShort: "Solo cortas",
     storiesLong: "Solo largas",
     viewReport: "Informe",
+    readings: "Lecturas",
+    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado.",
+    readingsNone: "Todavía no hay lecturas registradas.",
+    readingsNewer: "Estos datos son de una versión más nueva de la app.",
+    ofCount: "{x} de {n}",
+    noDataShort: "sin datos",
+    aloneSentences: "Frases sin apoyo",
+    firstTry: "A la primera",
+    undetermined: "Sin determinar",
+    withoutHelp: "sin ayuda",
+    withHelp: "con ayuda",
+    modeledWords: "Palabras que necesitaron modelo",
+    newTexts: "En textos nuevos",
+    weekOfDay: "Semana del",
+    modeAloud: "en voz alta",
+    modeSilent: "silenciosa",
+    voided: "anulada",
+    voidSession: "Anular",
+    restore: "Restaurar",
+    howSounded: "¿Cómo sonó?",
+    rateWords: "Palabra por palabra",
+    rateGroups: "En grupos de palabras",
+    rateExpressive: "Con expresión",
+    readingSessions: "Sesiones",
+    questions: "Preguntas",
     resetProgress: "Borrar progreso",
     deleteProfile: "Eliminar jugador",
     exportProfiles: "Exportar perfiles",
@@ -562,13 +591,8 @@ const UI = {
     worldProgress: "Progreso por mundo",
     recent: "Últimas aventuras",
     readingTime: "Tiempo total de lectura",
-    focusTip: "Recomendación",
     minShort: "min",
     noData: "Todavía no hay datos. ¡Jueguen primero una aventura!",
-    focusReading: "Practiquen más las preguntas de comprensión. Contar la historia juntos ayuda.",
-    focusSpelling: "Practiquen ortografía. Aplaudir las sílabas de cada palabra ayuda.",
-    focusVocab: "Hablen de las palabras nuevas y usen las tarjetas de palabras.",
-    focusGreat: "¡Muy buen rendimiento, equilibrado! Sigan así.",
     voicesTitle: "Voces para usar sin internet",
     voicesDownload: "Descargar voces ({lang})",
     voicesSize: "Se descargarán unos {mb} MB. Mejor con wifi. ¿Continuar?",
@@ -619,6 +643,31 @@ const UI = {
     storiesShort: "Short only",
     storiesLong: "Long only",
     viewReport: "Report",
+    readings: "Readings",
+    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated.",
+    readingsNone: "No readings recorded yet.",
+    readingsNewer: "This data comes from a newer version of the app.",
+    ofCount: "{x} of {n}",
+    noDataShort: "no data",
+    aloneSentences: "Sentences without support",
+    firstTry: "First try",
+    undetermined: "Undetermined",
+    withoutHelp: "no help",
+    withHelp: "with help",
+    modeledWords: "Words that needed modelling",
+    newTexts: "In new texts",
+    weekOfDay: "Week of",
+    modeAloud: "read aloud",
+    modeSilent: "silent",
+    voided: "voided",
+    voidSession: "Void",
+    restore: "Restore",
+    howSounded: "How did it sound?",
+    rateWords: "Word by word",
+    rateGroups: "In groups of words",
+    rateExpressive: "With expression",
+    readingSessions: "Sessions",
+    questions: "Questions",
     resetProgress: "Reset progress",
     deleteProfile: "Delete player",
     exportProfiles: "Export profiles",
@@ -732,13 +781,8 @@ const UI = {
     worldProgress: "World progress",
     recent: "Recent adventures",
     readingTime: "Total reading time",
-    focusTip: "Recommendation",
     minShort: "min",
     noData: "No data yet – play an adventure first!",
-    focusReading: "Practise more comprehension – retelling together helps.",
-    focusSpelling: "Practise spelling – clapping words into syllables helps.",
-    focusVocab: "Talk about new words – use the vocabulary cards.",
-    focusGreat: "Great, balanced performance – keep it up!",
     abc: "A B C",
     voicesTitle: "Voices for offline use",
     voicesDownload: "Download voices ({lang})",
@@ -4462,7 +4506,13 @@ var Calendar = (function () {
     return { id: id, count: last && weekKey(last) === id ? week.count : 0 };
   }
 
-  return { dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
+  // Lunes de la semana de un día guardado, en el mismo formato.
+  function weekStart(key) {
+    var d = parseDay(key);
+    return d ? dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) : null;
+  }
+
+  return { weekStart: weekStart, dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
@@ -4591,6 +4641,7 @@ var ReadingLog = (function () {
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
       if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
+      if (opts && opts.lang && s.lang !== opts.lang) return;
       if (s.rating) out.ratings.push({ id: s.id, day: s.day, rating: s.rating });
       s.units.forEach(function (u) {
         if (!isObj(u)) return;
@@ -4666,7 +4717,55 @@ var ReadingLog = (function () {
     return u;
   }
 
+  // Cifras de una sola sesión, aunque esté anulada (para revisarla).
+  function summary(s) {
+    var one = {};
+    for (var k in s) one[k] = s[k];
+    one["void"] = false;
+    return { id: s.id, story: s.story, lang: s.lang, day: s.day, mode: s.mode, done: !!s.done,
+      "void": !!s["void"], rating: s.rating || null, metrics: metrics({ sessions: [one] }) };
+  }
+
+  // Para ordenar: «2026-1-5» como texto iría detrás de «2026-12-1».
+  function dayOrder(day) {
+    var p = String(day).split("-");
+    return (+p[0] || 0) * 10000 + (+p[1] || 0) * 100 + (+p[2] || 0);
+  }
+
+  var MAX_WEEKS = 4, MAX_LISTED = 20;
+
+  // Por idioma: semanas con lecturas y sesiones, lo reciente primero.
+  function report(log, weekOf) {
+    var all = (log && Array.isArray(log.sessions) ? log.sessions : []).map(function (s, n) { return { s: s, n: n }; })
+      .filter(function (x) { return isObj(x.s) && Array.isArray(x.s.units) && x.s.units.length > 0; })
+      .sort(function (a, b) { return (dayOrder(b.s.day) - dayOrder(a.s.day)) || (b.n - a.n); })
+      .map(function (x) { return x.s; });
+    var langs = [];
+    all.forEach(function (s) { if (langs.indexOf(s.lang) < 0) langs.push(s.lang); });
+    return langs.map(function (lang) {
+      var mine = all.filter(function (s) { return s.lang === lang; }), weeks = [], byWeek = {};
+      mine.forEach(function (s) {
+        var week = s["void"] ? null : weekOf(s.day);
+        if (!week) return;
+        if (!byWeek["w" + week]) {
+          if (weeks.length >= MAX_WEEKS) return;
+          weeks.push(byWeek["w" + week] = { week: week, list: [] });
+        }
+        byWeek["w" + week].list.push(s);
+      });
+      return {
+        lang: lang,
+        weeks: weeks.map(function (w) {
+          var l = { sessions: w.list };
+          return { week: w.week, all: metrics(l), first: metrics(l, { onlyFirst: true }) };
+        }),
+        sessions: mine.slice(0, MAX_LISTED).map(summary)
+      };
+    });
+  }
+
   return {
+    summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
     newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
@@ -5871,6 +5970,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
+        '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
         '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
@@ -5997,6 +6097,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       if (rp) withProfile(rp.id, parentSheet);
       return true;
     }
+    if (act === "parents-readings") { readingSheet(tg.dataset.id); return true; }
+    if (act === "reading-void" || act === "reading-rate") { readingAction(tg); return true; }
     if (act === "parents-reset-progress" || act === "parents-delete") {
       var dp = Profiles.findProfile(store, tg.dataset.id);
       if (!dp) return true;
@@ -6045,6 +6147,111 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     sheetOpener = null;
   }
 
+  /* ---- Lecturas registradas (docs/09 §5): recuentos, nunca porcentajes ni consejos ---- */
+  function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
+  function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  function sentenceLines(x) {
+    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
+      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+  }
+  function metricLines(m) {
+    var html = m.sentences.total ? sentenceLines(m.sentences) : "";
+    [["comprehension", "comprehension"], ["spelling", "spelling"], ["vocab", "vocabulary"]].forEach(function (k) {
+      var q = m.questions[k[0]];
+      html += readLine(t(k[1]), helpText(q));
+    });
+    var words = Object.keys(m.miss);
+    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    return html;
+  }
+  var RATING_KEYS = { words: "rateWords", groups: "rateGroups", expressive: "rateExpressive" };
+  function sessionActions(s, pid) {
+    var ids = '" data-id="' + esc(pid) + '" data-session="' + esc(s.id) + '"';
+    var html = '<div class="btn-row">';
+    if (s.mode === "practice") {
+      html += '<span class="muted">' + t("howSounded") + '</span>';
+      Object.keys(RATING_KEYS).forEach(function (v) {
+        html += '<button class="btn ghost" data-act="reading-rate' + ids + ' data-value="' + v + '" aria-pressed="' + (s.rating === v) + '">' +
+          t(RATING_KEYS[v]) + '</button>';
+      });
+    }
+    return html + '<button class="btn ghost" data-act="reading-void' + ids + '>' + t(s["void"] ? "restore" : "voidSession") + '</button></div>';
+  }
+  // En todo el contenido: un ajuste como «solo cortas» no puede borrar el título de lo ya leído.
+  function anyStory(id) {
+    for (var i = 0; i < CONTENT.worlds.length; i++) {
+      var found = CONTENT.worlds[i].stories.filter(function (x) { return x.id === id; })[0];
+      if (found) return found;
+    }
+    return null;
+  }
+  function helpText(q) {
+    return t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
+      t("withHelp") + " " + ofText(q.supported.ok, q.supported.n);
+  }
+  function sessionCard(s, pid) {
+    var story = anyStory(s.story), x = s.metrics.sentences;
+    var sum = { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } };
+    ["comprehension", "spelling", "vocab"].forEach(function (k) {
+      ["alone", "supported"].forEach(function (h) {
+        sum[h].ok += s.metrics.questions[k][h].ok; sum[h].n += s.metrics.questions[k][h].n;
+      });
+    });
+    return '<div class="reading-session">' +
+      '<strong>' + esc(story ? loc(story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
+      t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), helpText(sum)) + sessionActions(s, pid) + '</div>';
+  }
+  function readingHtml(log, pid) {
+    var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
+      '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
+    if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
+    var blocks = ReadingLog.report(log, Calendar.weekStart);
+    if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
+    blocks.forEach(function (b) {
+      if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
+      if (!b.weeks.length) html += '<p class="muted">' + t("noDataShort") + '</p>';     // todo anulado
+      b.weeks.forEach(function (w) {
+        html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
+          w.all.ratings.map(function (r) { return RATING_KEYS[r.rating] ? readLine(esc(r.day), t(RATING_KEYS[r.rating])) : ""; }).join("") +
+          '<h4>' + t("newTexts") + '</h4>' +
+          (w.first.sentences.total || hasQuestions(w.first) ? metricLines(w.first) : '<p class="muted">' + t("noDataShort") + '</p>') +
+          '</div>';
+      });
+      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(function (s) { return sessionCard(s, pid); }).join("");
+    });
+    return html;
+  }
+  function hasQuestions(m) {
+    return ["comprehension", "spelling", "vocab"].some(function (k) { return m.questions[k].alone.n + m.questions[k].supported.n > 0; });
+  }
+  function readingSheet(profileId) {
+    var p = Profiles.findProfile(store, profileId);
+    if (!p) return;
+    withProfile(profileId, function () { openSheet(readingHtml(p.game.log, p.id)); });
+  }
+
+  // Anular o anotar una sesión; la hoja se repinta sin moverse de sitio.
+  function readingAction(tg) {
+    var data = tg.dataset, act = data.act;
+    var p = Profiles.findProfile(store, data.id);
+    if (!p || !ReadingLog.ensureLog(p.game)) return;
+    var s = p.game.log.sessions.filter(function (x) { return x.id === data.session; })[0];
+    if (!s) return;
+    if (act === "reading-void") ReadingLog.setVoid(p.game.log, s.id, !s["void"]);
+    else ReadingLog.setRating(p.game.log, s.id, s.rating === data.value ? null : data.value);
+    persistStore();
+    var y = tg.getBoundingClientRect().top;           // el botón pulsado se queda donde estaba
+    readingSheet(p.id);
+    Array.prototype.some.call(sheet.querySelectorAll('[data-act="' + act + '"]'), function (b) {
+      if (b.dataset.session !== data.session || b.dataset.value !== data.value) return false;
+      b.focus({ preventScroll: true });
+      sheet.scrollTop += b.getBoundingClientRect().top - y;
+      return true;
+    });
+  }
+
   function parentSheet() {
     ensureStats();
     var st = state.stats;
@@ -6058,13 +6265,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
         '<strong>' + label + '</strong> <span class="muted">' + (o.n ? pct + "% \u00b7 " + o.c + "/" + o.n : t("noData")) + '</span>' +
         '<div class="bar"><span style="width:' + pct + '%"></span></div></div></div>';
     }
-
-    // Schwaechsten Bereich finden (nur mit genug Daten) -> konkrete Empfehlung
-    var tip = t("noData"), worst = null;          // sin datos no hay recomendación ni elogio
-    [["comprehension", bt.comprehension, "focusReading"], ["spelling", bt.spelling, "focusSpelling"], ["vocab", bt.vocab, "focusVocab"]].forEach(function (c) {
-      if (c[1].n >= 3) { var p = c[1].c / c[1].n; if (worst === null || p < worst.p) worst = { p: p, key: c[2] }; }
-    });
-    if (worst) tip = t(worst.p < 0.8 ? worst.key : "focusGreat");
 
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
@@ -6081,8 +6281,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       '<div class="spacer"></div><h3>' + t("bySkill") + '</h3>' +
       skillBar(t("comprehension"), bt.comprehension) +
       skillBar(t("spelling"), bt.spelling) +
-      skillBar(t("vocabulary"), bt.vocab) +
-      '<div class="mission done"><span class="big-ic">\uD83D\uDCA1</span><div style="flex:1"><strong>' + t("focusTip") + '</strong><br><span class="muted">' + tip + '</span></div></div>';
+      skillBar(t("vocabulary"), bt.vocab);
 
     if (state.lang === "es") {
       ensurePractice();

@@ -1192,6 +1192,7 @@
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
+        '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
         '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
@@ -1318,6 +1319,8 @@
       if (rp) withProfile(rp.id, parentSheet);
       return true;
     }
+    if (act === "parents-readings") { readingSheet(tg.dataset.id); return true; }
+    if (act === "reading-void" || act === "reading-rate") { readingAction(tg); return true; }
     if (act === "parents-reset-progress" || act === "parents-delete") {
       var dp = Profiles.findProfile(store, tg.dataset.id);
       if (!dp) return true;
@@ -1366,6 +1369,111 @@
     sheetOpener = null;
   }
 
+  /* ---- Lecturas registradas (docs/09 §5): recuentos, nunca porcentajes ni consejos ---- */
+  function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
+  function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  function sentenceLines(x) {
+    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
+      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+  }
+  function metricLines(m) {
+    var html = m.sentences.total ? sentenceLines(m.sentences) : "";
+    [["comprehension", "comprehension"], ["spelling", "spelling"], ["vocab", "vocabulary"]].forEach(function (k) {
+      var q = m.questions[k[0]];
+      html += readLine(t(k[1]), helpText(q));
+    });
+    var words = Object.keys(m.miss);
+    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    return html;
+  }
+  var RATING_KEYS = { words: "rateWords", groups: "rateGroups", expressive: "rateExpressive" };
+  function sessionActions(s, pid) {
+    var ids = '" data-id="' + esc(pid) + '" data-session="' + esc(s.id) + '"';
+    var html = '<div class="btn-row">';
+    if (s.mode === "practice") {
+      html += '<span class="muted">' + t("howSounded") + '</span>';
+      Object.keys(RATING_KEYS).forEach(function (v) {
+        html += '<button class="btn ghost" data-act="reading-rate' + ids + ' data-value="' + v + '" aria-pressed="' + (s.rating === v) + '">' +
+          t(RATING_KEYS[v]) + '</button>';
+      });
+    }
+    return html + '<button class="btn ghost" data-act="reading-void' + ids + '>' + t(s["void"] ? "restore" : "voidSession") + '</button></div>';
+  }
+  // En todo el contenido: un ajuste como «solo cortas» no puede borrar el título de lo ya leído.
+  function anyStory(id) {
+    for (var i = 0; i < CONTENT.worlds.length; i++) {
+      var found = CONTENT.worlds[i].stories.filter(function (x) { return x.id === id; })[0];
+      if (found) return found;
+    }
+    return null;
+  }
+  function helpText(q) {
+    return t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
+      t("withHelp") + " " + ofText(q.supported.ok, q.supported.n);
+  }
+  function sessionCard(s, pid) {
+    var story = anyStory(s.story), x = s.metrics.sentences;
+    var sum = { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } };
+    ["comprehension", "spelling", "vocab"].forEach(function (k) {
+      ["alone", "supported"].forEach(function (h) {
+        sum[h].ok += s.metrics.questions[k][h].ok; sum[h].n += s.metrics.questions[k][h].n;
+      });
+    });
+    return '<div class="reading-session">' +
+      '<strong>' + esc(story ? loc(story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
+      t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), helpText(sum)) + sessionActions(s, pid) + '</div>';
+  }
+  function readingHtml(log, pid) {
+    var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
+      '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
+    if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
+    var blocks = ReadingLog.report(log, Calendar.weekStart);
+    if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
+    blocks.forEach(function (b) {
+      if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
+      if (!b.weeks.length) html += '<p class="muted">' + t("noDataShort") + '</p>';     // todo anulado
+      b.weeks.forEach(function (w) {
+        html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
+          w.all.ratings.map(function (r) { return RATING_KEYS[r.rating] ? readLine(esc(r.day), t(RATING_KEYS[r.rating])) : ""; }).join("") +
+          '<h4>' + t("newTexts") + '</h4>' +
+          (w.first.sentences.total || hasQuestions(w.first) ? metricLines(w.first) : '<p class="muted">' + t("noDataShort") + '</p>') +
+          '</div>';
+      });
+      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(function (s) { return sessionCard(s, pid); }).join("");
+    });
+    return html;
+  }
+  function hasQuestions(m) {
+    return ["comprehension", "spelling", "vocab"].some(function (k) { return m.questions[k].alone.n + m.questions[k].supported.n > 0; });
+  }
+  function readingSheet(profileId) {
+    var p = Profiles.findProfile(store, profileId);
+    if (!p) return;
+    withProfile(profileId, function () { openSheet(readingHtml(p.game.log, p.id)); });
+  }
+
+  // Anular o anotar una sesión; la hoja se repinta sin moverse de sitio.
+  function readingAction(tg) {
+    var data = tg.dataset, act = data.act;
+    var p = Profiles.findProfile(store, data.id);
+    if (!p || !ReadingLog.ensureLog(p.game)) return;
+    var s = p.game.log.sessions.filter(function (x) { return x.id === data.session; })[0];
+    if (!s) return;
+    if (act === "reading-void") ReadingLog.setVoid(p.game.log, s.id, !s["void"]);
+    else ReadingLog.setRating(p.game.log, s.id, s.rating === data.value ? null : data.value);
+    persistStore();
+    var y = tg.getBoundingClientRect().top;           // el botón pulsado se queda donde estaba
+    readingSheet(p.id);
+    Array.prototype.some.call(sheet.querySelectorAll('[data-act="' + act + '"]'), function (b) {
+      if (b.dataset.session !== data.session || b.dataset.value !== data.value) return false;
+      b.focus({ preventScroll: true });
+      sheet.scrollTop += b.getBoundingClientRect().top - y;
+      return true;
+    });
+  }
+
   function parentSheet() {
     ensureStats();
     var st = state.stats;
@@ -1379,13 +1487,6 @@
         '<strong>' + label + '</strong> <span class="muted">' + (o.n ? pct + "% \u00b7 " + o.c + "/" + o.n : t("noData")) + '</span>' +
         '<div class="bar"><span style="width:' + pct + '%"></span></div></div></div>';
     }
-
-    // Schwaechsten Bereich finden (nur mit genug Daten) -> konkrete Empfehlung
-    var tip = t("noData"), worst = null;          // sin datos no hay recomendación ni elogio
-    [["comprehension", bt.comprehension, "focusReading"], ["spelling", bt.spelling, "focusSpelling"], ["vocab", bt.vocab, "focusVocab"]].forEach(function (c) {
-      if (c[1].n >= 3) { var p = c[1].c / c[1].n; if (worst === null || p < worst.p) worst = { p: p, key: c[2] }; }
-    });
-    if (worst) tip = t(worst.p < 0.8 ? worst.key : "focusGreat");
 
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
@@ -1402,8 +1503,7 @@
       '<div class="spacer"></div><h3>' + t("bySkill") + '</h3>' +
       skillBar(t("comprehension"), bt.comprehension) +
       skillBar(t("spelling"), bt.spelling) +
-      skillBar(t("vocabulary"), bt.vocab) +
-      '<div class="mission done"><span class="big-ic">\uD83D\uDCA1</span><div style="flex:1"><strong>' + t("focusTip") + '</strong><br><span class="muted">' + tip + '</span></div></div>';
+      skillBar(t("vocabulary"), bt.vocab);
 
     if (state.lang === "es") {
       ensurePractice();

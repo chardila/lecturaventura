@@ -30,7 +30,13 @@ var Calendar = (function () {
     return { id: id, count: last && weekKey(last) === id ? week.count : 0 };
   }
 
-  return { dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
+  // Lunes de la semana de un día guardado, en el mismo formato.
+  function weekStart(key) {
+    var d = parseDay(key);
+    return d ? dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) : null;
+  }
+
+  return { weekStart: weekStart, dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Calendar;

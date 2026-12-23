@@ -44,6 +44,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 2.1 Especificación de eventos y métricas | #26 |
 | 2.2 Módulo de eventos | #27 |
 | 2.3 Registrar apoyos y respuestas | #28 |
+| 2.4 Informe de lecturas | #29 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

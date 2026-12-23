@@ -18,9 +18,10 @@ Seis historias originales de ~10 minutos, en español e inglés, en dos series q
 - Están en `src/stories-long.js`; para añadir una, se agrega otra historia al mundo (`mili.stories.push(...)` o `dani.stories.push(...)`) y `tests/long-stories.test.js` comprueba largo, frases cortas, tono y preguntas.
 - Diseño: `docs/superpowers/specs/2026-10-27-historias-largas-design.md`; plan: `docs/superpowers/plans/2026-10-27-historias-largas.md`.
 
-## Práctica en voz alta (solo español, iPad/Safari)
+## Práctica en voz alta (solo español)
 Botón **🗣️ Práctica en voz alta** en el mapa. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (se tocan para oírlas) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
-- En el iPad: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
+- **Reconocimiento en el aparato (tabletas Fire):** en la zona de padres, un adulto toca **Descargar (46 MB)** una vez. La voz se procesa ahí y no se envía. Al leer, se cierra solo al oír todas las palabras o tras 3 segundos de silencio, o con **✓ Listo**. Sin la descarga, se usa el reconocimiento del navegador.
+- En el iPad sin la descarga: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
 - Si el navegador no puede escuchar (p. ej. Fire/Silk, Brave en Linux), la app avisa y permite oír cada frase y leerla con un adulto.
 - El informe de adultos (⚙️ → Informe) muestra las palabras con ayuda de las últimas prácticas. No muestra palabras por minuto: todavía no hay una medida válida.
 - **Lecturas** (zona de padres, un botón por perfil): muestra por semanas lo que la app registró, con recuentos y sin porcentajes ni consejos, distinguiendo lo que aceptó la app, lo que confirmó un adulto, las dudas y lo que no se sabe, con y sin ayuda. El adulto puede anular una sesión y, en las de voz alta, anotar cómo sonó. Son observaciones, no una evaluación: el reconocimiento de voz no está validado.

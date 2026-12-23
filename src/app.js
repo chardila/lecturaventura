@@ -758,6 +758,7 @@
     ensurePractice();
     var resume = state.practice.resumes[storyId];          // una historia a medias se retoma
     stopPracticeListening();
+    preloadVoice();
     session = {
       world: info.world, story: info.story, mode: "practice",
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
@@ -826,12 +827,21 @@
     stopSpeech();
   }
 
+  // El botón del micrófono vuelve a ofrecer leer (con Vosk, mientras escucha dice «Listo»).
+  function micIdle() {
+    var mic = $("#practice-mic");
+    if (mic && session) { mic.classList.remove("listening"); mic.textContent = t(session.track.n > 0 ? "practiceAgain" : "practiceRead"); }
+    var review = $("#review-mic"); if (review) review.textContent = t("practiceRead");
+  }
+  // Los motores con `finish()` no paran solos: avisan cuando escuchan y el segundo toque entrega.
+  function finishListening(rec) { setMsg(t("practiceThinking")); rec.finish(); }
+  function preloadVoice() { if (voskReady) VoskModel.load().catch(function () {}); }
   // Cierra el micrófono y descarta ese intento: para que no oiga el audio modelo ni cuente dos veces.
   function cancelListening() {
     var was = (session && session.rec) || (reviewState && reviewState.rec);
     stopPracticeListening();
     if (!was) return;
-    var mic = $("#practice-mic"); if (mic) mic.classList.remove("listening");
+    micIdle();
     setMsg("");
     if (session && session.mode === "practice" && !session.sentClosed) showChoices();     // ya hubo un intento
   }
@@ -851,30 +861,39 @@
   function practiceListen() {
     if (!session || session.mode !== "practice") return;
     if (session.rec) {                  // un segundo toque deja de escuchar; el doble toque no
-      if (Date.now() - session.listenStart > 1000) { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
+      if (Date.now() - session.listenStart <= 1000) return;
+      if (session.rec.finish) finishListening(session.rec);
+      else { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
       return;
     }
     if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }
     stopSpeech();
     var mine = session, heard = "", got = false, err = null;
     mine.listenStart = Date.now();
-    setMsg(t("practiceListening"));
     var mic = $("#practice-mic"); if (mic) mic.classList.add("listening");
     var rec = Recognizer.create({
       lang: "es-CO",
+      expected: mine.sents[mine.sn],
+      onStart: function () {
+        if (session !== mine || mine.rec !== rec) return;
+        mine.listenStart = Date.now();          // cargar el modelo y pedir permiso no es leer
+        setMsg(t("practiceListening"));
+        if (mic) mic.textContent = t("practiceDone");
+      },
       onInterim: function (txt) { if (session === mine && mine.rec === rec) lightWords(txt); },
       onFinal: function (txt) { got = true; heard = txt; },
       onError: function (code) { err = Recognizer.mapError(code); },
       onEnd: function () {
         if (session !== mine || mine.rec !== rec) return;
         mine.rec = null;
-        if (mic) mic.classList.remove("listening");
+        micIdle();
         if (err === "not-allowed") { setMsg(t("practiceDenied")); showChoices(); return; }
         if (!got && err === "other") { setMsg(t("practiceMicError")); showChoices(); return; }
         onPracticeResult(got ? heard : "");
       }
     });
     mine.rec = rec;
+    setMsg(t(rec.finish ? "practicePreparing" : "practiceListening"));
     rec.start();
   }
 
@@ -906,7 +925,7 @@
     markWords(r);
     if (act === "accept") { completeSentence("app"); return; }
     setMsg(t("practiceDoubt"));
-    var mic = $("#practice-mic"); if (mic) mic.textContent = t("practiceAgain");
+    micIdle();
     showChoices();
     keepPractice();                         // cerrar la app no debe borrar el intento
   }
@@ -988,6 +1007,7 @@
     ensurePractice();
     var words = Practice.topDifficult(state.practice.difficult, 3);
     if (!words.length) { renderHome(); show("screen-home"); return; }
+    preloadVoice();
     renderPracticeReview(words);
     show("screen-session");
   }
@@ -1013,7 +1033,7 @@
     } else {
       html += '<div class="practice-big">' + w + '</div><div class="practice-msg" id="practice-msg" role="status"></div>' +
         '<div class="practice-actions">' +
-        (Recognizer.isSupported() ? '<button class="btn primary big" data-act="review-listen">' + t("practiceRead") + '</button>' : '') +
+        (Recognizer.isSupported() ? '<button class="btn primary big" id="review-mic" data-act="review-listen">' + t("practiceRead") + '</button>' : '') +
         '<button class="btn ghost" data-act="review-hear">🔊</button>' +
         '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
     }
@@ -1026,22 +1046,32 @@
     drawReview();
   }
   function reviewListen() {
-    var rs = reviewState; if (!rs || rs.rec) return;
+    var rs = reviewState; if (!rs) return;
+    if (rs.rec) { if (rs.rec.finish && Date.now() - rs.listenStart > 1000) finishListening(rs.rec); return; }
     var word = rs.words[rs.i], heard = "", got = false;
-    setMsg(t("practiceListening"));
+    rs.listenStart = Date.now();
     var rec = Recognizer.create({
       lang: "es-CO",
+      expected: word,
+      onStart: function () {
+        if (reviewState !== rs || rs.rec !== rec) return;
+        rs.listenStart = Date.now();
+        setMsg(t("practiceListening"));
+        var mic = $("#review-mic"); if (mic) mic.textContent = t("practiceDone");
+      },
       onFinal: function (txt) { got = true; heard = txt; },
       onError: function () {},
       onEnd: function () {
         if (reviewState !== rs || rs.rec !== rec) return;
         rs.rec = null;
+        micIdle();
         if (!heard.trim()) { setMsg(t("practiceNoHear")); return; }
         if (Practice.alignReading(word, heard).allOk) { setMsg('🌟 ' + randomPraise()); ding(true); }
         else { setMsg(t("practiceModel") + ' <b>' + word + '</b>'); speak(word); }
       }
     });
     rs.rec = rec;
+    setMsg(t(rec.finish ? "practicePreparing" : "practiceListening"));
     rec.start();
   }
 
@@ -1868,6 +1898,7 @@
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }
   });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
   // Overlay-Hintergrund schliesst Sheet
   overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
 

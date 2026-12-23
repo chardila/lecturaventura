@@ -26,3 +26,11 @@ test("buildManifest: apunta las imágenes que existen", function () {
   var m = G.buildManifest([], function (p) { return p === "cuentos/a/01.jpg" ? 7 : 0; }, ["cuentos/a/01.jpg", "cuentos/a/no.jpg"]);
   assert.deepEqual(m, { version: 1, clips: {}, images: { "cuentos/a/01.jpg": 7 } });
 });
+
+test("buildManifest: huella solo donde la hay, y música", function () {
+  var clips = [{ key: "a", lang: "es", text: "a" }, { key: "b", lang: "es", text: "b" }];
+  var m = G.buildManifest(clips, function () { return 5; }, undefined,
+    { versionOf: function (c) { return c.key === "a" ? "ff00" : undefined; }, music: ["audio/musica/cuento.wav?v=1"] });
+  assert.deepEqual(m, { version: 1, clips: { a: { lang: "es", bytes: 5, v: "ff00" }, b: { lang: "es", bytes: 5 } },
+    music: { "audio/musica/cuento.wav?v=1": 5 } });
+});

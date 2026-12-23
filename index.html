@@ -8698,8 +8698,11 @@ var Voice = (function () {
     if (!manifest || !manifest.clips) return null;
     var k = key(lang, text);
     var clip = Object.prototype.hasOwnProperty.call(manifest.clips, k) ? manifest.clips[k] : null;
-    return clip && clip.lang === lang ? clipUrl(lang, k) : null;
+    return clip && clip.lang === lang ? versioned(lang, k, clip) : null;
   }
+
+  // Un clip regrabado lleva huella (v): es una dirección nueva y no sirve el audio viejo ya guardado.
+  function versioned(lang, k, clip) { return clipUrl(lang, k) + (clip.v ? "?v=" + clip.v : ""); }
 
   // Audios del idioma e imágenes de los cuentos que aún no están guardados; isCached(url) decide.
   function pendingFor(manifest, lang, isCached) {
@@ -8707,11 +8710,14 @@ var Voice = (function () {
     if (!manifest || !manifest.clips) return out;
     Object.keys(manifest.clips).sort().forEach(function (k) {
       var c = manifest.clips[k];
-      if (c && c.lang === lang && !isCached(clipUrl(lang, k))) out.push({ url: clipUrl(lang, k), bytes: c.bytes || 0 });
+      if (!c || c.lang !== lang) return;
+      var url = versioned(lang, k, c);
+      if (!isCached(url)) out.push({ url: url, bytes: c.bytes || 0 });
     });
-    var images = manifest.images || {};
-    Object.keys(images).sort().forEach(function (url) {
-      if (!isCached(url)) out.push({ url: url, bytes: images[url] || 0 });
+    [manifest.images || {}, manifest.music || {}].forEach(function (files) {     // de cualquier idioma
+      Object.keys(files).sort().forEach(function (url) {
+        if (!isCached(url)) out.push({ url: url, bytes: files[url] || 0 });
+      });
     });
     return out;
   }

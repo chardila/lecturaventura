@@ -84,6 +84,11 @@ test("el contenido pide 0, 2, 4, 6 y 8 y conserva las estrellas de antes", funct
   assert.deepEqual(C.worlds.map(function (w) { return w.unlockStories; }), [0, 2, 4, 6, 8]);
   assert.deepEqual(C.worlds.map(function (w) { return w.unlockStars; }), [0, 6, 14, 22, 30]);
 });
+test("cambiar idioma o «solo cortas» no cierra mundos: cuenta todo el contenido", function () {
+  var app = require("fs").readFileSync(require("path").join(__dirname, "../src/app.js"), "utf8");
+  assert.ok(app.indexOf("Library.finishedCount(CONTENT.worlds,") >= 0);
+  assert.ok(app.indexOf("Library.openedBy(CONTENT.worlds,") >= 0);
+});
 ```
 
 `tests/trail.test.js`: cada llamada pasa `open(stars)` en vez del número, con `function open(n) { return function (w) { return n >= w.unlockStars; }; }`; las aserciones de estado no cambian. En «las paradas abren lo de siempre», `/data-locked="1"/` pasa a `/data-locked="/`.
@@ -187,7 +192,7 @@ git commit -m "feat: sin estrellas, monedas, nivel, racha ni misiones del día"
 - Perfil nuevo: la segunda parada dice «Con 2 historias»; al tocarla sale el aviso con 2.
 - Terminar la segunda historia distinta anuncia el mundo nuevo y la parada se abre; releer no anuncia nada ni repite la insignia.
 - Inicio sin cortes ni solapes; `document.documentElement.scrollHeight <= innerHeight` con letra normal.
-- Las entradas 1, 4 y 5 de Review Focus.
+- Las entradas 1, 3, 4 y 5 de Review Focus. Para la 1, sembrar en `practice.resumes` una práctica a medias con `coins`, `stars` y `surpriseUsed`, retomarla y terminarla.
 - Capturas de inicio, final de historia y zona de padres.
 
 Expected: todo como se describe, sin errores en la consola.

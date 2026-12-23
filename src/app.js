@@ -157,7 +157,7 @@
   /* ---------- HUD ---------- */
   function hudHtml() {
     return '<div class="hud">' +
-      '<div class="avatar">' + (state.avatar || "\uD83E\uDDD2") + '</div>' +
+      '<button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
       '<div class="who">' + (state.name ? esc(state.name) : t("hello")) +
         '<small>' + t("level") + " " + state.level + '</small></div>' +
       '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
@@ -165,6 +165,40 @@
       '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span>' +
       '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button>' +
       '</div>';
+  }
+
+  /* ---------- Mascota ---------- */
+  var pokes = 0, pokeTimer = null;
+  function setFace(node, face) {
+    node.setAttribute("data-face", face);
+    node.style.backgroundPosition = Mascots.position(face);
+    node.classList.remove("pop");
+    void node.offsetWidth;                                   // reinicia el salto
+    if (face !== "neutral") node.classList.add("pop");
+  }
+  function pokeMascot(btn) {
+    var node = btn.querySelector(".mascot");
+    if (!node) return;
+    clearTimeout(pokeTimer);
+    setFace(node, Mascots.face("poke", pokes++));
+    pokeTimer = setTimeout(function () { setFace(node, "neutral"); }, 1200);
+  }
+  function renderMascots() {
+    var html = '<div class="center-col" style="text-align:center">' +
+      '<div class="btn-row"><button class="btn ghost" data-act="mascots-back">' + Icons.svg("back") + ' ' + t("back") + '</button></div>' +
+      '<h1 class="plate">' + t("pickMascot") + '</h1><div class="mascot-grid">';
+    Mascots.LIST.forEach(function (m) {
+      var name = m[state.lang] || m.es;
+      html += '<button class="card mascot-card" data-mascot-id="' + m.id + '" aria-pressed="' + (m.id === state.mascot) + '" aria-label="' + name + '">' +
+        Mascots.html(m.id, "delighted") + '<span aria-hidden="true">' + name + '</span></button>';
+    });
+    $("#screen-mascots").innerHTML = html + '</div></div>';
+  }
+  function keepMascot(id) {                                   // elegir o volver: no se pregunta más
+    if (id) state.mascot = Mascots.normalize(id);
+    state.mascotChosen = true;
+    save();
+    renderHome(); show("screen-home");
   }
 
   /* ============================================================
@@ -178,7 +212,7 @@
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
         html += '<button class="card profile-tile" data-profile="' + esc(p.id) + '">' +
-          '<span class="profile-avatar">' + p.avatar + '</span><h3>' + esc(p.name) + '</h3></button>';
+          Mascots.html(p.mascot, "neutral") + '<h3>' + esc(p.name) + '</h3></button>';
       });
       html += '</div>';
     }
@@ -195,7 +229,9 @@
     ensureStats(); ensurePractice();
     store.lastLang = state.lang;
     save(); applyPrefs();
-    renderHome(); show("screen-home");
+    if (state.mascotChosen) { renderHome(); show("screen-home"); return; }
+    renderMascots(); show("screen-mascots");
+    ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no elige mascota
   }
   function leaveProfile() {
     stopTimer(); stopPracticeListening(); closeSheet();
@@ -228,6 +264,7 @@
     html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
       '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
       '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+      '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
       (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
     function worldCard(world) {
       var unlocked = state.stars >= world.unlockStars;
@@ -1282,7 +1319,7 @@
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
     dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
-      html += '<div class="mission"><span class="big-ic">' + p.avatar + '</span><div style="flex:1">' +
+      html += '<div class="mission">' + Mascots.html(p.mascot, "neutral") + '<div style="flex:1">' +
         '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ' + Icons.svg("star", t("stars")) + ' ' + (p.game.stars || 0) + '</span></div>' +
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
@@ -1341,7 +1378,7 @@
   }
 
   function newDraft() {
-    return { id: null, name: "", avatar: Profiles.AVATARS[0], lang: state.lang === "en" ? "en" : "es",
+    return { id: null, name: "", lang: state.lang === "en" ? "en" : "es",
       theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all" };
   }
   function readDraftName() { var i = $("#profile-name"); if (i && parentDraft) parentDraft.name = i.value; }
@@ -1353,12 +1390,8 @@
         return '<button data-pset="' + key + '" data-val="' + o.v + '" class="' + (cur === o.v ? "on" : "") + '">' + o.l + '</button>';
       }).join("") + '</div>';
     }
-    var avatars = Profiles.AVATARS.map(function (a) {
-      return '<button class="avatar-opt' + (d.avatar === a ? " on" : "") + '" data-pset="avatar" data-val="' + a + '">' + a + '</button>';
-    }).join("");
     parentsScreen('<div class="center-col panel" style="margin-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
       '<div class="row"><span>' + t("fieldName") + '</span><input id="profile-name" class="text-input" maxlength="' + Profiles.NAME_MAX + '" value="' + esc(d.name) + '"></div>' +
-      '<div class="row"><span>' + t("fieldAvatar") + '</span><div class="avatar-grid">' + avatars + '</div></div>' +
       '<div class="row"><span>' + t("language") + '</span>' + seg("lang", SUPPORTED_LANGS.map(function (l) { return { v: l.code, l: l.flag + " " + l.name }; }), d.lang) + '</div>' +
       '<div class="row"><span>' + t("theme") + '</span>' + seg("theme", [{ v: "light", l: t("light") }, { v: "dark", l: t("dark") }], d.theme) + '</div>' +
       '<div class="row"><span>' + t("textSize") + '</span>' + seg("readScale", [{ v: "small", l: t("small") }, { v: "normal", l: t("normal") }, { v: "large", l: t("large") }], d.readScale) + '</div>' +
@@ -1374,10 +1407,10 @@
   function saveProfileDraft() {
     readDraftName();
     var d = parentDraft, res;
-    var settings = { name: d.name, avatar: d.avatar, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories };
+    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories };
     if (d.id) res = Profiles.updateProfile(store, d.id, settings);
     else {
-      res = Profiles.addProfile(store, { name: d.name, avatar: d.avatar, lang: d.lang });
+      res = Profiles.addProfile(store, { name: d.name, lang: d.lang });
       if (res.ok) res = Profiles.updateProfile(store, res.profile.id, settings);
     }
     if (!res.ok) { renderProfileForm(res.error === "limit" ? t("limitReached") : t("nameRequired")); return; }
@@ -1410,7 +1443,7 @@
     if (act === "parents-edit") {
       var p = Profiles.findProfile(store, tg.dataset.id);
       if (!p) return true;
-      parentDraft = { id: p.id, name: p.name, avatar: p.avatar, lang: p.lang, theme: p.theme,
+      parentDraft = { id: p.id, name: p.name, lang: p.lang, theme: p.theme,
         readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories };
       renderProfileForm(); return true;
     }
@@ -1829,7 +1862,7 @@
      ============================================================ */
   document.addEventListener("click", function (e) {
     if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
-    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset]");
+    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset],[data-mascot-id]");
     if (!tg) return;
 
     // Formulario de perfil (zona de padres)
@@ -1840,6 +1873,7 @@
       renderProfileForm();
       return;
     }
+    if (tg.dataset.mascotId) { keepMascot(tg.dataset.mascotId); ignoreTapsUntil = Date.now() + 400; return; }
     // Perfil elegido
     if (tg.dataset.profile) { enterProfile(tg.dataset.profile); return; }
     // Vokabel angeklickt
@@ -1868,6 +1902,9 @@
     if (act && parentAction(act, tg)) return;
     switch (act) {
       case "switch": leaveProfile(); break;
+      case "poke": pokeMascot(tg); break;
+      case "mascots": renderMascots(); show("screen-mascots"); break;
+      case "mascots-back": keepMascot(); break;
       case "close": closeSheet(); break;
       case "collection": collectionSheet(); break;
       case "discover": discoverSheet(); break;

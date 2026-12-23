@@ -259,11 +259,7 @@ section > h2.plate { margin-bottom: 14px; }
   padding: 10px 14px; border: var(--edge); box-shadow: var(--shadow);
   position: sticky; top: 6px; z-index: 20; flex-wrap: wrap;
 }
-.hud .avatar {
-  width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 26px;
-  background: var(--c-surface-2); flex: none;
-}
+.mascot-btn { width: var(--tap); height: var(--tap); min-width: 64px; min-height: 64px; padding: 0; border: 0; border-radius: 50%; background: var(--c-surface-2); display: grid; place-items: center; flex: none; cursor: pointer; touch-action: manipulation; }
 .hud + .btn-row { margin-top: 16px; }
 .hud .who { font-weight: 700; margin-right: auto; }
 .hud .who small { display: block; font-weight: 600; color: var(--c-ink-soft); font-size: .72rem; }
@@ -484,11 +480,11 @@ section > h2.plate { margin-bottom: 14px; }
 /* 7. Perfiles ------------------------------------------------ */
 .profile-grid { justify-content: center; margin-top: 18px; }
 .profile-tile { text-align: center; }
-.profile-avatar { display: inline-block; font-size: 3.2rem; width: 96px; height: 96px; line-height: 96px; border-radius: 50%; background: var(--c-surface-2); }
+.profile-tile .mascot, .mascot-card .mascot { display: block; width: 96px; height: 96px; margin: 0 auto; }
+.mascot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; }
+.mascot-card { text-align: center; font-weight: 800; }
+.mascot-card[aria-pressed="true"] { border-color: var(--c-focus); box-shadow: 0 0 0 4px var(--c-focus); }
 .text-input { font: inherit; font-size: 1.3rem; padding: 12px 14px; border-radius: var(--radius-sm); border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); min-height: var(--tap); max-width: 100%; text-align: center; }
-.avatar-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.avatar-opt { font-size: 2rem; width: var(--tap); height: var(--tap); border-radius: 50%; border: 3px solid transparent; background: var(--c-surface-2); }
-.avatar-opt.on { border-color: var(--c-focus); }
 .text-peek { margin-bottom: 12px; }
 .text-peek summary { cursor: pointer; min-height: var(--tap); padding: 20px 0; font-weight: 700; touch-action: manipulation; }
 .reading-week, .reading-session { margin-bottom: 18px; }
@@ -512,6 +508,7 @@ section > h2.plate { margin-bottom: 14px; }
   <!-- Screens: jeweils nur einer aktiv -->
   <section id="screen-profiles" class="screen"></section>
   <section id="screen-parents" class="screen"></section>
+  <section id="screen-mascots" class="screen"></section>
   <section id="screen-home" class="screen"></section>
   <section id="screen-world" class="screen"></section>
   <section id="screen-mode" class="screen"></section>
@@ -581,7 +578,10 @@ const UI = {
     editProfile: "Editar",
     exitParents: "Salir",
     fieldName: "Nombre",
-    fieldAvatar: "Avatar",
+    pickMascot: "Elige tu mascota",
+    changeMascot: "Cambiar mascota",
+    pokeMascot: "Saludar a tu mascota",
+    back: "Volver",
     profileSave: "Guardar",
     profileCancel: "Cancelar",
     nameRequired: "Escribe un nombre (hasta 20 letras)",
@@ -820,7 +820,10 @@ const UI = {
     editProfile: "Edit",
     exitParents: "Exit",
     fieldName: "Name",
-    fieldAvatar: "Avatar",
+    pickMascot: "Pick your mascot",
+    changeMascot: "Change mascot",
+    pokeMascot: "Say hi to your mascot",
+    back: "Back",
     profileSave: "Save",
     profileCancel: "Cancel",
     nameRequired: "Enter a name (up to 20 letters)",
@@ -5375,6 +5378,8 @@ var Icons = (function () {
     calendar: box(4, 5, 16, 15, 2) + p("M4 10h16M8 3v4M16 3v4"),
     map: p("M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"),
     compass: c(12, 12, 9) + p("M15.500 8.500l-2 5-5 2 2-5z"),
+    back: p("M15 5l-7 7 7 7"),
+    paw: c(6, 10, 2) + c(10, 5.5, 2) + c(15, 5.5, 2) + c(18.5, 10.5, 2) + p("M12 11c3 0 6 4 6 7 0 2-2 3-3.500 2-1.500-.800-3.500-.800-5 0C8 21 6 20 6 18c0-3 3-7 6-7z"),
     album: box(5, 3, 14, 18, 2) + p("M9 3v8l2.500-2 2.500 2V3"),
     mic: box(9, 3, 6, 11, 3) + p("M5 11a7 7 0 0014 0M12 18v3M9 21h6"),
     voice: c(8, 8, 3) + p("M3 20c0-4 2-6 5-6s5 2 5 6") + p("M15 7a5 5 0 010 6M18 5a8 8 0 010 10"),
@@ -5571,7 +5576,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
   /* ---------- HUD ---------- */
   function hudHtml() {
     return '<div class="hud">' +
-      '<div class="avatar">' + (state.avatar || "\uD83E\uDDD2") + '</div>' +
+      '<button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
       '<div class="who">' + (state.name ? esc(state.name) : t("hello")) +
         '<small>' + t("level") + " " + state.level + '</small></div>' +
       '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
@@ -5579,6 +5584,40 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
       '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span>' +
       '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button>' +
       '</div>';
+  }
+
+  /* ---------- Mascota ---------- */
+  var pokes = 0, pokeTimer = null;
+  function setFace(node, face) {
+    node.setAttribute("data-face", face);
+    node.style.backgroundPosition = Mascots.position(face);
+    node.classList.remove("pop");
+    void node.offsetWidth;                                   // reinicia el salto
+    if (face !== "neutral") node.classList.add("pop");
+  }
+  function pokeMascot(btn) {
+    var node = btn.querySelector(".mascot");
+    if (!node) return;
+    clearTimeout(pokeTimer);
+    setFace(node, Mascots.face("poke", pokes++));
+    pokeTimer = setTimeout(function () { setFace(node, "neutral"); }, 1200);
+  }
+  function renderMascots() {
+    var html = '<div class="center-col" style="text-align:center">' +
+      '<div class="btn-row"><button class="btn ghost" data-act="mascots-back">' + Icons.svg("back") + ' ' + t("back") + '</button></div>' +
+      '<h1 class="plate">' + t("pickMascot") + '</h1><div class="mascot-grid">';
+    Mascots.LIST.forEach(function (m) {
+      var name = m[state.lang] || m.es;
+      html += '<button class="card mascot-card" data-mascot-id="' + m.id + '" aria-pressed="' + (m.id === state.mascot) + '" aria-label="' + name + '">' +
+        Mascots.html(m.id, "delighted") + '<span aria-hidden="true">' + name + '</span></button>';
+    });
+    $("#screen-mascots").innerHTML = html + '</div></div>';
+  }
+  function keepMascot(id) {                                   // elegir o volver: no se pregunta más
+    if (id) state.mascot = Mascots.normalize(id);
+    state.mascotChosen = true;
+    save();
+    renderHome(); show("screen-home");
   }
 
   /* ============================================================
@@ -5592,7 +5631,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
       html += '<div class="grid cards profile-grid">';
       store.profiles.forEach(function (p) {
         html += '<button class="card profile-tile" data-profile="' + esc(p.id) + '">' +
-          '<span class="profile-avatar">' + p.avatar + '</span><h3>' + esc(p.name) + '</h3></button>';
+          Mascots.html(p.mascot, "neutral") + '<h3>' + esc(p.name) + '</h3></button>';
       });
       html += '</div>';
     }
@@ -5609,7 +5648,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
     ensureStats(); ensurePractice();
     store.lastLang = state.lang;
     save(); applyPrefs();
-    renderHome(); show("screen-home");
+    if (state.mascotChosen) { renderHome(); show("screen-home"); return; }
+    renderMascots(); show("screen-mascots");
+    ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no elige mascota
   }
   function leaveProfile() {
     stopTimer(); stopPracticeListening(); closeSheet();
@@ -5642,6 +5683,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
     html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
       '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
       '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+      '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
       (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
     function worldCard(world) {
       var unlocked = state.stars >= world.unlockStars;
@@ -6696,7 +6738,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
     dataWarnings().forEach(function (w) { html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + w + '</p>'; });
     store.profiles.forEach(function (p) {
-      html += '<div class="mission"><span class="big-ic">' + p.avatar + '</span><div style="flex:1">' +
+      html += '<div class="mission">' + Mascots.html(p.mascot, "neutral") + '<div style="flex:1">' +
         '<strong>' + esc(p.name) + '</strong> <span class="muted">' + langLabel(p.lang) + ' · ' + Icons.svg("star", t("stars")) + ' ' + (p.game.stars || 0) + '</span></div>' +
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
@@ -6755,7 +6797,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
   }
 
   function newDraft() {
-    return { id: null, name: "", avatar: Profiles.AVATARS[0], lang: state.lang === "en" ? "en" : "es",
+    return { id: null, name: "", lang: state.lang === "en" ? "en" : "es",
       theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all" };
   }
   function readDraftName() { var i = $("#profile-name"); if (i && parentDraft) parentDraft.name = i.value; }
@@ -6767,12 +6809,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
         return '<button data-pset="' + key + '" data-val="' + o.v + '" class="' + (cur === o.v ? "on" : "") + '">' + o.l + '</button>';
       }).join("") + '</div>';
     }
-    var avatars = Profiles.AVATARS.map(function (a) {
-      return '<button class="avatar-opt' + (d.avatar === a ? " on" : "") + '" data-pset="avatar" data-val="' + a + '">' + a + '</button>';
-    }).join("");
     parentsScreen('<div class="center-col panel" style="margin-top:3vh"><h1>' + (d.id ? t("editProfile") : t("newProfile")) + '</h1>' +
       '<div class="row"><span>' + t("fieldName") + '</span><input id="profile-name" class="text-input" maxlength="' + Profiles.NAME_MAX + '" value="' + esc(d.name) + '"></div>' +
-      '<div class="row"><span>' + t("fieldAvatar") + '</span><div class="avatar-grid">' + avatars + '</div></div>' +
       '<div class="row"><span>' + t("language") + '</span>' + seg("lang", SUPPORTED_LANGS.map(function (l) { return { v: l.code, l: l.flag + " " + l.name }; }), d.lang) + '</div>' +
       '<div class="row"><span>' + t("theme") + '</span>' + seg("theme", [{ v: "light", l: t("light") }, { v: "dark", l: t("dark") }], d.theme) + '</div>' +
       '<div class="row"><span>' + t("textSize") + '</span>' + seg("readScale", [{ v: "small", l: t("small") }, { v: "normal", l: t("normal") }, { v: "large", l: t("large") }], d.readScale) + '</div>' +
@@ -6788,10 +6826,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
   function saveProfileDraft() {
     readDraftName();
     var d = parentDraft, res;
-    var settings = { name: d.name, avatar: d.avatar, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories };
+    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories };
     if (d.id) res = Profiles.updateProfile(store, d.id, settings);
     else {
-      res = Profiles.addProfile(store, { name: d.name, avatar: d.avatar, lang: d.lang });
+      res = Profiles.addProfile(store, { name: d.name, lang: d.lang });
       if (res.ok) res = Profiles.updateProfile(store, res.profile.id, settings);
     }
     if (!res.ok) { renderProfileForm(res.error === "limit" ? t("limitReached") : t("nameRequired")); return; }
@@ -6824,7 +6862,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
     if (act === "parents-edit") {
       var p = Profiles.findProfile(store, tg.dataset.id);
       if (!p) return true;
-      parentDraft = { id: p.id, name: p.name, avatar: p.avatar, lang: p.lang, theme: p.theme,
+      parentDraft = { id: p.id, name: p.name, lang: p.lang, theme: p.theme,
         readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories };
       renderProfileForm(); return true;
     }
@@ -7243,7 +7281,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
      ============================================================ */
   document.addEventListener("click", function (e) {
     if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
-    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset]");
+    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset],[data-mascot-id]");
     if (!tg) return;
 
     // Formulario de perfil (zona de padres)
@@ -7254,6 +7292,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
       renderProfileForm();
       return;
     }
+    if (tg.dataset.mascotId) { keepMascot(tg.dataset.mascotId); ignoreTapsUntil = Date.now() + 400; return; }
     // Perfil elegido
     if (tg.dataset.profile) { enterProfile(tg.dataset.profile); return; }
     // Vokabel angeklickt
@@ -7282,6 +7321,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
     if (act && parentAction(act, tg)) return;
     switch (act) {
       case "switch": leaveProfile(); break;
+      case "poke": pokeMascot(tg); break;
+      case "mascots": renderMascots(); show("screen-mascots"); break;
+      case "mascots-back": keepMascot(); break;
       case "close": closeSheet(); break;
       case "collection": collectionSheet(); break;
       case "discover": discoverSheet(); break;

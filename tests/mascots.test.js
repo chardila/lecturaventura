@@ -32,3 +32,26 @@ test("cada mascota tiene su hoja y index.html las trae una vez con la licencia",
   assert.match(html, /Copyright \(c\) 2026 Kamran Ahmed/);
   assert.match(html, /Permission is hereby granted/);
 });
+
+var app = read("src/app.js");
+function body(name) {
+  var i = app.indexOf("\n  function " + name + "(");
+  assert.ok(i >= 0, name);
+  var rest = app.slice(i + 1), end = rest.slice(1).search(/\n  (function |\/\*|var |document\.)/);
+  return end < 0 ? rest : rest.slice(0, end + 1);
+}
+test("el avatar ya no se pinta", function () {
+  assert.doesNotMatch(app, /\.avatar\b|AVATARS|fieldAvatar/);
+});
+test("las pantallas con mascota la piden", function () {
+  ["hudHtml", "renderProfiles", "renderParentsHome", "renderMascots"].forEach(function (f) {
+    assert.match(body(f), /Mascots\.html\(/, f);
+  });
+});
+test("elegir solo una vez", function () {
+  assert.match(body("enterProfile"), /mascotChosen/);
+  assert.match(app, /case "mascots-back"/);
+});
+test("un doble toque al entrar no elige mascota", function () {
+  assert.match(body("enterProfile"), /ignoreTapsUntil/);
+});

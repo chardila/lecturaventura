@@ -55,3 +55,18 @@ test("elegir solo una vez", function () {
 test("un doble toque al entrar no elige mascota", function () {
   assert.match(body("enterProfile"), /ignoreTapsUntil/);
 });
+
+test("reacciona al responder, al encontrar y al terminar", function () {
+  assert.match(body("answer"), /react\(fb, correct \? "correct" : "wrong"\)|react\(fb, "correct"\)[\s\S]*react\(fb, "wrong"\)/);
+  assert.equal(body("detectorTap").split('react(fb, "found")').length - 1, 1);
+  assert.match(body("finishSession"), /Mascots\.html\(/);
+});
+test("no aparece al leer, antes de responder ni con el micrófono", function () {
+  ["renderSection", "renderTask", "renderDetector", "renderPracticeSentence", "renderPracticePause", "drawReview"].forEach(function (f) {
+    assert.doesNotMatch(body(f), /Mascots\.|react\(/, f);
+  });
+});
+test("volver al texto la oculta", function () {
+  assert.match(app, /classList\.toggle\("peeking"/);
+  assert.match(read("src/styles.css"), /\.peeking \.feedback \.mascot \{ display: none; \}|\.peeking \.mascot \{ display: none; \}/);
+});

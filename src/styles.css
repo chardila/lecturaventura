@@ -298,6 +298,10 @@ section > h2.plate { margin-bottom: 14px; }
 .feedback.show { display: block; animation: pop .3s ease both; }
 .feedback.ok  { background: var(--c-ok-bg); color: var(--c-ok-ink); }
 .feedback.no  { background: var(--c-bad-bg); color: var(--c-bad-ink); }
+.feedback.show.with-mascot { display: flex; align-items: center; gap: 12px; }
+.feedback.with-mascot > div { min-width: 0; }
+.peeking .feedback .mascot { display: none; }
+#screen-result .mascot { display: block; width: 128px; height: 128px; margin: 0 auto; }
 
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }

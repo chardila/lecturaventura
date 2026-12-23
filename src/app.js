@@ -183,6 +183,17 @@
     setFace(node, Mascots.face("poke", pokes++));
     pokeTimer = setTimeout(function () { setFace(node, "neutral"); }, 1200);
   }
+  // Último paso al escribir un aviso: lo que ya hay pasa a un bloque y la mascota va delante.
+  function react(fb, event) {
+    var n = 0;
+    if (event === "correct") { n = session.cheers || 0; session.cheers = n + 1; }
+    var text = document.createElement("div");
+    while (fb.firstChild) text.appendChild(fb.firstChild);
+    fb.appendChild(text);
+    fb.insertAdjacentHTML("afterbegin", Mascots.html(state.mascot, Mascots.face(event, n)));
+    fb.firstChild.classList.add("pop");
+    fb.classList.add("with-mascot");
+  }
   function renderMascots() {
     var html = '<div class="center-col" style="text-align:center">' +
       '<div class="btn-row"><button class="btn ghost" data-act="mascots-back">' + Icons.svg("back") + ' ' + t("back") + '</button></div>' +
@@ -355,6 +366,9 @@
   }
   document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
     var d = e.target;
+    // Con el texto a la vista, la mascota se oculta (también tras responder).
+    var card = d && d.dataset && d.dataset.sup === "text" && d.closest(".read-card");
+    if (card) card.classList.toggle("peeking", d.open);
     if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
     if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
     ReadingLog.mark(session.track, d.dataset.sup);
@@ -560,6 +574,7 @@
       session.coins += COINS_CORRECT;
       fb.className = "feedback ok show";
       fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">\u2728 ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
+      react(fb, "found");
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
       nb.onclick = function () { session.ti++; renderTask(); };
@@ -626,6 +641,7 @@
     // Sachwissen-Einschub
     if (task.fact) fb.innerHTML += '<br><span class="muted">\u2728 ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
+    react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
     nb.onclick = function () { session.ti++; renderTask(); };
     recordUnit(questionUnit(task, isOpen ? undefined : correct));
@@ -699,6 +715,7 @@
     var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? Icons.svg("star") : Icons.svg("star-empty");
     var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
+      Mascots.html(state.mascot, "delighted") +
       '<h1>' + t("sessionDone") + '</h1>' +
       '<div class="stars" role="img" aria-label="' + (rate>=0.9?3:rate>=0.6?2:1) + '/3 ' + t("stars") + '">' + starRow + '</div>' +
       '<p class="muted">' + t("earned") + ':</p>' +

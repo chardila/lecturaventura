@@ -851,7 +851,7 @@
   function practiceListen() {
     if (!session || session.mode !== "practice") return;
     if (session.rec) {                  // un segundo toque deja de escuchar; el doble toque no
-      if (Date.now() - session.listenStart > 1000) cancelListening();
+      if (Date.now() - session.listenStart > 1000) { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
       return;
     }
     if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }

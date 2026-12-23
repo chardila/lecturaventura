@@ -1320,6 +1320,7 @@
       return true;
     }
     if (act === "parents-readings") { readingSheet(tg.dataset.id); return true; }
+    if (act === "reading-void" || act === "reading-rate") { readingAction(tg); return true; }
     if (act === "parents-reset-progress" || act === "parents-delete") {
       var dp = Profiles.findProfile(store, tg.dataset.id);
       if (!dp) return true;
@@ -1387,7 +1388,20 @@
     if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
     return html;
   }
-  function sessionCard(s) {
+  var RATING_KEYS = { words: "rateWords", groups: "rateGroups", expressive: "rateExpressive" };
+  function sessionActions(s, pid) {
+    var ids = '" data-id="' + esc(pid) + '" data-session="' + esc(s.id) + '"';
+    var html = '<div class="btn-row">';
+    if (s.mode === "practice") {
+      html += '<span class="muted">' + t("howSounded") + '</span>';
+      Object.keys(RATING_KEYS).forEach(function (v) {
+        html += '<button class="btn ghost" data-act="reading-rate' + ids + ' data-value="' + v + '" aria-pressed="' + (s.rating === v) + '">' +
+          t(RATING_KEYS[v]) + '</button>';
+      });
+    }
+    return html + '<button class="btn ghost" data-act="reading-void' + ids + '>' + t(s["void"] ? "restore" : "voidSession") + '</button></div>';
+  }
+  function sessionCard(s, pid) {
     var info = findStory(s.story), x = s.metrics.sentences, ok = 0, n = 0;
     ["comprehension", "spelling", "vocab"].forEach(function (k) {
       var q = s.metrics.questions[k];
@@ -1396,9 +1410,9 @@
     return '<div class="reading-session">' +
       '<strong>' + esc(info ? loc(info.story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
       t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
-      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), ofText(ok, n)) + '</div>';
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), ofText(ok, n)) + sessionActions(s, pid) + '</div>';
   }
-  function readingHtml(log) {
+  function readingHtml(log, pid) {
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
     if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
@@ -1408,11 +1422,12 @@
       if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
       b.weeks.forEach(function (w) {
         html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
+          w.all.ratings.map(function (r) { return RATING_KEYS[r.rating] ? readLine(esc(r.day), t(RATING_KEYS[r.rating])) : ""; }).join("") +
           '<h4>' + t("newTexts") + '</h4>' +
           (w.first.sentences.total || hasQuestions(w.first) ? metricLines(w.first) : '<p class="muted">' + t("noDataShort") + '</p>') +
           '</div>';
       });
-      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(sessionCard).join("");
+      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(function (s) { return sessionCard(s, pid); }).join("");
     });
     return html;
   }
@@ -1422,7 +1437,27 @@
   function readingSheet(profileId) {
     var p = Profiles.findProfile(store, profileId);
     if (!p) return;
-    withProfile(profileId, function () { openSheet(readingHtml(p.game.log)); });
+    withProfile(profileId, function () { openSheet(readingHtml(p.game.log, p.id)); });
+  }
+
+  // Anular o anotar una sesión; la hoja se repinta sin moverse de sitio.
+  function readingAction(tg) {
+    var data = tg.dataset, act = data.act;
+    var p = Profiles.findProfile(store, data.id);
+    if (!p || !ReadingLog.ensureLog(p.game)) return;
+    var s = p.game.log.sessions.filter(function (x) { return x.id === data.session; })[0];
+    if (!s) return;
+    if (act === "reading-void") ReadingLog.setVoid(p.game.log, s.id, !s["void"]);
+    else ReadingLog.setRating(p.game.log, s.id, s.rating === data.value ? null : data.value);
+    persistStore();
+    var y = tg.getBoundingClientRect().top;           // el botón pulsado se queda donde estaba
+    readingSheet(p.id);
+    Array.prototype.some.call(sheet.querySelectorAll('[data-act="' + act + '"]'), function (b) {
+      if (b.dataset.session !== data.session || b.dataset.value !== data.value) return false;
+      b.focus({ preventScroll: true });
+      sheet.scrollTop += b.getBoundingClientRect().top - y;
+      return true;
+    });
   }
 
   function parentSheet() {

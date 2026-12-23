@@ -171,3 +171,54 @@ test("una historia abierta no vuelve a ser nueva al recortar su sesión", functi
   assert.equal(Log.isNewStory(g, "a"), false);
   assert.equal(Log.isNewStory(g, "c"), true);
 });
+
+var OPEN = { story: "a", lang: "es", mode: "practice", day: "2026-1-5", asr: true };
+
+test("newId: aleatorio y sin marca de tiempo", function () {
+  assert.match(Log.newId(), /^[a-z0-9]{16}$/);
+  assert.equal(Log.newId(function () { return 0; }), "aaaaaaaaaaaaaaaa");
+});
+
+test("open: first solo la primera vez; el mismo id retoma", function () {
+  var g = {}, a = Log.open(g, OPEN);
+  assert.equal(g.log.sessions[0].first, true);
+  assert.equal(Log.open(g, Object.assign({ id: a }, OPEN)), a);
+  assert.equal(g.log.sessions.length, 1);
+  Log.open(g, OPEN);
+  assert.equal(g.log.sessions[1].first, false);
+});
+
+test("record y finish; sin registro utilizable no hacen nada", function () {
+  var g = {}, id = Log.open(g, OPEN);
+  assert.equal(Log.record(g, id, { k: "r", sec: 0 }), true);
+  assert.equal(Log.record(g, id, { k: "r", sec: 0 }), false);
+  assert.equal(Log.finish(g, id), true);
+  assert.equal(g.log.sessions[0].done, true);
+  var newer = { log: { v: 2 } };
+  assert.equal(Log.open(newer, OPEN), null);
+  assert.equal(Log.record(newer, null, { k: "r", sec: 0 }), false);
+  assert.deepEqual(newer.log, { v: 2 });
+});
+
+test("sentenceUnit distingue primer intento, relectura, modelado y botón", function () {
+  var info = { sec: 0, i: 1, text: "El sol sale.", w: 3, ms: 800, heard: true };
+  var t = Log.newTrack(); t.n = 1;
+  assert.equal(Log.sentenceUnit(t, info).out, "first");
+  t.n = 2; Log.mark(t, "audio"); Log.mark(t, "audio");
+  var u = Log.sentenceUnit(t, info);
+  assert.equal(u.out, "reread"); assert.equal(u.src, "asr"); assert.deepEqual(u.sup, ["audio"]);
+  assert.equal(u.h, Log.hashText("El sol sale."));
+  t.miss = ["sol"];
+  assert.equal(Log.sentenceUnit(t, info).out, "modeled");
+  var b = Log.sentenceUnit(Log.newTrack(), Object.assign({}, info, { heard: false }));
+  assert.equal(b.src, "button"); assert.equal(b.out, "unknown");
+});
+
+test("questionUnit: predecir sin ok; texto fácil como apoyo", function () {
+  var t = Log.newTrack(); Log.mark(t, "hint");
+  var u = Log.questionUnit(t, { sec: 1, i: 0, type: "predict", text: "¿Qué pasará?", easy: true });
+  assert.equal("ok" in u, false);
+  assert.deepEqual(u.sup, ["hint", "easy"]);
+  assert.deepEqual(t.sup, ["hint"]);
+  assert.equal(Log.questionUnit(t, { sec: 1, i: 0, type: "quiz", text: "x", ok: false }).ok, false);
+});

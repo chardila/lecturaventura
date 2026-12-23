@@ -4613,7 +4613,59 @@ var ReadingLog = (function () {
     return out;
   }
 
+  var ID_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
+  // Solo azar: el id no debe decir a qué hora se leyó.
+  function newId(random) {
+    var r = random || Math.random, id = "";
+    for (var i = 0; i < 16; i++) id += ID_CHARS.charAt(Math.floor(r() * ID_CHARS.length));
+    return id;
+  }
+
+  // Abre (o retoma) una sesión y devuelve su id; null si no se puede registrar.
+  function open(game, info) {
+    var fresh = isNewStory(game, info.story), log = ensureLog(game);
+    if (!log) return null;
+    var id = info.id || newId();
+    startSession(log, { id: id, story: info.story, lang: info.lang, mode: info.mode,
+      day: info.day, first: fresh, asr: info.asr });
+    return id;
+  }
+
+  function record(game, id, unit) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s || !putUnit(s, unit)) return false;
+    prune(log, id);
+    return true;
+  }
+
+  function finish(game, id) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s) return false;
+    s.done = true;
+    return true;
+  }
+
+  // Lo que se sabe de la frase o pregunta en curso, hasta que se cierra.
+  function newTrack() { return { sup: [], n: 0, miss: [] }; }
+  function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
+
+  function sentenceUnit(track, info) {
+    var src = info.heard ? "asr" : "button";
+    return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
+      out: sentenceOutcome({ src: src, attempts: track.n, modeled: track.miss.length > 0 }),
+      src: src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+  }
+
+  function questionUnit(track, info) {
+    var u = { k: "q", sec: info.sec, i: info.i, h: hashText(info.text), type: info.type,
+      sup: track.sup.concat(info.easy ? ["easy"] : []) };
+    if (typeof info.ok === "boolean") u.ok = info.ok;
+    return u;
+  }
+
   return {
+    newId: newId, open: open, record: record, finish: finish,
+    newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,

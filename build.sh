@@ -26,6 +26,7 @@ OUT=index.html
   cat src/practice.js
   cat src/listening.js
   cat src/recognizer.js
+  cat src/vosk-recognizer.js
   cat src/profiles.js
   cat src/library.js
   cat src/tasks.js

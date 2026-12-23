@@ -164,3 +164,15 @@ test("la disposición de lección no alcanza a la práctica", function () {
   // Un solo acceso a la pantalla: el de paintSession.
   assert.equal(read("src/app.js").split('$("#screen-session")').length - 1, 1);
 });
+
+test("el texto oculto no estira la página: el recuadro que se desplaza lo contiene", function () {
+  var r = rules.filter(function (x) { return x.sel === ".lesson-scroll"; });
+  assert.ok(r.some(function (x) { return /position:\s*relative/.test(x.body); }));
+});
+
+test("un doble toque en una opción no pasa la corrección", function () {
+  var app = read("src/app.js");
+  assert.match(app, /function nextTask\(\) \{\s*if \(Date\.now\(\) < ignoreTapsUntil\) return;/);
+  // «Siguiente» solo se destapa donde también se arma la guarda.
+  assert.equal(app.split('classList.remove("hidden")').length - 1, 1);
+});

@@ -310,7 +310,7 @@ section > h2.plate { margin-bottom: 14px; }
 .lesson { display: flex; flex-direction: column; gap: 14px; }
 .lesson .lesson-head { margin: 0; }
 .lesson .lesson-body { position: relative; padding: 0; }
-.lesson-scroll { padding: 26px clamp(18px, 4vw, 40px); }
+.lesson-scroll { position: relative; padding: 26px clamp(18px, 4vw, 40px); }
 .lesson-foot { display: flex; flex-direction: column; gap: 12px; }
 .lesson-note .feedback { margin: 0; }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }

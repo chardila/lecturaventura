@@ -517,7 +517,14 @@
     if (r.bottom > v.bottom) sc.scrollTop += r.bottom - v.bottom + 12;
     else if (r.top < v.top) sc.scrollTop -= v.top - r.top + 12;
   }
+  // Al aparecer, «Siguiente» puede quedar bajo el dedo que acaba de responder.
+  function showNext() {
+    var nb = $("#nextBtn"); nb.classList.remove("hidden");
+    nb.onclick = nextTask;
+    ignoreTapsUntil = Date.now() + 400;
+  }
   function nextTask() {
+    if (Date.now() < ignoreTapsUntil) return;              // onclick propio: la escucha general no lo frena
     ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no salta la pantalla siguiente
     session.ti++; renderTask();
   }
@@ -638,8 +645,7 @@
       fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
       ding(true); maybeSurprise();
-      var nb = $("#nextBtn"); nb.classList.remove("hidden");
-      nb.onclick = nextTask;
+      showNext();
       session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
@@ -716,8 +722,7 @@
     if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
-    var nb = $("#nextBtn"); nb.classList.remove("hidden");
-    nb.onclick = nextTask;
+    showNext();
     if (!correct) revealOption(buttons[view.answer]);
     updateMore();
     recordUnit(questionUnit(task, isOpen ? undefined : correct));

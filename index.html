@@ -372,7 +372,7 @@ section > h2.plate { margin-bottom: 14px; }
 .lesson { display: flex; flex-direction: column; gap: 14px; }
 .lesson .lesson-head { margin: 0; }
 .lesson .lesson-body { position: relative; padding: 0; }
-.lesson-scroll { padding: 26px clamp(18px, 4vw, 40px); }
+.lesson-scroll { position: relative; padding: 26px clamp(18px, 4vw, 40px); }
 .lesson-foot { display: flex; flex-direction: column; gap: 12px; }
 .lesson-note .feedback { margin: 0; }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -6083,7 +6083,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (r.bottom > v.bottom) sc.scrollTop += r.bottom - v.bottom + 12;
     else if (r.top < v.top) sc.scrollTop -= v.top - r.top + 12;
   }
+  // Al aparecer, «Siguiente» puede quedar bajo el dedo que acaba de responder.
+  function showNext() {
+    var nb = $("#nextBtn"); nb.classList.remove("hidden");
+    nb.onclick = nextTask;
+    ignoreTapsUntil = Date.now() + 400;
+  }
   function nextTask() {
+    if (Date.now() < ignoreTapsUntil) return;              // onclick propio: la escucha general no lo frena
     ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no salta la pantalla siguiente
     session.ti++; renderTask();
   }
@@ -6204,8 +6211,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
       ding(true); maybeSurprise();
-      var nb = $("#nextBtn"); nb.classList.remove("hidden");
-      nb.onclick = nextTask;
+      showNext();
       session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
@@ -6282,8 +6288,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
-    var nb = $("#nextBtn"); nb.classList.remove("hidden");
-    nb.onclick = nextTask;
+    showNext();
     if (!correct) revealOption(buttons[view.answer]);
     updateMore();
     recordUnit(questionUnit(task, isOpen ? undefined : correct));

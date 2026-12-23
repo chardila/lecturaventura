@@ -132,6 +132,7 @@ const UI = {
     practiceLocked: "Termina una historia para abrir la siguiente",
     parentPractice: "Práctica en voz alta",
     parentHelped: "Palabras con ayuda",
+    parentPracticeNote: "Aquí solo van las palabras que pidió oír. Las dudas y lo confirmado están en «Lecturas».",
     parentLastSessions: "Últimas prácticas",
     chooseStory: "Elige una historia",
     minutes: "min",

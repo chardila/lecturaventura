@@ -819,6 +819,7 @@
     $("#screen-session").innerHTML = html;
   }
 
+  var ignoreTapsUntil = 0;
   function stopPracticeListening() {
     if (session && session.rec) { var r = session.rec; session.rec = null; try { r.stop(); } catch (e) {} }
     if (reviewState && reviewState.rec) { var r2 = reviewState.rec; reviewState.rec = null; try { r2.stop(); } catch (e) {} }
@@ -832,6 +833,7 @@
     if (!was) return;
     var mic = $("#practice-mic"); if (mic) mic.classList.remove("listening");
     setMsg("");
+    if (session && session.mode === "practice" && !session.sentClosed) showChoices();     // ya hubo un intento
   }
   function hearAloud(text) { cancelListening(); speak(text); }
 
@@ -847,7 +849,11 @@
   }
 
   function practiceListen() {
-    if (!session || session.mode !== "practice" || session.rec) return;      // doble toque
+    if (!session || session.mode !== "practice") return;
+    if (session.rec) {                  // un segundo toque deja de escuchar; el doble toque no
+      if (Date.now() - session.listenStart > 1000) cancelListening();
+      return;
+    }
     if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }
     stopSpeech();
     var mine = session, heard = "", got = false, err = null;
@@ -917,7 +923,7 @@
   function completeSentence(by) {
     if (session.sentClosed) return;
     var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
-    var heard = by !== "next" || session.track.n > 0;
+    var heard = by !== "next";                 // lo seguido con duda no cuenta como leído
     recordUnit(ReadingLog.sentenceUnit(session.track,
       { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, by: by }));
     session.helped = session.helped.concat(session.track.miss);
@@ -1486,7 +1492,8 @@
       html += '<div class="spacer"></div><h3>\uD83D\uDDE3\uFE0F ' + t("parentPractice") + '</h3>';
       if (!ps.length) html += '<p class="muted">' + t("noData") + '</p>';
       else {
-        html += '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentHelped") + '</strong></div>';
+        html += '<p class="muted">' + t("parentPracticeNote") + '</p>' +
+          '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentHelped") + '</strong></div>';
         ps.slice(0, 8).forEach(function (p) {
           html += '<div class="row"><span>' + p.date + '</span><strong>' + p.helped + '</strong></div>';
         });
@@ -1697,6 +1704,7 @@
      EVENT-DELEGATION (ein Listener fuer Touch/Click)
      ============================================================ */
   document.addEventListener("click", function (e) {
+    if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
     var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset]");
     if (!tg) return;
 
@@ -1780,7 +1788,7 @@
       case "practice-go":
         if (session && session.mode === "practice" && !session.sentClosed) {
           cancelListening(); completeSentence("next");
-          if (Recognizer.isSupported()) practiceNext();     // sin reconocedor, «Siguiente» como antes
+          if (Recognizer.isSupported()) { practiceNext(); ignoreTapsUntil = Date.now() + 400; }   // sin reconocedor, «Siguiente» como antes
         }
         break;
       case "practice-adult-next":

@@ -1192,6 +1192,7 @@
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
+        '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
         '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
@@ -1318,6 +1319,7 @@
       if (rp) withProfile(rp.id, parentSheet);
       return true;
     }
+    if (act === "parents-readings") { readingSheet(tg.dataset.id); return true; }
     if (act === "parents-reset-progress" || act === "parents-delete") {
       var dp = Profiles.findProfile(store, tg.dataset.id);
       if (!dp) return true;
@@ -1364,6 +1366,63 @@
     $(".app").inert = false;
     if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
     sheetOpener = null;
+  }
+
+  /* ---- Lecturas registradas (docs/09 §5): recuentos, nunca porcentajes ni consejos ---- */
+  function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
+  function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  function sentenceLines(x) {
+    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
+      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+  }
+  function metricLines(m) {
+    var html = m.sentences.total ? sentenceLines(m.sentences) : "";
+    [["comprehension", "comprehension"], ["spelling", "spelling"], ["vocab", "vocabulary"]].forEach(function (k) {
+      var q = m.questions[k[0]];
+      html += readLine(t(k[1]), t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
+        t("withHelp") + " " + ofText(q.supported.ok, q.supported.n));
+    });
+    var words = Object.keys(m.miss);
+    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    return html;
+  }
+  function sessionCard(s) {
+    var info = findStory(s.story), x = s.metrics.sentences, ok = 0, n = 0;
+    ["comprehension", "spelling", "vocab"].forEach(function (k) {
+      var q = s.metrics.questions[k];
+      ok += q.alone.ok + q.supported.ok; n += q.alone.n + q.supported.n;
+    });
+    return '<div class="reading-session">' +
+      '<strong>' + esc(info ? loc(info.story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
+      t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), ofText(ok, n)) + '</div>';
+  }
+  function readingHtml(log) {
+    var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
+      '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
+    if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
+    var blocks = ReadingLog.report(log, Calendar.weekStart);
+    if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
+    blocks.forEach(function (b) {
+      if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
+      b.weeks.forEach(function (w) {
+        html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
+          '<h4>' + t("newTexts") + '</h4>' +
+          (w.first.sentences.total || hasQuestions(w.first) ? metricLines(w.first) : '<p class="muted">' + t("noDataShort") + '</p>') +
+          '</div>';
+      });
+      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(sessionCard).join("");
+    });
+    return html;
+  }
+  function hasQuestions(m) {
+    return ["comprehension", "spelling", "vocab"].some(function (k) { return m.questions[k].alone.n + m.questions[k].supported.n > 0; });
+  }
+  function readingSheet(profileId) {
+    var p = Profiles.findProfile(store, profileId);
+    if (!p) return;
+    withProfile(profileId, function () { openSheet(readingHtml(p.game.log)); });
   }
 
   function parentSheet() {

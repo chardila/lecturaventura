@@ -337,6 +337,8 @@ p { margin: 0 0 .8em; }
 .avatar-opt.on { border-color: var(--c-primary); }
 .text-peek { margin-bottom: 12px; }
 .text-peek summary { cursor: pointer; padding: 8px 0; font-weight: 700; touch-action: manipulation; }
+.reading-week, .reading-session { margin-bottom: 18px; }
+.reading-week .row strong, .reading-session .row strong { text-align: right; }
 </style>
 </head>
 <body>
@@ -424,6 +426,25 @@ const UI = {
     storiesShort: "Solo cortas",
     storiesLong: "Solo largas",
     viewReport: "Informe",
+    readings: "Lecturas",
+    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado.",
+    readingsNone: "Todavía no hay lecturas registradas.",
+    readingsNewer: "Estos datos son de una versión más nueva de la app.",
+    ofCount: "{x} de {n}",
+    noDataShort: "sin datos",
+    aloneSentences: "Frases sin apoyo",
+    firstTry: "A la primera",
+    undetermined: "Sin determinar",
+    withoutHelp: "sin ayuda",
+    withHelp: "con ayuda",
+    modeledWords: "Palabras que necesitaron modelo",
+    newTexts: "En textos nuevos",
+    weekOfDay: "Semana del",
+    modeAloud: "en voz alta",
+    modeSilent: "silenciosa",
+    voided: "anulada",
+    readingSessions: "Sesiones",
+    questions: "Preguntas",
     resetProgress: "Borrar progreso",
     deleteProfile: "Eliminar jugador",
     exportProfiles: "Exportar perfiles",
@@ -619,6 +640,25 @@ const UI = {
     storiesShort: "Short only",
     storiesLong: "Long only",
     viewReport: "Report",
+    readings: "Readings",
+    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated.",
+    readingsNone: "No readings recorded yet.",
+    readingsNewer: "This data comes from a newer version of the app.",
+    ofCount: "{x} of {n}",
+    noDataShort: "no data",
+    aloneSentences: "Sentences without support",
+    firstTry: "First try",
+    undetermined: "Undetermined",
+    withoutHelp: "no help",
+    withHelp: "with help",
+    modeledWords: "Words that needed modelling",
+    newTexts: "In new texts",
+    weekOfDay: "Week of",
+    modeAloud: "read aloud",
+    modeSilent: "silent",
+    voided: "voided",
+    readingSessions: "Sessions",
+    questions: "Questions",
     resetProgress: "Reset progress",
     deleteProfile: "Delete player",
     exportProfiles: "Export profiles",
@@ -5926,6 +5966,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
         '<div class="btn-row">' +
         '<button class="btn ghost" data-act="parents-edit" data-id="' + esc(p.id) + '">' + t("editProfile") + '</button>' +
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
+        '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
         '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
@@ -6052,6 +6093,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       if (rp) withProfile(rp.id, parentSheet);
       return true;
     }
+    if (act === "parents-readings") { readingSheet(tg.dataset.id); return true; }
     if (act === "parents-reset-progress" || act === "parents-delete") {
       var dp = Profiles.findProfile(store, tg.dataset.id);
       if (!dp) return true;
@@ -6098,6 +6140,63 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     $(".app").inert = false;
     if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
     sheetOpener = null;
+  }
+
+  /* ---- Lecturas registradas (docs/09 §5): recuentos, nunca porcentajes ni consejos ---- */
+  function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
+  function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  function sentenceLines(x) {
+    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
+      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+  }
+  function metricLines(m) {
+    var html = m.sentences.total ? sentenceLines(m.sentences) : "";
+    [["comprehension", "comprehension"], ["spelling", "spelling"], ["vocab", "vocabulary"]].forEach(function (k) {
+      var q = m.questions[k[0]];
+      html += readLine(t(k[1]), t("withoutHelp") + " " + ofText(q.alone.ok, q.alone.n) + " \u00b7 " +
+        t("withHelp") + " " + ofText(q.supported.ok, q.supported.n));
+    });
+    var words = Object.keys(m.miss);
+    if (words.length) html += readLine(t("modeledWords"), words.map(esc).join(", "));
+    return html;
+  }
+  function sessionCard(s) {
+    var info = findStory(s.story), x = s.metrics.sentences, ok = 0, n = 0;
+    ["comprehension", "spelling", "vocab"].forEach(function (k) {
+      var q = s.metrics.questions[k];
+      ok += q.alone.ok + q.supported.ok; n += q.alone.n + q.supported.n;
+    });
+    return '<div class="reading-session">' +
+      '<strong>' + esc(info ? loc(info.story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
+      t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), ofText(ok, n)) + '</div>';
+  }
+  function readingHtml(log) {
+    var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
+      '<h2>\uD83D\uDCC8 ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
+    if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
+    var blocks = ReadingLog.report(log, Calendar.weekStart);
+    if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
+    blocks.forEach(function (b) {
+      if (blocks.length > 1) html += '<h3>' + langLabel(b.lang) + '</h3>';
+      b.weeks.forEach(function (w) {
+        html += '<div class="reading-week"><h3>' + t("weekOfDay") + ' ' + esc(w.week) + '</h3>' + metricLines(w.all) +
+          '<h4>' + t("newTexts") + '</h4>' +
+          (w.first.sentences.total || hasQuestions(w.first) ? metricLines(w.first) : '<p class="muted">' + t("noDataShort") + '</p>') +
+          '</div>';
+      });
+      html += '<h3>' + t("readingSessions") + '</h3>' + b.sessions.map(sessionCard).join("");
+    });
+    return html;
+  }
+  function hasQuestions(m) {
+    return ["comprehension", "spelling", "vocab"].some(function (k) { return m.questions[k].alone.n + m.questions[k].supported.n > 0; });
+  }
+  function readingSheet(profileId) {
+    var p = Profiles.findProfile(store, profileId);
+    if (!p) return;
+    withProfile(profileId, function () { openSheet(readingHtml(p.game.log)); });
   }
 
   function parentSheet() {

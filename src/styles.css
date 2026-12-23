@@ -327,3 +327,5 @@ p { margin: 0 0 .8em; }
 .avatar-opt.on { border-color: var(--c-primary); }
 .text-peek { margin-bottom: 12px; }
 .text-peek summary { cursor: pointer; padding: 8px 0; font-weight: 700; touch-action: manipulation; }
+.reading-week, .reading-session { margin-bottom: 18px; }
+.reading-week .row strong, .reading-session .row strong { text-align: right; }

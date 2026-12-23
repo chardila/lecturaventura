@@ -17,6 +17,9 @@ Al abrir la app aparece **¿Quién juega?**, con un perfil por niño. Cada perfi
 ## Inicio
 Un **sendero de campamento** muestra los mundos en el orden en que se abren, y las dos series de historias largas son cabañas a un lado. Al lado (o debajo, con la tableta parada) un panel trae la mascota, las misiones y los botones. **Seguir** lleva al primer mundo abierto con historias sin terminar; si no queda ninguno, a una historia larga. En pantallas angostas el sendero pasa a ser una columna.
 
+## Lectura y preguntas
+En la tableta todo queda a la vista: el texto o la pregunta a la izquierda y, a la derecha, el panel con la mascota, los avisos y los botones (con la tableta parada, el panel va abajo). Si el texto no cabe, se desplaza solo su recuadro y un difuminado avisa que sigue. Las respuestas se marcan con ✓ y ✕, no solo con color; en las de adivinar la elegida queda resaltada, sin acierto ni fallo. En un teléfono la página se desplaza entera.
+
 ## Historias largas
 Seis historias originales de ~10 minutos, en español e inglés, en dos series que se abren de una en una: **Mili y Nubi** (cuentos cortos de magia y amistad, para quien lee despacio) y **Dani Mala Pata** (humor en primera persona, más largas). Aparecen como dos **cabañas** en el mapa. En la zona de padres, cada perfil tiene el ajuste **Historias que ve este jugador**: todas, solo las cortas o solo las largas.
 - Están en `src/stories-long.js`; para añadir una, se agrega otra historia al mundo (`mili.stories.push(...)` o `dani.stories.push(...)`) y `tests/long-stories.test.js` comprueba largo, frases cortas, tono y preguntas.

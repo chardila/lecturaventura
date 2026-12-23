@@ -8,6 +8,8 @@
 
 **Tech Stack:** HTML, CSS y JS puros; `node --test`; `build.sh` (bash). Sin dependencias nuevas.
 
+**Commits:** terminan con la línea `Co-Authored-By` del modelo que implemente.
+
 **Spec:** `docs/superpowers/specs/2026-12-22-estilo-campamento-design.md`. Maqueta: `docs/superpowers/mockups/2026-12-22-estilo.html`, dirección A.
 
 ## Global Constraints
@@ -35,7 +37,7 @@
 ### Task 1: Tokens, piezas y aviso emergente
 
 **Files:**
-- Modify: `src/styles.css`, `build.sh` (`theme-color` → `#d4ecd9`), `index.html` (generado)
+- Modify: `src/styles.css`, `src/app.js` (color del botón «Eliminar»), `build.sh` (`theme-color` → `#d4ecd9`), `index.html` (generado)
 - Test: `tests/skin.test.js` (nuevo)
 
 **Interfaces:**
@@ -47,7 +49,8 @@
 var PAIRS_TEXT = [["ink","bg"],["ink","surface"],["ink","surface-2"],["ink-soft","surface"],
   ["primary-ink","primary"],["accent-ink","accent"],["ok-ink","ok-bg"],["bad-ink","bad-bg"],
   ["locked-ink","locked-bg"],["toast-ink","toast-bg"],["lit-ink","lit-bg"],["doubt-ink","doubt-bg"],
-  ["ink","warm-bg"],["ink","hot-bg"]];
+  ["ink","warm-bg"],["ink","hot-bg"],["ink-soft","ok-bg"],["ink-soft","bad-bg"],
+  ["ink-soft","locked-bg"],["primary","surface"],["bad-ink","surface"]];
 var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad-line","surface"],["locked-line","surface"]];
 ```
 
@@ -56,7 +59,7 @@ var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad
   - `sin colores fijos fuera de los tokens`: el resto no casa `/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|[:\s,(](white|black)(?![\w-])/i`.
   - `sin backdrop-filter ni blur`.
   - `los estados no usan opacity`: las reglas cuyo selector contiene `[disabled]`, `:disabled`, `.locked` o `.mission.done` no declaran `opacity` (salvo `opacity: 1`) ni `filter`.
-  - `aviso oculto del todo`: la regla `.toast` contiene `visibility: hidden` y `.toast.show` contiene `visibility: visible`.
+  - `aviso oculto del todo`: la regla `.toast` contiene `opacity: 0`, `pointer-events: none` y `translateY(calc(100% + 40px))`, y no `visibility` ni `display` (es `role="status"`: debe seguir en el árbol de accesibilidad); `.toast.show` contiene `opacity: 1`.
 
 - [ ] **Step 2:** `node --test tests/skin.test.js` → FAIL.
 - [ ] **Step 3: Implementar** en `src/styles.css`.
@@ -66,9 +69,10 @@ var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad
   - `.seg button.on`, `.mc.correct .key`, `.mc.wrong .key`, `.feedback`, `.pw.*`, `.mc.warm/.hot`, `.overlay`: su par de tokens. Quitar las reglas sueltas `[data-theme="dark"] …`.
   - Bloqueado: `border-style: dashed`, `--c-locked-*`, sin `filter` ni `opacity`.
   - `.icon-btn`: 64×64. `.text-peek summary`: `min-height: var(--tap)`.
-  - `.toast`: `opacity: 0; visibility: hidden`, visible solo con `.show`; fondo y tinta `--c-toast-*`.
+  - `.toast`: oculto con `opacity: 0; pointer-events: none` y `transform: translateX(-50%) translateY(calc(100% + 40px))`, sin `visibility`; fondo y tinta `--c-toast-*`.
+  - Rojo y dorado sueltos: `.timer.low`, `.chip.gold` y el `style="color:var(--c-red)"` del botón «Eliminar» en `src/app.js` pasan a tokens (`--c-bad-ink` para el rojo).
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS.
-- [ ] **Step 5:** `git add src/styles.css tests/skin.test.js build.sh index.html && git commit -m "feat: colores por tokens y piezas con borde marcado; el aviso vacío ya no asoma"`
+- [ ] **Step 5:** `git add src/styles.css src/app.js tests/skin.test.js build.sh index.html && git commit -m "feat: colores por tokens y piezas con borde marcado; el aviso vacío ya no asoma"`
 
 ### Task 2: Nunito incrustada
 
@@ -86,7 +90,7 @@ var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad
 - [ ] **Step 2:** `node --test tests/skin.test.js` → FAIL.
 - [ ] **Step 3:** En `build.sh`, dentro de `<style>` y antes de `styles.css`: un comentario con el copyright y «SIL Open Font License, Version 1.1, https://openfontlicense.org», y dos `@font-face` (familia `Nunito`, pesos 800 y 900, `font-display: swap`) con `base64 < archivo | tr -d '\n'`. En `styles.css`, aplicar `--font-ui` a `.btn, h1, .sheet > h2, section > h2, .sec-head h2, .plate, .chip, .eyebrow, .hud .who, .seg button, .toast`.
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS. `index.html` crece unos 70 KB.
-- [ ] **Step 5:** `git commit -m "feat: Nunito en controles y títulos, dentro de index.html"`
+- [ ] **Step 5:** `git add src/fonts build.sh src/styles.css tests/skin.test.js index.html && git commit -m "feat: Nunito en controles y títulos, dentro de index.html"`
 
 ### Task 3: Escenario y superficies para el texto suelto
 
@@ -106,8 +110,9 @@ var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad
   - Escenario en capas, cada una un SVG con su ancla, para que en vertical no se recorte nada: colinas (ancho completo abajo, `preserveAspectRatio="none"`), pinos izquierdos, pinos derechos, carpa, fogata y cielo (sol; con `[data-theme="dark"]`, luna y estrellas). Formas de la función `camp()` de la maqueta (`pine`, colinas, carpa, fogata). Colores por clase con tokens `--c-scene-*`.
   - `.panel`: envolver el `center-col` de resultado, candado, zona de padres y formulario de perfil.
   - `.plate`: título y notas de «¿Quién juega?» (`h1`, `noProfiles`, `storageNote`), los `h2` del inicio, `h1` y subtítulo de la lista de historias y de la práctica.
+  - `.data-warning`: fondo `var(--c-surface)`.
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS.
-- [ ] **Step 5:** `git commit -m "feat: escenario de campamento de día y de noche"`
+- [ ] **Step 5:** `git add src/shell.html src/styles.css src/app.js tests/skin.test.js index.html && git commit -m "feat: escenario de campamento de día y de noche"`
 
 ### Task 4: Iconos propios en las pantallas de quien lee
 
@@ -142,12 +147,12 @@ test("los nombres usados en app.js existen", function () {
 ```
 
 - [ ] **Step 2:** `node --test tests/icons.test.js` → FAIL (módulo inexistente).
-- [ ] **Step 3: Implementar** `src/icons.js` y usarlo en: `hudHtml` (estrella, moneda, racha con `t("stars")`, `t("coins")`, `t("streak")` como rótulo; botón de cambiar jugador), `renderProfiles` (libro de cabecera, aviso, candado), `renderHome` y `mission(ic, …)` (`ic` pasa a ser un nombre de icono; cumplida → `check`), botones de sección, `worldCard` (candado, estrella; `unlockAt` sin ⭐ en `content.js` `es`/`en` y el icono detrás), `renderWorld` (candado, estrella, cronómetro), `timerHtml`, `renderSection`, `textPeekHtml`, `renderTask`, `renderDetector`, `taskBadge` (quiz `question`, predict `crystal`, vocab `chat`, missing `letters`, syllable `puzzle`, wordimage `image`, sentence `link`, spellfix `search`, retell `voice`, detector `detector`), `finishSession` (fila de estrellas `star`/`star-empty`, chips, nivel `party`, mundo `map`, repaso, racha).
+- [ ] **Step 3: Implementar** `src/icons.js`. Toda llamada lleva el nombre literal (`Icons.svg("…")`), también cada entrada de `taskBadge`, para que la prueba las vea. Usarlo en: `hudHtml` (estrella, moneda, racha con `t("stars")`, `t("coins")`, `t("streak")` como rótulo; botón de cambiar jugador), `renderProfiles` (libro de cabecera, aviso, candado), `renderHome` y `mission(ic, …)` (`ic` llega como SVG ya hecho: `mission(Icons.svg("book"), …)`; cumplida → `Icons.svg("check")`), botones de sección, `worldCard` (candado, estrella; `unlockAt` sin ⭐ en `content.js` `es`/`en` y el icono detrás), `renderWorld` (candado, estrella, cronómetro), `timerHtml`, `renderSection`, `textPeekHtml`, `renderTask`, `renderDetector`, `taskBadge` (quiz `question`, predict `crystal`, vocab `chat`, missing `letters`, syllable `puzzle`, wordimage `image`, sentence `link`, spellfix `search`, retell `voice`, detector `detector`), `finishSession` (fila de estrellas `star`/`star-empty`, chips, nivel `party`, mundo `map`, repaso, racha).
   - Cerrar (`✕`) pasa a `Icons.svg("close")` con `aria-label="' + t("close") + '"` en el botón.
   - `easyOn`: quitar 🪶 en `content.js` `es`/`en` y poner el icono en el chip.
   - Se quedan: `world.emoji`, `story`, `BADGES`, `state.avatar`, banderas, `difficultyDots`, flechas `→ ←`, y los emojis dentro de `fb.innerHTML`.
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS.
-- [ ] **Step 5:** `git commit -m "feat: iconos propios en las pantallas de lectura"`
+- [ ] **Step 5:** `git add src/icons.js tests/icons.test.js build.sh src/app.js src/content.js src/styles.css index.html && git commit -m "feat: iconos propios en las pantallas de lectura"`
 
 ### Task 5: Iconos en práctica, padres, diálogos, avisos y confeti
 
@@ -160,7 +165,7 @@ test("los nombres usados en app.js existen", function () {
 - Produces: `toast(msg: string, icon?: string)` (icono + `esc(msg)`); en `app.js`, `setMicLabel(button, text, icon)` que escribe `innerHTML` con icono y texto.
 
 - [ ] **Step 1: Pruebas que fallan:**
-  - `app.js no dibuja emojis en controles`: decodificar los `\uXXXX` del fuente y revisar línea por línea, excluyendo las que casen `/fb\.innerHTML|randomPraise\(\)|state\.avatar/`, contra `/[\u2300-\u23FF\u2600-\u26FF\u2700-\u2757\u2B00-\u2BFF\uFF0B]|[\u{1F000}-\u{1FAFF}]/u` → ninguna coincidencia.
+  - `app.js no dibuja emojis en controles`: decodificar los `\uXXXX` del fuente y revisar línea por línea, saltando las líneas de comentario (`//`, `/*`, `*`) y el comentario al final de línea (hay ✓ y ✕ en comentarios), y excluyendo las que casen `/fb\.innerHTML|randomPraise\(\)|state\.avatar/`, contra `/[\u2300-\u23FF\u2600-\u26FF\u2700-\u2757\u2B00-\u2BFF\uFF0B]|[\u{1F000}-\u{1FAFF}]/u` → ninguna coincidencia.
   - `textos de controles sin emoji`: cargar `UI` como hace `tests/helpers/load-content.js` (devolviendo `UI`) y comprobar que en `es` y `en` no traen emoji ni `✓`: `practiceRead practiceHear practiceDone practiceAgain practiceAdultOk easyOn unlockAt jokerUsed bonusStar readingsNote`.
   - `el micrófono no pierde el icono`: `app.js` no casa `/\b(mic|review)\.textContent\s*=/`.
 - [ ] **Step 2:** `node --test tests/icons.test.js` → FAIL.
@@ -171,7 +176,7 @@ test("los nombres usados en app.js existen", function () {
   - Confeti: `el("div", "confetti c" + (i % 5))` sin texto; `.confetti` de 10×14 px y cinco colores por tokens.
   - `content.js`: quitar 🎤 🔊 ✓ ⏱️ ⭐ de las claves listadas en el Step 1; `readingsNote` pasa a nombrar «Estuvo bien» / “That was right”.
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS (incluida `voice-coverage`: los textos de historias no cambiaron).
-- [ ] **Step 5:** `git commit -m "feat: iconos propios en práctica, padres, avisos y confeti"`
+- [ ] **Step 5:** `git add src/app.js src/content.js src/styles.css tests/icons.test.js index.html && git commit -m "feat: iconos propios en práctica, padres, avisos y confeti"`
 
 ### Task 6: Revisión visual y documentación
 
@@ -182,6 +187,6 @@ test("los nombres usados en app.js existen", function () {
 - [ ] **Step 2:** Repetir lectura, pregunta y práctica con `readScale: "large"` + `readFont: "dyslexia"`, con un perfil en inglés y con un nombre de 20 caracteres.
 - [ ] **Step 3: Mirar cada captura** contra la maqueta y el Review Focus: nada cortado ni solapado, ningún texto directo sobre el dibujo, botones de quien lee de 64 px o más, ningún emoji en controles, sin errores de consola. Corregir, reconstruir y repetir.
 - [ ] **Step 4:** `node --test tests/*.test.js` → PASS; `bash build.sh && git status --short` no deja `index.html` pendiente tras el commit.
-- [ ] **Step 5:** `git commit -m "docs: estilo de campamento en README y hoja de ruta"`
+- [ ] **Step 5:** `git add README.md docs/08-roadmap.md src tests index.html && git commit -m "docs: estilo de campamento en README y hoja de ruta"`
 
 La prueba en la Fire se hace después de publicar y queda como pendiente en la descripción del PR.

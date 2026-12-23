@@ -301,6 +301,7 @@ section > h2.plate { margin-bottom: 14px; }
 .feedback.show.with-mascot { display: flex; align-items: center; gap: 12px; }
 .feedback.with-mascot > div { min-width: 0; }
 .peeking .feedback .mascot { display: none; }
+.mission .mascot { width: 48px; height: 48px; }
 #screen-result .mascot { display: block; width: 128px; height: 128px; margin: 0 auto; }
 
 /* Fortschritt / Timer */

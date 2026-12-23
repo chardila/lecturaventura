@@ -33,7 +33,7 @@ Seis historias originales de ~10 minutos, en español e inglés, en dos series q
 - Diseño: `docs/superpowers/specs/2026-10-27-historias-largas-design.md`; plan: `docs/superpowers/plans/2026-10-27-historias-largas.md`.
 
 ## Cuentos ilustrados
-Botón **Cuentos** en el inicio: quince cuentos de [African Storybook](https://www.africanstorybook.org/) y [StoryWeaver](https://storyweaver.org.in/) (Pratham Books), traducidos y adaptados al español de Colombia (con el inglés original). Se leen como un libro, la ilustración junto al texto, y terminan con tres preguntas.
+Botón **Cuentos** en el inicio: veintidós cuentos de [African Storybook](https://www.africanstorybook.org/) y [StoryWeaver](https://storyweaver.org.in/) (Pratham Books), traducidos y adaptados al español de Colombia (con el inglés original). Se leen como un libro, la ilustración junto al texto, y terminan con tres preguntas.
 - Cuatro vienen abiertos. **Terminar** una historia nueva (aciertos aparte; releer no cuenta) deja escoger otro cuento entre tres portadas.
 - En la zona de padres, cada perfil tiene el ajuste **Abrir todos los cuentos**.
 - Importar otro: se agrega a la tabla `STORIES` de `tools/importar-cuentos.js` (con qué imagen va en cada página), se corre `node tools/importar-cuentos.js <número>` para bajar las imágenes a `cuentos/`, se escribe el cuento en `src/books.js` con sus créditos y preguntas, y `node tools/generar-voces.js` (que además pone en cada ruta de imagen la huella de su contenido; hay que correrlo también al corregir una imagen). Las ilustraciones y las traducciones las revisa un adulto antes de publicar.

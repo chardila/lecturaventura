@@ -912,7 +912,8 @@
   function completeSentence(heard) {
     var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
     recordUnit(ReadingLog.sentenceUnit(session.track,
-      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs,
+        by: heard && !session.track.miss.length ? "app" : "next" }));
     session.track = ReadingLog.newTrack();
     Practice.tallySentence(session, count, heard);
     session.sentDone++;
@@ -1373,9 +1374,13 @@
   function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
   function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
   function sentenceLines(x) {
-    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
-      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
-      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+    function byHelp(g) { return t("withoutHelp") + " " + g.alone + " \u00b7 " + t("withHelp") + " " + g.supported; }
+    return readLine(t("sentTotal"), x.total) +
+      readLine(t("sentAccepted"), byHelp(x.accepted)) +
+      readLine(t("sentAdult"), byHelp(x.adult)) +
+      readLine(t("sentDoubt"), x.doubt) +
+      readLine(t("undetermined"), x.undetermined) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.accepted.alone));
   }
   function metricLines(m) {
     var html = m.sentences.total ? sentenceLines(m.sentences) : "";

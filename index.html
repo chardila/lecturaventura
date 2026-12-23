@@ -429,17 +429,20 @@ const UI = {
     storiesLong: "Solo largas",
     viewReport: "Informe",
     readings: "Lecturas",
-    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado.",
+    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado. La app no sabe quién pulsa «✓ Estuvo bien».",
     readingsNone: "Todavía no hay lecturas registradas.",
     readingsNewer: "Estos datos son de una versión más nueva de la app.",
     ofCount: "{x} de {n}",
     noDataShort: "sin datos",
-    aloneSentences: "Frases sin apoyo",
+    sentTotal: "Frases",
+    sentAccepted: "La app las aceptó",
+    sentAdult: "Confirmadas por un adulto",
+    sentDoubt: "Con dudas sin revisar",
     firstTry: "A la primera",
     undetermined: "Sin determinar",
     withoutHelp: "sin ayuda",
     withHelp: "con ayuda",
-    modeledWords: "Palabras que necesitaron modelo",
+    modeledWords: "Palabras con ayuda",
     newTexts: "En textos nuevos",
     weekOfDay: "Semana del",
     modeAloud: "en voz alta",
@@ -644,17 +647,20 @@ const UI = {
     storiesLong: "Long only",
     viewReport: "Report",
     readings: "Readings",
-    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated.",
+    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated. The app can't tell who taps “✓ That was right”.",
     readingsNone: "No readings recorded yet.",
     readingsNewer: "This data comes from a newer version of the app.",
     ofCount: "{x} of {n}",
     noDataShort: "no data",
-    aloneSentences: "Sentences without support",
+    sentTotal: "Sentences",
+    sentAccepted: "The app accepted",
+    sentAdult: "Confirmed by an adult",
+    sentDoubt: "Doubtful, not reviewed",
     firstTry: "First try",
     undetermined: "Undetermined",
     withoutHelp: "no help",
     withHelp: "with help",
-    modeledWords: "Words that needed modelling",
+    modeledWords: "Words with help",
     newTexts: "In new texts",
     weekOfDay: "Week of",
     modeAloud: "read aloud",
@@ -4568,10 +4574,11 @@ var ReadingLog = (function () {
     return ("0000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
-  function sentenceOutcome(r) {
-    if (r.modeled) return "modeled";
-    if (r.src === "button") return "unknown";
-    return r.attempts <= 1 ? "first" : "reread";
+  // Quién cerró la frase: la app la aceptó, un adulto la confirmó o se siguió sin más.
+  function sentenceOutcome(by, attempts) {
+    if (by === "adult") return { src: "adult", out: "adult" };
+    if (by === "app") return { src: "asr", out: attempts <= 1 ? "first" : "reread" };
+    return attempts > 0 ? { src: "asr", out: "doubt" } : { src: "button", out: "unknown" };
   }
 
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
@@ -4637,7 +4644,8 @@ var ReadingLog = (function () {
   function metrics(log, opts) {
     function pair() { return { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } }; }
     var out = {
-      sentences: { total: 0, observed: 0, undetermined: 0, independent: 0, firstTry: 0 },
+      sentences: { total: 0, accepted: { alone: 0, supported: 0 }, adult: { alone: 0, supported: 0 },
+        doubt: 0, undetermined: 0, firstTry: 0 },
       miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
@@ -4650,11 +4658,13 @@ var ReadingLog = (function () {
         if (u.k === "s") {
           var t = out.sentences;
           t.total++;
-          if (u.src === "asr") t.observed++; else t.undetermined++;
-          if (u.src === "asr" && alone && (u.out === "first" || u.out === "reread")) {
-            t.independent++;
-            if (u.out === "first") t.firstTry++;
-          }
+          var help = alone ? "alone" : "supported";
+          if (u.src === "adult") t.adult[help]++;
+          else if (u.src === "asr" && (u.out === "first" || u.out === "reread")) {
+            t.accepted[help]++;
+            if (alone && u.out === "first") t.firstTry++;
+          } else if (u.src === "asr" && (u.out === "doubt" || u.out === "modeled")) t.doubt++;
+          else t.undetermined++;
           (Array.isArray(u.miss) ? u.miss : []).forEach(function (w) {
             out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
           });
@@ -4704,11 +4714,15 @@ var ReadingLog = (function () {
   function newTrack() { return { sup: [], n: 0, miss: [] }; }
   function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
 
+  function askWord(track, word) {
+    if (track.miss.indexOf(word) < 0) track.miss.push(word);
+    mark(track, "model");
+  }
+
   function sentenceUnit(track, info) {
-    var src = info.heard ? "asr" : "button";
+    var how = sentenceOutcome(info.by, track.n);
     return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
-      out: sentenceOutcome({ src: src, attempts: track.n, modeled: track.miss.length > 0 }),
-      src: src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+      out: how.out, src: how.src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
   }
 
   function questionUnit(track, info) {
@@ -4768,7 +4782,7 @@ var ReadingLog = (function () {
   return {
     summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
-    newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
+    newTrack: newTrack, mark: mark, askWord: askWord, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,
@@ -5691,7 +5705,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function completeSentence(heard) {
     var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
     recordUnit(ReadingLog.sentenceUnit(session.track,
-      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs,
+        by: heard && !session.track.miss.length ? "app" : "next" }));
     session.track = ReadingLog.newTrack();
     Practice.tallySentence(session, count, heard);
     session.sentDone++;
@@ -6152,9 +6167,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
   function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
   function sentenceLines(x) {
-    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
-      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
-      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+    function byHelp(g) { return t("withoutHelp") + " " + g.alone + " \u00b7 " + t("withHelp") + " " + g.supported; }
+    return readLine(t("sentTotal"), x.total) +
+      readLine(t("sentAccepted"), byHelp(x.accepted)) +
+      readLine(t("sentAdult"), byHelp(x.adult)) +
+      readLine(t("sentDoubt"), x.doubt) +
+      readLine(t("undetermined"), x.undetermined) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.accepted.alone));
   }
   function metricLines(m) {
     var html = m.sentences.total ? sentenceLines(m.sentences) : "";

@@ -44,11 +44,12 @@ test("hashText: estable ante espacios y distinta si cambia el texto", function (
 
 function session() { return Log.startSession(Log.ensureLog({}), INFO); }
 
-test("sentenceOutcome", function () {
-  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 1 }), "first");
-  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2 }), "reread");
-  assert.equal(Log.sentenceOutcome({ src: "asr", attempts: 2, modeled: true }), "modeled");
-  assert.equal(Log.sentenceOutcome({ src: "button", attempts: 0 }), "unknown");
+test("sentenceOutcome: quién cerró la frase", function () {
+  assert.deepEqual(Log.sentenceOutcome("app", 1), { src: "asr", out: "first" });
+  assert.deepEqual(Log.sentenceOutcome("app", 2), { src: "asr", out: "reread" });
+  assert.deepEqual(Log.sentenceOutcome("adult", 0), { src: "adult", out: "adult" });
+  assert.deepEqual(Log.sentenceOutcome("next", 1), { src: "asr", out: "doubt" });
+  assert.deepEqual(Log.sentenceOutcome("next", 0), { src: "button", out: "unknown" });
 });
 
 test("putUnit guarda solo lo permitido: nada de transcripciones ni horas", function () {
@@ -125,12 +126,14 @@ test("metrics: cuenta desde los eventos, con lo no determinado aparte", function
   };
   f(0, "first", "asr", []); f(1, "reread", "asr", []); f(2, "first", "asr", ["audio"]);
   f(3, "modeled", "asr", ["model"], ["cofre"]); f(4, "unknown", "button", []);
+  f(5, "doubt", "asr", []); f(6, "adult", "adult", []); f(7, "adult", "adult", ["audio"]);
   Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true });
   Log.putUnit(s, { k: "q", sec: 0, i: 1, type: "vocab", ok: false, sup: ["text"] });
   Log.putUnit(s, { k: "q", sec: 0, i: 2, type: "predict" });
   Log.setRating(log, "s1", "groups");
   var m = Log.metrics(log);
-  assert.deepEqual(m.sentences, { total: 5, observed: 4, undetermined: 1, independent: 2, firstTry: 1 });
+  assert.deepEqual(m.sentences, { total: 8, accepted: { alone: 2, supported: 1 },
+    adult: { alone: 1, supported: 1 }, doubt: 2, undetermined: 1, firstTry: 1 });
   assert.deepEqual(m.miss, { cofre: 1 });
   assert.deepEqual(m.questions.comprehension, { alone: { ok: 1, n: 1 }, supported: { ok: 0, n: 0 } });
   assert.deepEqual(m.questions.vocab, { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 1 } });
@@ -200,18 +203,13 @@ test("record y finish; sin registro utilizable no hacen nada", function () {
   assert.deepEqual(newer.log, { v: 2 });
 });
 
-test("sentenceUnit distingue primer intento, relectura, modelado y botón", function () {
-  var info = { sec: 0, i: 1, text: "El sol sale.", w: 3, ms: 800, heard: true };
+test("sentenceUnit y askWord: la palabra pedida cuenta como apoyo y no cambia el resultado", function () {
   var t = Log.newTrack(); t.n = 1;
-  assert.equal(Log.sentenceUnit(t, info).out, "first");
-  t.n = 2; Log.mark(t, "audio"); Log.mark(t, "audio");
-  var u = Log.sentenceUnit(t, info);
-  assert.equal(u.out, "reread"); assert.equal(u.src, "asr"); assert.deepEqual(u.sup, ["audio"]);
+  Log.askWord(t, "cofre"); Log.askWord(t, "cofre");
+  var u = Log.sentenceUnit(t, { sec: 0, i: 1, text: "El sol sale.", w: 3, ms: 800, by: "app" });
+  assert.equal(u.out, "first"); assert.equal(u.src, "asr");
+  assert.deepEqual(u.sup, ["model"]); assert.deepEqual(u.miss, ["cofre"]);
   assert.equal(u.h, Log.hashText("El sol sale."));
-  t.miss = ["sol"];
-  assert.equal(Log.sentenceUnit(t, info).out, "modeled");
-  var b = Log.sentenceUnit(Log.newTrack(), Object.assign({}, info, { heard: false }));
-  assert.equal(b.src, "button"); assert.equal(b.out, "unknown");
 });
 
 test("questionUnit: predecir sin ok; texto fácil como apoyo", function () {

@@ -52,6 +52,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Mascotas en lugar de los avatares, elegidas por quien juega (`diseño`) | #36 |
 | Inicio con sendero de campamento, panel y «Seguir» (`diseño`) | PR #37 |
 | Lectura y preguntas con panel al lado y respuestas con ✓ y ✕ (`diseño`) | PR #38 |
+| Mundos por historias terminadas; sin estrellas, monedas, nivel, racha ni misiones (`diseño`) | pendiente de PR |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
@@ -152,9 +153,10 @@ Sin umbrales fijos como verdad: los que se propongan serán hipótesis configura
 
 | Decisión | Afecta a | Propuesta |
 |---|---|---|
-| Estrellas, monedas, rachas y sorpresas (R-12) | fase 4 | No añadir más; revisar después de la fase 2 con datos de uso |
 | Sin reconocimiento, ¿la confirmación del adulto debe desbloquear historias? | práctica | Sí, sin contarlo en métricas, si se usa un dispositivo sin reconocimiento |
 | Términos de los audios de `edge-tts`: ¿se mantienen o se cambia de proveedor? | publicación | Mantenerlos para uso familiar; decidir antes de promocionar la app |
+
+Resuelta (2026-12-23): estrellas, monedas, rachas y sorpresas (R-12) se quitan; los mundos se abren por historias terminadas.
 
 Resuelta: la meta principal es la **fluidez amplia** (`docs/02`), con el ritmo solo como contexto; sustituye a la meta de velocidad de `BACKLOG.md`.
 

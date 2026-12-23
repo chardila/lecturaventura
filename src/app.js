@@ -27,7 +27,7 @@
   var activeId = null;
   function baseState(lang) {
     return Profiles.toState({ name: "", avatar: "", lang: lang, theme: "light", readScale: "normal",
-      readFont: "standard", sound: true, timers: false, stories: "all", game: Profiles.defaultGame() });
+      readFont: "standard", sound: true, timers: false, stories: "all", music: true, game: Profiles.defaultGame() });
   }
   var state = baseState(Profiles.defaultUiLang(store.lastLang, navigator.language));
   var session = null;
@@ -125,6 +125,7 @@
      ============================================================ */
   function show(id) {
     stopPracticeListening();
+    if (id !== "screen-session") stopMusic();
     var screens = document.querySelectorAll(".screen");
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
     var target = document.getElementById(id);
@@ -541,6 +542,7 @@
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
     if (session.ti >= tasks.length) { nextSection(); return; }
+    stopMusic();                                  // las preguntas van sin música
     var task = tasks[session.ti];
     if (task.type === "detector") { renderDetector(task, tasks); return; }
     var total = session.story.sections.length;
@@ -834,7 +836,7 @@
     paintSession('<div class="book"><div class="book-head">' +
       '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
-      '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
+      '<span class="book-count">' + (session.si + 1) + '/' + total + '</span>' + musicButtonHtml() + '</div>' +
       '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
       '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 260 ? " longer" : loc(sec.text).length > 150 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
       '<div class="book-actions">' +
@@ -1857,22 +1859,30 @@
   var voiceEl = new Audio();
   var speakId = 0, voiceBlobUrl = null, manifestPromise = null;
   var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  // Música de los cuentos: segunda pista en bucle. La voz (stopSpeech) no la toca.
+  var musicEl = new Audio(), musicId = 0, musicLoaded = null;
+  musicEl.loop = true;
   // Sigue armado (pointerdown, touchend y click) hasta que el play() silencioso funcione de verdad.
-  var unlockEvents = ["pointerdown", "touchend", "click"], unlockBusy = false;
-  function disarmUnlock() { unlockEvents.forEach(function (ev) { document.removeEventListener(ev, tryUnlock, true); }); }
-  function tryUnlock() {
-    if (unlockBusy) return;
-    try {
-      if (!voiceEl.paused || (voiceEl.src && voiceEl.src !== SILENT_WAV)) { disarmUnlock(); return; }   // ya suena un clip real: no pisarlo
-      unlockBusy = true;
-      voiceEl.src = SILENT_WAV;
-      var p = voiceEl.play();
-      if (p && p.then) p.then(function () { unlockBusy = false; disarmUnlock(); if (voiceEl.src === SILENT_WAV) voiceEl.pause(); },
-        function () { unlockBusy = false; });
-      else { unlockBusy = false; disarmUnlock(); if (voiceEl.src === SILENT_WAV) voiceEl.pause(); }
-    } catch (e) { unlockBusy = false; }
+  var unlockEvents = ["pointerdown", "touchend", "click"];
+  function armUnlock(audio) {
+    var busy = false;
+    function disarm() { unlockEvents.forEach(function (ev) { document.removeEventListener(ev, tryUnlock, true); }); }
+    function done() { busy = false; disarm(); if (audio.src === SILENT_WAV) audio.pause(); }
+    function tryUnlock() {
+      if (busy) return;
+      try {
+        if (!audio.paused || (audio.src && audio.src !== SILENT_WAV)) { disarm(); return; }   // ya suena un clip real: no pisarlo
+        busy = true;
+        audio.src = SILENT_WAV;
+        var p = audio.play();
+        if (p && p.then) p.then(done, function () { busy = false; });
+        else done();
+      } catch (e) { busy = false; }
+    }
+    unlockEvents.forEach(function (ev) { document.addEventListener(ev, tryUnlock, true); });
   }
-  unlockEvents.forEach(function (ev) { document.addEventListener(ev, tryUnlock, true); });
+  armUnlock(voiceEl);
+  armUnlock(musicEl);
   function stopSpeech() {
     speakId++;
     try { voiceEl.pause(); } catch (e) {}
@@ -1910,6 +1920,7 @@
   function blobUrlOf(resp) {
     return resp.blob().then(function (b) { return URL.createObjectURL(b); });
   }
+  // Sin red y con el audio regrabado aún sin bajar, sirve el que ya estaba guardado (misma ruta sin huella).
   function fetchClip(url) {
     return openVoiceCache().then(function (cache) {
       var cached = cache ? cache.match(url).catch(function () { return null; }) : Promise.resolve(null);
@@ -1920,6 +1931,10 @@
           if (!cache) return blobUrlOf(r);
           var copy = r.clone();
           return cache.put(url, copy).catch(function () {}).then(function () { return blobUrlOf(r); });
+        }).catch(function (err) {
+          var plain = url.split("?")[0];
+          if (!cache || plain === url) throw err;
+          return cache.match(plain).then(function (old) { if (!old) throw err; return blobUrlOf(old); });
         });
       });
     });
@@ -1941,6 +1956,31 @@
       var p = voiceEl.play();
       if (p && p.catch) p.catch(fallback);
     }).catch(fallback);
+  }
+  function stopMusic() {
+    musicId++;                                    // una carga que llegue tarde ya no suena
+    try { musicEl.pause(); } catch (e) {}
+  }
+  // Sin manifiesto, sin archivo o sin permiso para sonar: silencio, sin avisos.
+  function startMusic() {
+    if (!state.music) return;
+    var id = ++musicId;
+    function play() { var p = musicEl.play(); if (p && p.catch) p.catch(function () {}); }
+    if (musicLoaded) { play(); return; }
+    loadManifest().then(function (manifest) {
+      var url = manifest && manifest.music ? Object.keys(manifest.music)[0] : null;
+      if (!url || id !== musicId) return;
+      return fetchClip(url).then(function (src) {
+        if (id !== musicId) return;
+        musicLoaded = url;
+        musicEl.src = src;
+        play();
+      });
+    }).catch(function () {});
+  }
+  function musicButtonHtml() {
+    return '<button class="icon-btn" data-act="music" aria-pressed="' + !!state.music + '" aria-label="' + t(state.music ? "musicOff" : "musicOn") + '">' +
+      (state.music ? Icons.svg("music") : Icons.svg("music-off")) + '</button>';
   }
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();   // algunos navegadores cargan las voces de forma diferida
   function confetti() {
@@ -2044,7 +2084,14 @@
         break;
       case "speak":
         ReadingLog.mark(session.track, "audio");
-        speak(sectionDisplayText(session.story.sections[session.si])); break;
+        speak(sectionDisplayText(session.story.sections[session.si]));
+        if (session.story.book) startMusic();
+        break;
+      case "music":
+        state.music = !state.music; save();
+        if (state.music) startMusic(); else stopMusic();
+        tg.outerHTML = musicButtonHtml();          // sin repintar la página: cortaría la voz
+        break;
       case "toggleEasy": {
         var s0 = session.story.sections[session.si];
         session.easyText = !useEasy(s0);
@@ -2096,7 +2143,7 @@
   });
   document.addEventListener("scroll", updateMore, true);      // «scroll» no burbujea: en captura
   window.addEventListener("resize", updateMore);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { cancelListening(); stopMusic(); } });
   // Overlay-Hintergrund schliesst Sheet
   overlay.addEventListener("click", function (e) { if (e.target === overlay && Date.now() >= ignoreTapsUntil) closeSheet(); });
 
@@ -2126,5 +2173,6 @@
   // Fuer Tests / Konsole zugaenglich machen
   window.LeseAbenteuer = { state: function () { return state; }, CONTENT: CONTENT, estimateStoryMinutes: estimateStoryMinutes, sectionSeconds: sectionSeconds,
     Recognizer: Recognizer, Practice: Practice, Profiles: Profiles, Tasks: Tasks, store: function () { return store; },
-    enterProfile: enterProfile, leaveProfile: leaveProfile, session: function () { return session; }, startPractice: startPractice, parentSheet: parentSheet };
+    enterProfile: enterProfile, leaveProfile: leaveProfile, session: function () { return session; }, startPractice: startPractice, parentSheet: parentSheet,
+    musicPlaying: function () { return !musicEl.paused && musicEl.src !== SILENT_WAV; } };
 })();

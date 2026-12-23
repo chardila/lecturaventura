@@ -342,3 +342,14 @@ test("cuentos: perfil antiguo, borrar progreso y ajuste «abrir todos»", functi
   assert.deepEqual(p.game.books, { won: [], pending: 0, offer: [] });
   assert.equal(p.allBooks, true);
 });
+
+test("ajuste music: prendida por defecto y por perfil", function () {
+  var store = Profiles.emptyStore();
+  var a = Profiles.addProfile(store, { name: "Uno", lang: "es" }).profile;
+  var b = Profiles.addProfile(store, { name: "Dos", lang: "es" }).profile;
+  assert.equal(a.music, true);
+  assert.equal(Profiles.updateProfile(store, a.id, { music: false }).ok, true);
+  assert.equal(b.music, true);
+  assert.equal(Profiles.updateProfile(store, a.id, { music: "no" }).ok, false);
+  assert.equal(Profiles.parseStore(JSON.stringify(store)).profiles[0].music, false);
+});

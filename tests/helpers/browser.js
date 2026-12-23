@@ -2,7 +2,7 @@
 var fs = require("fs"), path = require("path"), http = require("http"), os = require("os");
 var spawn = require("child_process").spawn;
 var ROOT = path.join(__dirname, "..", "..");
-var TYPES = { ".html": "text/html; charset=utf-8", ".jpg": "image/jpeg", ".json": "application/json", ".mp3": "audio/mpeg" };
+var TYPES = { ".html": "text/html; charset=utf-8", ".jpg": "image/jpeg", ".json": "application/json", ".mp3": "audio/mpeg", ".wav": "audio/wav" };
 
 function findChrome() {
   var dirs = (process.env.PATH || "").split(path.delimiter);
@@ -30,7 +30,7 @@ async function open(missing) {
   await new Promise(function (r) { server.listen(0, "127.0.0.1", r); });
   var profile = fs.mkdtempSync(path.join(os.tmpdir(), "lectura-"));
   var chrome = spawn(findChrome(), ["--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
-    "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
+    "--remote-debugging-port=0", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + profile, "about:blank"], { stdio: "ignore" });
   var portFile = path.join(profile, "DevToolsActivePort"), port = null;
   for (var i = 0; i < 200 && !port; i++) {
     await sleep(100);

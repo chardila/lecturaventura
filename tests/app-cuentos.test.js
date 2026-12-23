@@ -143,3 +143,71 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
     await page.close();
   }
 });
+
+var Voice = require("../src/voice.js");
+
+test("música y voz de los cuentos", { skip: !browser.available && "no hay Chrome", timeout: 600000 }, async function (t) {
+  var page = await browser.open();
+  var M = TOOLS + `const on = () => LeseAbenteuer.musicPlaying(); const act = async a => { await tap('[data-act="' + a + '"]'); await w(500); };
+    const openBook = async () => { await tap('[data-book="c0350"]'); await w(300); };`;
+  async function play(steps) { await library(page); return page.run(M + `await openBook(); ` + steps); }
+  try {
+    await page.size(1280, 800);
+
+    await t.test("no suena sola al abrir", async function () {
+      assert.equal(await play(`return on();`), false);
+    });
+
+    await t.test("empieza con «Escuchar» y sigue al pasar de página", async function () {
+      assert.deepEqual(await play(`await act("speak"); const a = on(); await act("toTasks"); return [a, on()];`), [true, true]);
+    });
+
+    await t.test("se detiene al salir", async function () {
+      assert.equal(await play(`await act("speak"); await act("quit"); return on();`), false);
+    });
+
+    await t.test("se detiene en las preguntas", async function () {
+      assert.deepEqual(await play(`await act("speak"); let n = 0; while (q(".book-count") && n++ < 20) await act("toTasks");
+        return [!!q(".book-count"), on()];`), [false, false]);
+    });
+
+    await t.test("se detiene al ocultar la app", async function () {
+      assert.equal(await play(`await act("speak");
+        Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+        document.dispatchEvent(new Event("visibilitychange")); delete document.hidden; await w(200); return on();`), false);
+    });
+
+    await t.test("salir antes de que cargue no la deja sonando", async function () {
+      assert.equal(await play(`later(); click('[data-act="speak"]'); click('[data-act="quit"]'); await w(1500); return on();`), false);
+    });
+
+    await t.test("apagada se respeta, también al volver; prenderla la inicia", async function () {
+      var first = await play(`await act("music"); await act("speak");
+        return [on(), LeseAbenteuer.state().music, q('[data-act="music"]').getAttribute("aria-pressed")];`);
+      assert.deepEqual(first, [false, false, "false"]);
+      await page.load();                       // sin library(): borraría lo guardado
+      var again = await page.run(M + `await tap("[data-profile]"); await tap('[data-act="books"]'); await openBook();
+        await act("speak"); const a = on(); await act("music"); return [a, on()];`);
+      assert.deepEqual(again, [false, true]);
+    });
+
+    await t.test("si el audio nuevo no baja, suena el que ya estaba guardado", async function () {
+      var old = Voice.clipUrl("es", Voice.key("es", require("../src/books.js").filter(function (b) { return b.id === "c0350"; })[0].pages[0].es));
+      var calls = await play(`
+        const cache = await caches.open("voces-v1");
+        const head = atob("UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
+        await cache.put(new URL("${old}", location.href).href, new Response(Uint8Array.from(head, c => c.charCodeAt(0))));
+        const real = window.fetch;
+        window.fetch = async (u, o) => {
+          const s = String(u.url || u);
+          if (s.endsWith("manifest.json")) { const j = await (await real(u, o)).json();
+            Object.values(j.clips).forEach(c => c.v = "deadbeef"); return new Response(JSON.stringify(j)); }
+          if (s.indexOf(".mp3") >= 0) return new Response("", { status: 404 });
+          return real(u, o);
+        };
+        let n = 0; speechSynthesis.speak = () => n++;
+        await act("speak"); await caches.delete("voces-v1"); return n;`);
+      assert.equal(calls, 0);
+    });
+  } finally { await page.close(); }
+});

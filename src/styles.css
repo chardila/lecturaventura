@@ -287,6 +287,8 @@ section > h2.plate { margin-bottom: 14px; }
 .mc[disabled] { background: var(--c-locked-bg); color: var(--c-locked-ink); box-shadow: none; }
 .mc.correct, .mc.correct[disabled] { border: 4px solid var(--c-ok-line); background: var(--c-ok-bg); color: var(--c-ink); }
 .mc.wrong, .mc.wrong[disabled] { border: 4px solid var(--c-bad-line); background: var(--c-bad-bg); color: var(--c-ink); }
+.mc.chosen, .mc.chosen[disabled] { border: 4px solid var(--c-focus); background: var(--c-surface-2); color: var(--c-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mc.correct .key { background: var(--c-ok-line); color: var(--c-surface); }
 .mc.wrong .key   { background: var(--c-bad-line); color: var(--c-surface); }
 
@@ -303,6 +305,37 @@ section > h2.plate { margin-bottom: 14px; }
 .peeking .feedback .mascot { display: none; }
 .mission .mascot { width: 48px; height: 48px; }
 #screen-result .mascot { display: block; width: 128px; height: 128px; margin: 0 auto; }
+
+/* Lección: lectura, preguntas y detector. Sin consulta de medios la página se desplaza (teléfono). */
+.lesson { display: flex; flex-direction: column; gap: 14px; }
+.lesson .lesson-head { margin: 0; }
+.lesson .lesson-body { position: relative; padding: 0; }
+.lesson-scroll { position: relative; padding: 26px clamp(18px, 4vw, 40px); }
+.lesson-foot { display: flex; flex-direction: column; gap: 12px; }
+.lesson-note .feedback { margin: 0; }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.lesson-actions .btn.primary { margin-left: auto; }
+.lesson-body.more::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--c-surface)); pointer-events: none; }
+/* Tableta: todo a la vista; se desplaza solo el recuadro del texto. */
+@media (min-width: 600px) and (min-height: 520px) {
+  html.in-lesson body { min-height: 0; }
+  .in-lesson .app { min-height: 0; padding-bottom: 14px; }
+  .in-lesson .lesson { height: calc(100vh - 28px); height: calc(100dvh - 28px); }
+  .lesson .lesson-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .lesson-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .lesson-note { max-height: 30vh; overflow-y: auto; }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
+  .in-lesson .app { max-width: 1200px; }
+  .in-lesson .lesson { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "body head" "body foot"; }
+  .lesson-head { grid-area: head; }
+  .lesson .lesson-body { grid-area: body; }
+  .lesson-foot { grid-area: foot; min-height: 0; }
+  .lesson-note { flex: 1; min-height: 0; max-height: none; }
+  .lesson-note .feedback.show.with-mascot { flex-direction: column; text-align: center; }
+  .lesson-actions { flex-direction: column; }
+  .lesson-actions .btn.primary { margin-left: 0; }
+}
 
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }

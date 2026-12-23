@@ -154,3 +154,25 @@ test("las notas sueltas conservan la letra del texto", function () {
     r.sel.split(",").forEach(function (s) { assert.notEqual(s.trim(), ".plate"); });
   });
 });
+
+test("la disposición de lección no alcanza a la práctica", function () {
+  var lesson = rules.filter(function (r) { return /lesson/.test(r.sel); });
+  assert.ok(lesson.length, "hay reglas de lección");
+  lesson.forEach(function (r) {
+    r.sel.split(",").forEach(function (s) { assert.match(s, /lesson/, s); });
+  });
+  // Un solo acceso a la pantalla: el de paintSession.
+  assert.equal(read("src/app.js").split('$("#screen-session")').length - 1, 1);
+});
+
+test("el texto oculto no estira la página: el recuadro que se desplaza lo contiene", function () {
+  var r = rules.filter(function (x) { return x.sel === ".lesson-scroll"; });
+  assert.ok(r.some(function (x) { return /position:\s*relative/.test(x.body); }));
+});
+
+test("un doble toque en una opción no pasa la corrección", function () {
+  var app = read("src/app.js");
+  assert.match(app, /function nextTask\(\) \{\s*if \(Date\.now\(\) < ignoreTapsUntil\) return;/);
+  // «Siguiente» solo se destapa donde también se arma la guarda.
+  assert.equal(app.split('classList.remove("hidden")').length - 1, 1);
+});

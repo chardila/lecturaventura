@@ -82,3 +82,9 @@ test("markVocab: sin la palabra o sin tareas, el texto no cambia", function () {
   assert.equal(Tasks.markVocab("Nada aquí.", vocabTasks, id), "Nada aquí.");
   assert.equal(Tasks.markVocab("Hay un cofre.", undefined, id), "Hay un cofre.");
 });
+
+test("marcas de una respuesta", function () {
+  assert.deepEqual(Tasks.optionMarks(4, 2, 2), [null, null, "ok", null]);
+  assert.deepEqual(Tasks.optionMarks(4, 0, 2), ["no", null, "ok", null]);
+  assert.deepEqual(Tasks.optionMarks(3, 1, -1), [null, "chosen", null]); // adivinar
+});

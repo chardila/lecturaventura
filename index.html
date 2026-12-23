@@ -349,6 +349,8 @@ section > h2.plate { margin-bottom: 14px; }
 .mc[disabled] { background: var(--c-locked-bg); color: var(--c-locked-ink); box-shadow: none; }
 .mc.correct, .mc.correct[disabled] { border: 4px solid var(--c-ok-line); background: var(--c-ok-bg); color: var(--c-ink); }
 .mc.wrong, .mc.wrong[disabled] { border: 4px solid var(--c-bad-line); background: var(--c-bad-bg); color: var(--c-ink); }
+.mc.chosen, .mc.chosen[disabled] { border: 4px solid var(--c-focus); background: var(--c-surface-2); color: var(--c-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mc.correct .key { background: var(--c-ok-line); color: var(--c-surface); }
 .mc.wrong .key   { background: var(--c-bad-line); color: var(--c-surface); }
 
@@ -365,6 +367,37 @@ section > h2.plate { margin-bottom: 14px; }
 .peeking .feedback .mascot { display: none; }
 .mission .mascot { width: 48px; height: 48px; }
 #screen-result .mascot { display: block; width: 128px; height: 128px; margin: 0 auto; }
+
+/* Lección: lectura, preguntas y detector. Sin consulta de medios la página se desplaza (teléfono). */
+.lesson { display: flex; flex-direction: column; gap: 14px; }
+.lesson .lesson-head { margin: 0; }
+.lesson .lesson-body { position: relative; padding: 0; }
+.lesson-scroll { position: relative; padding: 26px clamp(18px, 4vw, 40px); }
+.lesson-foot { display: flex; flex-direction: column; gap: 12px; }
+.lesson-note .feedback { margin: 0; }
+.lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.lesson-actions .btn.primary { margin-left: auto; }
+.lesson-body.more::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--c-surface)); pointer-events: none; }
+/* Tableta: todo a la vista; se desplaza solo el recuadro del texto. */
+@media (min-width: 600px) and (min-height: 520px) {
+  html.in-lesson body { min-height: 0; }
+  .in-lesson .app { min-height: 0; padding-bottom: 14px; }
+  .in-lesson .lesson { height: calc(100vh - 28px); height: calc(100dvh - 28px); }
+  .lesson .lesson-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .lesson-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .lesson-note { max-height: 30vh; overflow-y: auto; }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
+  .in-lesson .app { max-width: 1200px; }
+  .in-lesson .lesson { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "body head" "body foot"; }
+  .lesson-head { grid-area: head; }
+  .lesson .lesson-body { grid-area: body; }
+  .lesson-foot { grid-area: foot; min-height: 0; }
+  .lesson-note { flex: 1; min-height: 0; max-height: none; }
+  .lesson-note .feedback.show.with-mascot { flex-direction: column; text-align: center; }
+  .lesson-actions { flex-direction: column; }
+  .lesson-actions .btn.primary { margin-left: 0; }
+}
 
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }
@@ -756,13 +789,16 @@ const UI = {
     easyOn: "Versión más fácil",
     timeUp: "¡Casi se acaba el tiempo! Termina de leer y sigue.",
     correct: [
-      "¡Muy bien hecho! 🌟",
-      "¡Exacto! 🚀",
-      "¡Qué bien leído! 🎉",
-      "¡Genial! ⭐"
+      "¡Muy bien hecho!",
+      "¡Exacto!",
+      "¡Qué bien leído!",
+      "¡Genial!"
     ],
     wrong: "¡Casi! Mira otra vez con calma.",
     showAnswer: "La respuesta correcta está marcada.",
+    markRight: "Correcta",
+    markWrong: "Incorrecta",
+    markChosen: "Elegida",
     sessionDone: "¡Aventura completada!",
     earned: "Esto te lo ganaste",
     coins: "Monedas",
@@ -835,10 +871,10 @@ const UI = {
     progress: "Tu progreso",
     continue: "Seguir leyendo",
     detectorSweep: "¡Busca con el detector de metales! Toca los lugares.",
-    sigCold: "🔇 Muy bajito… aquí no hay nada.",
-    sigWarm: "🔉 Suena un poco más. ¡Tibio!",
-    sigHot: "🔊 Suena más fuerte. ¡Caliente!",
-    sigFound: "🔔 ¡PIII PIII! ¡Lo encontraste! 🎉",
+    sigCold: "Muy bajito… aquí no hay nada.",
+    sigWarm: "Suena un poco más. ¡Tibio!",
+    sigHot: "Suena más fuerte. ¡Caliente!",
+    sigFound: "¡PIII PIII! ¡Lo encontraste!",
     report: "Informe de aprendizaje",
     bySkill: "Fortalezas por área",
     comprehension: "Comprensión",
@@ -970,13 +1006,16 @@ const UI = {
     easyOn: "Easier version",
     timeUp: "Almost out of time! Finish reading and tap on.",
     correct: [
-      "Great job! 🌟",
-      "Exactly right! 🚀",
-      "Nicely read! 🎉",
-      "Strong! ⭐"
+      "Great job!",
+      "Exactly right!",
+      "Nicely read!",
+      "Strong!"
     ],
     wrong: "Almost! Take another close look.",
     showAnswer: "The correct answer is highlighted.",
+    markRight: "Correct",
+    markWrong: "Incorrect",
+    markChosen: "Chosen",
     sessionDone: "Adventure complete!",
     earned: "You earned this",
     coins: "Coins",
@@ -1049,10 +1088,10 @@ const UI = {
     progress: "Your progress",
     continue: "Keep reading",
     detectorSweep: "Search with the metal detector! Tap the spots.",
-    sigCold: "🔇 Very quiet … nothing here.",
-    sigWarm: "🔉 Beeping softly – warmer!",
-    sigHot: "🔊 Beeping louder – hot!",
-    sigFound: "🔔 BEEP BEEP! Found it! 🎉",
+    sigCold: "Very quiet … nothing here.",
+    sigWarm: "Beeping softly – warmer!",
+    sigHot: "Beeping louder – hot!",
+    sigFound: "BEEP BEEP! Found it!",
     report: "Learning report",
     bySkill: "Strengths by area",
     comprehension: "Comprehension",
@@ -4999,6 +5038,16 @@ var Tasks = (function () {
     return { options: out, answer: nextAnswer };
   }
 
+  // Marca de cada opción tras responder. answer < 0: pregunta abierta, no hay acierto ni fallo.
+  function optionMarks(count, chosen, answer) {
+    var marks = [];
+    for (var i = 0; i < count; i++) marks.push(null);
+    if (answer < 0) { marks[chosen] = "chosen"; return marks; }
+    if (chosen !== answer) marks[chosen] = "no";
+    marks[answer] = "ok";
+    return marks;
+  }
+
   // Hace tocables las palabras de vocabulario. La definición no va en el texto: sería la respuesta
   // de la pregunta que viene después. `loc` elige el idioma.
   function markVocab(text, tasks, loc) {
@@ -5011,7 +5060,7 @@ var Tasks = (function () {
     return text;
   }
 
-  return { shuffleOptions: shuffleOptions, markVocab: markVocab };
+  return { shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;
@@ -5668,6 +5717,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
     var target = document.getElementById(id);
     if (target) target.classList.add("active");
+    if (id === "screen-session") updateMore();             // ya visible: oculta medía 0
+    else document.documentElement.classList.remove("in-lesson");
     document.documentElement.classList.toggle("on-home", id === "screen-home");
     // Las paradas y las historias quedan bajo el dedo: un segundo toque no debe abrir nada.
     if (id === "screen-home" || id === "screen-world" || id === "screen-profiles") ignoreTapsUntil = Math.max(ignoreTapsUntil || 0, Date.now() + 400);
@@ -5933,8 +5984,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
     var d = e.target;
     // Con el texto a la vista, la mascota se oculta (también tras responder).
-    var card = d && d.dataset && d.dataset.sup === "text" && d.closest(".read-card");
+    var card = d && d.dataset && d.dataset.sup === "text" && d.closest(".lesson");
     if (card) card.classList.toggle("peeking", d.open);
+    updateMore();
     if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
     if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
     ReadingLog.mark(session.track, d.dataset.sup);
@@ -5996,38 +6048,74 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function useEasy(sec) { return !!(sec && sec.easy && session.easyText); }
   function sectionDisplayText(sec) { return useEasy(sec) ? loc(sec.easy) : loc(sec.text); }
 
+  /* ---------- Lección: cabecera, texto que se desplaza y pie ---------- */
+  // Único que escribe la pantalla de sesión: la disposición de lección no debe alcanzar a la práctica.
+  function paintSession(html, isLesson) {
+    var screen = $("#screen-session");
+    document.documentElement.classList.toggle("in-lesson", isLesson);
+    screen.innerHTML = html;
+    updateMore();
+  }
+  function lessonHtml(progress, body, note, actions) {
+    return '<div class="lesson"><div class="lesson-head sec-head">' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
+      '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
+      timerHtml() + '</div>' +
+      '<div class="lesson-body read-card"><div class="lesson-scroll">' + body + '</div></div>' +
+      '<div class="lesson-foot"><div class="lesson-note">' + note + '</div>' +
+      '<div class="lesson-actions">' + actions + '</div></div></div>';
+  }
+  function paintQuestion(progress, body) {
+    paintSession(lessonHtml(progress, body, '<div class="feedback" id="fb" role="status"></div>',
+      '<button class="btn primary hidden" id="nextBtn">' + t("next") + ' \u2192</button>'), true);
+    updateTimer();
+  }
+  // Difuminado abajo mientras quede texto por ver.
+  function updateMore() {
+    var sc = $(".lesson-scroll");
+    if (sc) sc.parentNode.classList.toggle("more", sc.scrollHeight - sc.clientHeight - sc.scrollTop > 4);
+  }
+  // Desplaza solo el recuadro (scrollIntoView movería la página).
+  function revealOption(btn) {
+    var sc = $(".lesson-scroll");
+    if (!sc || !btn) return;
+    var r = btn.getBoundingClientRect(), v = sc.getBoundingClientRect();
+    if (r.bottom > v.bottom) sc.scrollTop += r.bottom - v.bottom + 12;
+    else if (r.top < v.top) sc.scrollTop -= v.top - r.top + 12;
+  }
+  // Al aparecer, «Siguiente» puede quedar bajo el dedo que acaba de responder.
+  function showNext() {
+    var nb = $("#nextBtn"); nb.classList.remove("hidden");
+    nb.onclick = nextTask;
+    ignoreTapsUntil = Date.now() + 400;
+  }
+  function nextTask() {
+    if (Date.now() < ignoreTapsUntil) return;              // onclick propio: la escucha general no lo frena
+    ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no salta la pantalla siguiente
+    session.ti++; renderTask();
+  }
+
   function renderSection() {
     var sec = session.story.sections[session.si];
     var total = session.story.sections.length;
-    var w = $("#screen-session");
-    var progress = (session.si / total) * 100;
     if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-
     // Lese-Karte mit anklickbaren Vokabeln
-    html += '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
-      ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
+    var body = '<p class="eyebrow">' + loc(session.story.title) + ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
       (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + Icons.svg("feather") + ' ' + t("easyOn") + '</span></div>' : '') +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div>';
 
     // Aktionsleiste: Vorlesen (nur Helfer-Modus dauerhaft sichtbar), Zeitjoker, Weiter
-    html += '<div class="btn-row" style="margin-top:18px">';
-    html += '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
+    var actions = '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
     if (sec.easy)
-      html += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
+      actions += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
     if (state.timers !== false)
-      html += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
+      actions += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
         (jokerLabel ? ' (' + jokerLabel + ')' : '') + '</button>';
-    html += '<button class="btn primary" style="margin-left:auto" data-act="toTasks">' + t("next") + ' \u2192</button>';
-    html += '</div></div>';
+    actions += '<button class="btn primary" data-act="toTasks">' + t("next") + ' \u2192</button>';
 
-    w.innerHTML = html;
+    paintSession(lessonHtml((session.si / total) * 100, body, "", actions), true);
     updateTimer();
   }
 
@@ -6055,35 +6143,24 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (session.ti >= tasks.length) { nextSection(); return; }
     var task = tasks[session.ti];
     if (task.type === "detector") { renderDetector(task, tasks); return; }
-    var w = $("#screen-session");
     var total = session.story.sections.length;
 
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar"><span style="width:' + (((session.si + (session.ti+1)/(tasks.length+1)) / total) * 100) + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-
-    html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
+    var body = '<p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) body += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
     var two = opts.every(function (o) { return String(o).length <= 14; }) && opts.length >= 4;
-    html += '<div class="mc-list' + (two ? " two" : "") + '">';
+    body += '<div class="mc-list' + (two ? " two" : "") + '">';
     var keys = "ABCDEF";
     opts.forEach(function (o, i) {
-      html += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
+      body += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
     });
-    html += '</div>';
-    html += '<div class="feedback" id="fb" role="status"></div>';
-    html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
-    html += '</div>';
-    w.innerHTML = html;
-    updateTimer();
+    body += '</div>';
+    paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
 
   function taskBadge(type) {
@@ -6106,25 +6183,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   // Exploratives Mini-Game: je naeher an der Fundstelle, desto lauter das Piepen.
   // Bewusst NICHT in die Trefferquote gerechnet – es ist ein Entdecker-Moment.
   function renderDetector(task, tasks) {
-    var w = $("#screen-session");
     var total = session.story.sections.length;
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar"><span style="width:' + (((session.si + (session.ti + 1) / (tasks.length + 1)) / total) * 100) + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-    html += '<div class="read-card"><p class="eyebrow">' + taskBadge("detector") + '</p>' +
+    var body = '<p class="eyebrow">' + taskBadge("detector") + '</p>' +
       textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
-    html += '<div class="mc-list detector">';
+    body += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
-      html += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
+      body += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
     });
-    html += '</div><div class="feedback" id="fb" role="status"></div>';
-    html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
-    html += '</div>';
-    w.innerHTML = html;
-    updateTimer();
+    body += '</div>';
+    paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
   function detectorTap(i) {
     var sec = session.story.sections[session.si];
@@ -6137,13 +6205,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
+      btn.insertAdjacentHTML("afterbegin", Icons.svg("check", t("markRight")));
       session.coins += COINS_CORRECT;
       fb.className = "feedback ok show";
-      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">\u2728 ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
+      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
       ding(true); maybeSurprise();
-      var nb = $("#nextBtn"); nb.classList.remove("hidden");
-      nb.onclick = function () { session.ti++; renderTask(); };
+      showNext();
       session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
@@ -6153,6 +6221,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       fb.textContent = dist === 1 ? t("sigHot") : dist === 2 ? t("sigWarm") : t("sigCold");
       beep(1 / (dist + 1));
     }
+    updateMore();
   }
   function beep(strength) {
     if (!state.sound) return;
@@ -6170,6 +6239,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
 
   /* ---------- Antwort auswerten ---------- */
+  // La marca no depende del color: ✓ o ✕ en lugar de la letra. La conjetura solo queda resaltada.
+  function markOption(btn, mark) {
+    var key = btn.querySelector(".key");
+    if (mark === "chosen") {
+      btn.classList.add("chosen");
+      btn.insertAdjacentHTML("beforeend", '<span class="sr-only">' + t("markChosen") + '</span>');
+      return;
+    }
+    btn.classList.add(mark === "ok" ? "correct" : "wrong");
+    key.innerHTML = mark === "ok" ? Icons.svg("check", t("markRight")) : Icons.svg("close", t("markWrong"));
+  }
   function answer(optIndex) {
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
@@ -6187,29 +6267,30 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     }
 
     var fb = $("#fb");
+    Tasks.optionMarks(buttons.length, optIndex, view.answer).forEach(function (mark, i) {
+      if (mark) markOption(buttons[i], mark);
+    });
     if (correct) {
-      buttons[optIndex].classList.add("correct");
       session.coins += COINS_CORRECT;
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
       maybeSurprise();
     } else {
-      buttons[optIndex].classList.add("wrong");
-      if (buttons[view.answer]) buttons[view.answer].classList.add("correct");
       fb.className = "feedback no show";
-      fb.innerHTML = t("wrong") + (task.hint ? "<br>\uD83D\uDCA1 " + loc(task.hint) : "") + "<br>" + t("showAnswer");
+      fb.innerHTML = t("wrong") + (task.hint ? "<br>" + Icons.svg("bulb") + " " + loc(task.hint) : "") + "<br>" + t("showAnswer");
       ding(false);
     }
     // La definición aparece solo después de responder
     if (task.type === "vocab")
-      fb.innerHTML += '<br><span class="muted">\uD83D\uDCAC ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
+      fb.innerHTML += '<br><span class="muted">' + Icons.svg("chat") + ' ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
     // Sachwissen-Einschub
-    if (task.fact) fb.innerHTML += '<br><span class="muted">\u2728 ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
+    if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
-    var nb = $("#nextBtn"); nb.classList.remove("hidden");
-    nb.onclick = function () { session.ti++; renderTask(); };
+    showNext();
+    if (!correct) revealOption(buttons[view.answer]);
+    updateMore();
     recordUnit(questionUnit(task, isOpen ? undefined : correct));
     session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
@@ -6437,7 +6518,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       t(supported ? "practiceGo" : "practiceAdultNext") + '</button>' +
       (supported ? '<button class="btn ghost' + (tried ? "" : " hidden") + '" id="practice-adult" data-act="practice-adult-next">' + Icons.svg("check") + ' ' + t("practiceAdultOk") + '</button>' : '') +
       '</div></div>';
-    $("#screen-session").innerHTML = html;
+    paintSession(html, false);
   }
 
   var ignoreTapsUntil = 0;
@@ -6616,11 +6697,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
   function renderPracticePause() {
     stopPracticeListening();
-    $("#screen-session").innerHTML = practiceHead() +
+    paintSession(practiceHead() +
       '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
       '<h2>' + t("practicePause") + '</h2><div class="spacer"></div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="practice-pause-save">' + t("practicePauseSave") + '</button>' +
-      '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>';
+      '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>', false);
   }
   // Guarda el avance de la historia en curso (al pausar o al salir con ✕).
   function keepPractice() {
@@ -6667,7 +6748,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
         '<h2>' + t("practiceReviewDone") + '</h2><div class="spacer"></div>' +
         '<button class="btn primary big" data-act="home">' + t("backMap") + '</button></div>';
-      $("#screen-session").innerHTML = html; confetti(); return;
+      paintSession(html, false); confetti(); return;
     }
     var w = rs.words[rs.i];
     html += '<div class="read-card" style="text-align:center"><p class="eyebrow">' + t("practiceReviewTitle") +
@@ -6683,7 +6764,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
         '<button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
         '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
     }
-    $("#screen-session").innerHTML = html + '</div>';
+    paintSession(html + '</div>', false);
   }
   function reviewNext() {
     var rs = reviewState; if (!rs) return;
@@ -7500,6 +7581,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
           session.track = ReadingLog.newTrack();
         }
         session.phase = "tasks"; session.ti = 0;
+        ignoreTapsUntil = Date.now() + 400;
         if (!(session.story.sections[session.si].tasks || []).length) nextSection();
         else renderTask();
         break;
@@ -7516,7 +7598,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       case "joker":
         if (state.timers === false) break;
         if (session.jokers > 0) { session.jokers--; session.timeLeft += JOKER_SECONDS; updateTimer(); toast(t("jokerUsed"), "stopwatch");
-          if (session.phase === "read") renderSection(); else renderTask(); }
+          if (session.phase === "read") {                      // sin perder el sitio en el texto
+            var at = $(".lesson-scroll").scrollTop; renderSection(); $(".lesson-scroll").scrollTop = at; updateMore();
+          } else renderTask(); }
         else toast(t("noJoker"));
         break;
       case "practice": renderPracticeList(); show("screen-world"); break;
@@ -7553,6 +7637,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }
   });
+  document.addEventListener("scroll", updateMore, true);      // «scroll» no burbujea: en captura
+  window.addEventListener("resize", updateMore);
   document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
   // Overlay-Hintergrund schliesst Sheet
   overlay.addEventListener("click", function (e) { if (e.target === overlay && Date.now() >= ignoreTapsUntil) closeSheet(); });

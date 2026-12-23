@@ -45,6 +45,9 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r audio _site/
+      # Librería y modelo de voz con suma verificada. Si fallan, no se publica: sigue el sitio anterior.
+      - name: Reconocimiento de voz
+        run: bash tools/preparar-voz.sh _site/voz
       # Temporal (spike/vosk): si falla, se publica igualmente la app.
       - name: Página de prueba de voz
         run: bash spike/vosk/preparar.sh _site/prueba-voz || echo "::warning::No se pudo preparar la prueba de voz; se publica solo la app"

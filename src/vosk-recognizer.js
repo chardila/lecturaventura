@@ -90,7 +90,144 @@ var VoskEngine = (function () {
     return { start: start, stop: stop, finish: finish };
   }
 
-  return { DRAIN_MS: DRAIN_MS, LOAD_MS: LOAD_MS, session: session };
+  // Micrófono y modelo reales.
+  function browserIO() {
+    return {
+      openMic: function (onChunk) {
+        var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+        if (ctx.resume) ctx.resume();
+        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } })
+          .then(function (stream) {
+            var source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+            node.onaudioprocess = function (e) {
+              var data = e.inputBuffer.getChannelData(0), sum = 0;
+              for (var i = 0; i < data.length; i++) sum += data[i] * data[i];
+              onChunk(e.inputBuffer, Math.sqrt(sum / data.length));
+            };
+            source.connect(node); node.connect(ctx.destination);
+            return { sampleRate: ctx.sampleRate, close: function () {
+              node.onaudioprocess = null; source.disconnect(); node.disconnect();
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              ctx.close();
+            } };
+          }, function (e) { ctx.close(); throw e; });
+      },
+      loadModel: function () { return VoskModel.load(); },
+      now: function () { return Date.now(); },
+      every: function (ms, fn) { var id = setInterval(fn, ms); return function () { clearInterval(id); }; }
+    };
+  }
+
+  return { DRAIN_MS: DRAIN_MS, LOAD_MS: LOAD_MS, session: session, browserIO: browserIO };
 })();
 
-if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine };
+// El modelo: se instala solo cuando un adulto lo pide y vive en IndexedDB (base `/vosk`).
+var VoskModel = (function () {
+  "use strict";
+  var MB = 46, FILE = "voz/modelo-es-0.42.tar.gz", LIB = "voz/vosk.js";   // la versión va en el nombre
+  var DB = "/vosk", STORE = "FILE_DATA", INSTALL_MS = 600000;
+  var loading = null, current = null, script = null;
+
+  function storageKey(url) { return DB + "/" + url.replace(/[\W]/g, "_") + "/extracted.ok"; }
+  function modelUrl() { return new URL(FILE, location.href).href; }
+
+  function available() {
+    return typeof window !== "undefined" && !!window.WebAssembly && !!window.indexedDB &&
+      !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && location.protocol !== "file:";
+  }
+
+  // Mira si está extraído sin crear la base ni dejarla abierta.
+  function isInstalled() {
+    if (!available()) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var open = indexedDB.open(DB);
+      open.onupgradeneeded = function () { open.transaction.abort(); };
+      open.onerror = function (e) { e.preventDefault(); resolve(false); };
+      open.onsuccess = function () {
+        var db = open.result;
+        function done(found) { db.close(); resolve(found); }
+        if (!db.objectStoreNames.contains(STORE)) return done(false);
+        var get = db.transaction(STORE).objectStore(STORE).getKey(storageKey(modelUrl()));
+        get.onsuccess = function () { done(get.result !== undefined); };
+        get.onerror = function () { done(false); };
+      };
+    });
+  }
+
+  function deleteData() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.deleteDatabase(DB);
+      var timer = setTimeout(function () { reject(new Error("blocked")); }, 5000);
+      req.onsuccess = function () { clearTimeout(timer); resolve(); };
+      req.onerror = function () { clearTimeout(timer); reject(new Error("delete")); };
+    });
+  }
+
+  function library() {
+    if (window.Vosk) return Promise.resolve();
+    if (script) return script;
+    script = new Promise(function (resolve, reject) {
+      var tag = document.createElement("script");
+      tag.src = LIB;
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { tag.remove(); script = null; reject(new Error("vosk.js")); };
+      document.head.appendChild(tag);
+    });
+    return script;
+  }
+
+  // `new Vosk.Model` y no `createModel`: este último no avisa cuando la carga falla.
+  function open(job, ms) {
+    return library().then(function () {
+      return new Promise(function (resolve, reject) {
+        if (job.cancelled) { reject(new Error("cancelled")); return; }
+        var model = new window.Vosk.Model(modelUrl());
+        var timer = setTimeout(function () { fail("timeout"); }, ms);
+        function fail(why) {
+          clearTimeout(timer); job.fail = null;
+          model.worker.terminate();     // `terminate()` falla si el modelo no llegó a cargar
+          reject(new Error(why));
+        }
+        job.fail = fail;
+        model.on("load", function (m) {
+          if (!m.result) { fail("load"); return; }
+          clearTimeout(timer); job.fail = null; resolve(model);
+        });
+        model.on("error", function () { fail("error"); });
+      });
+    });
+  }
+
+  // Cargar para escuchar. Nunca descarga: si no está instalado, rechaza.
+  function load() {
+    if (loading) return loading;
+    var mine = loading = isInstalled().then(function (yes) {
+      if (!yes) throw new Error("not-installed");
+      return open({}, VoskEngine.LOAD_MS);
+    }).then(function (model) { current = model; return model; });
+    mine.catch(function () { if (loading === mine) loading = null; });
+    return mine;
+  }
+
+  // Lo pide un adulto. Borra antes la base: solo debe quedar un modelo (se copia entera a memoria).
+  function install() {
+    var job = { cancelled: false, fail: null };
+    var done = release().then(deleteData).then(function () { return open(job, INSTALL_MS); })
+      .then(function (model) { current = model; loading = Promise.resolve(model); })
+      .catch(function (e) {
+        return deleteData().catch(function () {}).then(function () { throw e; });
+      });
+    return { done: done, cancel: function () { job.cancelled = true; if (job.fail) job.fail("cancelled"); } };
+  }
+
+  function release() {
+    if (current) current.terminate();
+    current = null; loading = null;
+    return Promise.resolve();
+  }
+  function remove() { return release().then(deleteData); }
+
+  return { MB: MB, storageKey: storageKey, available: available, isInstalled: isInstalled, load: load, install: install, remove: remove };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine, VoskModel: VoskModel };

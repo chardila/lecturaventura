@@ -574,6 +574,17 @@ const UI = {
     dataNotSaved: "No se puede guardar en este navegador: el progreso se perderá al cerrar.",
     speechTitle: "La voz en la práctica en voz alta",
     speechNotice: "La app no graba ni guarda la voz. Para reconocer las palabras usa el reconocimiento de voz del navegador, que según el dispositivo puede enviar el audio a servidores de su fabricante. No lo hemos comprobado en cada dispositivo.",
+    speechNoticeDevice: "La app no graba ni guarda la voz. El reconocimiento se hace en esta tableta; si no pudiera cargarse, se usa el del navegador, que puede enviar el audio a su fabricante.",
+    voskTitle: "Que la práctica escuche en este aparato",
+    voskIntro: "Descarga el reconocimiento de voz en español para que funcione aquí sin enviar la voz fuera. Todavía puede equivocarse.",
+    voskDownload: "Descargar ({mb} MB)",
+    voskConfirm: "Se descargarán unos {mb} MB. Mejor con wifi. ¿Continuar?",
+    voskProgress: "Descargando y preparando… {s} s. No cierres esta pantalla.",
+    voskReady: "Listo en este aparato.",
+    voskDelete: "Borrar",
+    voskDeleteConfirm: "¿Borrar el reconocimiento de voz de este aparato?",
+    voskError: "No se pudo descargar. Revisa la conexión y vuelve a intentar.",
+    voskBlocked: "No se pudo borrar. Recarga la página y vuelve a intentar.",
     vocabTitle: "Tarjetas de palabras",
     vocabAsk: "Escucha la palabra. Después te preguntaré qué significa.",
     gotIt: "¡Entendido!",
@@ -767,6 +778,17 @@ const UI = {
     dataNotSaved: "This browser cannot save: progress will be lost when you close it.",
     speechTitle: "Voice in read-aloud practice",
     speechNotice: "The app does not record or store the voice. To recognise words it uses the browser's speech recognition, which on some devices may send audio to the vendor's servers. We have not checked every device.",
+    speechNoticeDevice: "The app does not record or store the voice. Recognition runs on this device; if it cannot load, the browser's recognition is used, which may send audio to the vendor.",
+    voskTitle: "Let practice listen on this device",
+    voskIntro: "Download Spanish speech recognition so it works here without sending the voice anywhere. It can still make mistakes.",
+    voskDownload: "Download ({mb} MB)",
+    voskConfirm: "About {mb} MB will be downloaded. Wi-Fi is best. Continue?",
+    voskProgress: "Downloading and preparing… {s} s. Do not close this screen.",
+    voskReady: "Ready on this device.",
+    voskDelete: "Delete",
+    voskDeleteConfirm: "Delete the speech recognition from this device?",
+    voskError: "Could not download. Check the connection and try again.",
+    voskBlocked: "Could not delete. Reload the page and try again.",
     vocabTitle: "Vocabulary cards",
     vocabAsk: "Listen to the word. Later I will ask you what it means.",
     gotIt: "Got it!",
@@ -4203,10 +4225,147 @@ var VoskEngine = (function () {
     return { start: start, stop: stop, finish: finish };
   }
 
-  return { DRAIN_MS: DRAIN_MS, LOAD_MS: LOAD_MS, session: session };
+  // Micrófono y modelo reales.
+  function browserIO() {
+    return {
+      openMic: function (onChunk) {
+        var Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+        if (ctx.resume) ctx.resume();
+        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } })
+          .then(function (stream) {
+            var source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+            node.onaudioprocess = function (e) {
+              var data = e.inputBuffer.getChannelData(0), sum = 0;
+              for (var i = 0; i < data.length; i++) sum += data[i] * data[i];
+              onChunk(e.inputBuffer, Math.sqrt(sum / data.length));
+            };
+            source.connect(node); node.connect(ctx.destination);
+            return { sampleRate: ctx.sampleRate, close: function () {
+              node.onaudioprocess = null; source.disconnect(); node.disconnect();
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              ctx.close();
+            } };
+          }, function (e) { ctx.close(); throw e; });
+      },
+      loadModel: function () { return VoskModel.load(); },
+      now: function () { return Date.now(); },
+      every: function (ms, fn) { var id = setInterval(fn, ms); return function () { clearInterval(id); }; }
+    };
+  }
+
+  return { DRAIN_MS: DRAIN_MS, LOAD_MS: LOAD_MS, session: session, browserIO: browserIO };
 })();
 
-if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine };
+// El modelo: se instala solo cuando un adulto lo pide y vive en IndexedDB (base `/vosk`).
+var VoskModel = (function () {
+  "use strict";
+  var MB = 46, FILE = "voz/modelo-es-0.42.tar.gz", LIB = "voz/vosk.js";   // la versión va en el nombre
+  var DB = "/vosk", STORE = "FILE_DATA", INSTALL_MS = 600000;
+  var loading = null, current = null, script = null;
+
+  function storageKey(url) { return DB + "/" + url.replace(/[\W]/g, "_") + "/extracted.ok"; }
+  function modelUrl() { return new URL(FILE, location.href).href; }
+
+  function available() {
+    return typeof window !== "undefined" && !!window.WebAssembly && !!window.indexedDB &&
+      !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && location.protocol !== "file:";
+  }
+
+  // Mira si está extraído sin crear la base ni dejarla abierta.
+  function isInstalled() {
+    if (!available()) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var open = indexedDB.open(DB);
+      open.onupgradeneeded = function () { open.transaction.abort(); };
+      open.onerror = function (e) { e.preventDefault(); resolve(false); };
+      open.onsuccess = function () {
+        var db = open.result;
+        function done(found) { db.close(); resolve(found); }
+        if (!db.objectStoreNames.contains(STORE)) return done(false);
+        var get = db.transaction(STORE).objectStore(STORE).getKey(storageKey(modelUrl()));
+        get.onsuccess = function () { done(get.result !== undefined); };
+        get.onerror = function () { done(false); };
+      };
+    });
+  }
+
+  function deleteData() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.deleteDatabase(DB);
+      var timer = setTimeout(function () { reject(new Error("blocked")); }, 5000);
+      req.onsuccess = function () { clearTimeout(timer); resolve(); };
+      req.onerror = function () { clearTimeout(timer); reject(new Error("delete")); };
+    });
+  }
+
+  function library() {
+    if (window.Vosk) return Promise.resolve();
+    if (script) return script;
+    script = new Promise(function (resolve, reject) {
+      var tag = document.createElement("script");
+      tag.src = LIB;
+      tag.onload = function () { resolve(); };
+      tag.onerror = function () { tag.remove(); script = null; reject(new Error("vosk.js")); };
+      document.head.appendChild(tag);
+    });
+    return script;
+  }
+
+  // `new Vosk.Model` y no `createModel`: este último no avisa cuando la carga falla.
+  function open(job, ms) {
+    return library().then(function () {
+      return new Promise(function (resolve, reject) {
+        if (job.cancelled) { reject(new Error("cancelled")); return; }
+        var model = new window.Vosk.Model(modelUrl());
+        var timer = setTimeout(function () { fail("timeout"); }, ms);
+        function fail(why) {
+          clearTimeout(timer); job.fail = null;
+          model.worker.terminate();     // `terminate()` falla si el modelo no llegó a cargar
+          reject(new Error(why));
+        }
+        job.fail = fail;
+        model.on("load", function (m) {
+          if (!m.result) { fail("load"); return; }
+          clearTimeout(timer); job.fail = null; resolve(model);
+        });
+        model.on("error", function () { fail("error"); });
+      });
+    });
+  }
+
+  // Cargar para escuchar. Nunca descarga: si no está instalado, rechaza.
+  function load() {
+    if (loading) return loading;
+    var mine = loading = isInstalled().then(function (yes) {
+      if (!yes) throw new Error("not-installed");
+      return open({}, VoskEngine.LOAD_MS);
+    }).then(function (model) { current = model; return model; });
+    mine.catch(function () { if (loading === mine) loading = null; });
+    return mine;
+  }
+
+  // Lo pide un adulto. Borra antes la base: solo debe quedar un modelo (se copia entera a memoria).
+  function install() {
+    var job = { cancelled: false, fail: null };
+    var done = release().then(deleteData).then(function () { return open(job, INSTALL_MS); })
+      .then(function (model) { current = model; loading = Promise.resolve(model); })
+      .catch(function (e) {
+        return deleteData().catch(function () {}).then(function () { throw e; });
+      });
+    return { done: done, cancel: function () { job.cancelled = true; if (job.fail) job.fail("cancelled"); } };
+  }
+
+  function release() {
+    if (current) current.terminate();
+    current = null; loading = null;
+    return Promise.resolve();
+  }
+  function remove() { return release().then(deleteData); }
+
+  return { MB: MB, storageKey: storageKey, available: available, isInstalled: isInstalled, load: load, install: install, remove: remove };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = { VoskEngine: VoskEngine, VoskModel: VoskModel };
 // Lógica pura de perfiles (sin DOM; se prueba en Node).
 var Profiles = (function () {
   "use strict";
@@ -6079,6 +6238,60 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }).catch(function () { release(); if (parentUnlocked) renderParentsHome(); setVoicesMsg(t("voicesError")); });
   }
 
+  /* ---------- Reconocimiento de voz en el aparato ---------- */
+  var voskReady = false, voskJob = null, voskError = "";
+  // Usa Vosk solo si el modelo está instalado; si no, el reconocedor del navegador.
+  function syncEngine() {
+    return VoskModel.isInstalled().then(function (yes) {
+      voskReady = yes;
+      Recognizer.setEngine(yes ? function (opts) {
+        var io = VoskEngine.browserIO();
+        io.loadModel = function () {                 // si no carga, en esta página se sigue como antes
+          return VoskModel.load().catch(function (e) { Recognizer.setEngine(null); throw e; });
+        };
+        return VoskEngine.session(opts, io);
+      } : null);
+    });
+  }
+  function voskCardHtml() {
+    if (!VoskModel.available() || profileLangs().indexOf("es") < 0) return "";
+    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>👂 ' + t("voskTitle") + '</strong>' +
+      '<p class="muted">' + t("voskIntro") + '</p>';
+    if (voskJob) {
+      return h + '<p class="muted" id="vosk-msg" role="status">' + voskProgressText() + '</p>' +
+        '<div class="btn-row"><button class="btn ghost" data-act="vosk-cancel">' + t("voicesCancel") + '</button></div></div>';
+    }
+    h += '<p class="muted" id="vosk-msg" role="status">' + (voskError || (voskReady ? t("voskReady") : "")) + '</p><div class="btn-row">';
+    h += voskReady ? '<button class="btn ghost" data-act="vosk-delete">' + t("voskDelete") + '</button>'
+      : '<button class="btn ghost" data-act="vosk-download">' + t("voskDownload").replace("{mb}", VoskModel.MB) + '</button>';
+    return h + '</div></div>';
+  }
+  function voskProgressText() {
+    return t("voskProgress").replace("{s}", Math.round((Date.now() - voskJob.startedAt) / 1000));
+  }
+  function startVoskInstall() {
+    if (voskJob || !confirm(t("voskConfirm").replace("{mb}", VoskModel.MB))) return;
+    var run = VoskModel.install();
+    var mine = voskJob = { startedAt: Date.now(), cancel: run.cancel, cancelled: false };
+    voskError = "";
+    mine.tick = setInterval(function () { var m = $("#vosk-msg"); if (m && voskJob === mine) m.textContent = voskProgressText(); }, 1000);
+    function finish(error) {
+      clearInterval(mine.tick);
+      if (voskJob === mine) voskJob = null;
+      voskError = error;
+      syncEngine().then(function () { if (parentUnlocked) renderParentsHome(); });
+    }
+    run.done.then(function () { finish(""); }, function () { finish(mine.cancelled ? "" : t("voskError")); });
+    renderParentsHome();
+  }
+  function cancelVoskInstall() { if (voskJob) { voskJob.cancelled = true; voskJob.cancel(); } }
+  function removeVosk() {
+    if (!confirm(t("voskDeleteConfirm"))) return;
+    voskError = "";
+    VoskModel.remove().catch(function () { voskError = t("voskBlocked"); }).then(syncEngine)
+      .then(function () { if (parentUnlocked) renderParentsHome(); });
+  }
+
   function renderParentsHome() {
     var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
@@ -6096,7 +6309,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     });
     if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
       html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🎤 ' + t("speechTitle") +
-        '</strong><p class="muted">' + t("speechNotice") + '</p></div>';
+        '</strong><p class="muted">' + t(voskReady ? "speechNoticeDevice" : "speechNotice") + '</p></div>';
+    html += voskCardHtml();
     html += voicesCardHtml();
     html += '<div class="spacer"></div><div class="practice-actions">' +
       (store.profiles.length >= Profiles.MAX_PROFILES
@@ -6194,6 +6408,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     }
     if (act === "parents-exit") {
       if (voiceDl) voiceDl.ctrl.abort();
+      cancelVoskInstall();
       parentUnlocked = false; parentDraft = null; renderProfiles(); show("screen-profiles"); return true;
     }
     if (act === "lock-submit") {
@@ -6203,6 +6418,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       return true;
     }
     if (!parentUnlocked) return false;
+    if (act === "vosk-download") { startVoskInstall(); return true; }
+    if (act === "vosk-cancel") { cancelVoskInstall(); return true; }
+    if (act === "vosk-delete") { removeVosk(); return true; }
     if (act === "parents-new") { parentDraft = newDraft(); renderProfileForm(); return true; }
     if (act === "parents-edit") {
       var p = Profiles.findProfile(store, tg.dataset.id);
@@ -6748,6 +6966,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function init() {
     try { localStorage.removeItem(Profiles.LEGACY_KEY); } catch (e) {}
     applyPrefs();
+    syncEngine();
     renderProfiles();
     show("screen-profiles");
   }

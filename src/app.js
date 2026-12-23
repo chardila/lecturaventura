@@ -1159,6 +1159,60 @@
     }).catch(function () { release(); if (parentUnlocked) renderParentsHome(); setVoicesMsg(t("voicesError")); });
   }
 
+  /* ---------- Reconocimiento de voz en el aparato ---------- */
+  var voskReady = false, voskJob = null, voskError = "";
+  // Usa Vosk solo si el modelo está instalado; si no, el reconocedor del navegador.
+  function syncEngine() {
+    return VoskModel.isInstalled().then(function (yes) {
+      voskReady = yes;
+      Recognizer.setEngine(yes ? function (opts) {
+        var io = VoskEngine.browserIO();
+        io.loadModel = function () {                 // si no carga, en esta página se sigue como antes
+          return VoskModel.load().catch(function (e) { Recognizer.setEngine(null); throw e; });
+        };
+        return VoskEngine.session(opts, io);
+      } : null);
+    });
+  }
+  function voskCardHtml() {
+    if (!VoskModel.available() || profileLangs().indexOf("es") < 0) return "";
+    var h = '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>👂 ' + t("voskTitle") + '</strong>' +
+      '<p class="muted">' + t("voskIntro") + '</p>';
+    if (voskJob) {
+      return h + '<p class="muted" id="vosk-msg" role="status">' + voskProgressText() + '</p>' +
+        '<div class="btn-row"><button class="btn ghost" data-act="vosk-cancel">' + t("voicesCancel") + '</button></div></div>';
+    }
+    h += '<p class="muted" id="vosk-msg" role="status">' + (voskError || (voskReady ? t("voskReady") : "")) + '</p><div class="btn-row">';
+    h += voskReady ? '<button class="btn ghost" data-act="vosk-delete">' + t("voskDelete") + '</button>'
+      : '<button class="btn ghost" data-act="vosk-download">' + t("voskDownload").replace("{mb}", VoskModel.MB) + '</button>';
+    return h + '</div></div>';
+  }
+  function voskProgressText() {
+    return t("voskProgress").replace("{s}", Math.round((Date.now() - voskJob.startedAt) / 1000));
+  }
+  function startVoskInstall() {
+    if (voskJob || !confirm(t("voskConfirm").replace("{mb}", VoskModel.MB))) return;
+    var run = VoskModel.install();
+    var mine = voskJob = { startedAt: Date.now(), cancel: run.cancel, cancelled: false };
+    voskError = "";
+    mine.tick = setInterval(function () { var m = $("#vosk-msg"); if (m && voskJob === mine) m.textContent = voskProgressText(); }, 1000);
+    function finish(error) {
+      clearInterval(mine.tick);
+      if (voskJob === mine) voskJob = null;
+      voskError = error;
+      syncEngine().then(function () { if (parentUnlocked) renderParentsHome(); });
+    }
+    run.done.then(function () { finish(""); }, function () { finish(mine.cancelled ? "" : t("voskError")); });
+    renderParentsHome();
+  }
+  function cancelVoskInstall() { if (voskJob) { voskJob.cancelled = true; voskJob.cancel(); } }
+  function removeVosk() {
+    if (!confirm(t("voskDeleteConfirm"))) return;
+    voskError = "";
+    VoskModel.remove().catch(function () { voskError = t("voskBlocked"); }).then(syncEngine)
+      .then(function () { if (parentUnlocked) renderParentsHome(); });
+  }
+
   function renderParentsHome() {
     var html = '<div class="center-col" style="padding-top:3vh"><h1>🔓 ' + t("parentZone") + '</h1>' +
       '<p class="muted" style="font-size:.9rem">' + t("storageNote") + '</p>';
@@ -1176,7 +1230,8 @@
     });
     if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
       html += '<div class="mission" style="flex-direction:column;align-items:stretch"><strong>🎤 ' + t("speechTitle") +
-        '</strong><p class="muted">' + t("speechNotice") + '</p></div>';
+        '</strong><p class="muted">' + t(voskReady ? "speechNoticeDevice" : "speechNotice") + '</p></div>';
+    html += voskCardHtml();
     html += voicesCardHtml();
     html += '<div class="spacer"></div><div class="practice-actions">' +
       (store.profiles.length >= Profiles.MAX_PROFILES
@@ -1274,6 +1329,7 @@
     }
     if (act === "parents-exit") {
       if (voiceDl) voiceDl.ctrl.abort();
+      cancelVoskInstall();
       parentUnlocked = false; parentDraft = null; renderProfiles(); show("screen-profiles"); return true;
     }
     if (act === "lock-submit") {
@@ -1283,6 +1339,9 @@
       return true;
     }
     if (!parentUnlocked) return false;
+    if (act === "vosk-download") { startVoskInstall(); return true; }
+    if (act === "vosk-cancel") { cancelVoskInstall(); return true; }
+    if (act === "vosk-delete") { removeVosk(); return true; }
     if (act === "parents-new") { parentDraft = newDraft(); renderProfileForm(); return true; }
     if (act === "parents-edit") {
       var p = Profiles.findProfile(store, tg.dataset.id);
@@ -1828,6 +1887,7 @@
   function init() {
     try { localStorage.removeItem(Profiles.LEGACY_KEY); } catch (e) {}
     applyPrefs();
+    syncEngine();
     renderProfiles();
     show("screen-profiles");
   }

@@ -180,6 +180,11 @@ section > h2.plate { margin-bottom: 14px; }
 .btn .ui-ic { margin-right: .25em; }
 .big-ic .ui-ic { width: 1em; height: 1em; }
 
+/* Mascota: una fila de cinco caras; la cara es la posición del fondo */
+.mascot { display: inline-block; width: 64px; height: 64px; flex: none; background-repeat: no-repeat; background-size: 500% 100%; }
+.mascot.pop { animation: mascot-pop .4s ease; }
+@keyframes mascot-pop { 50% { transform: translateY(-6px) scale(1.08); } }
+
 /* Nunito: controles y títulos; lo que se lee conserva su letra */
 .btn, h1, .sheet > h2, section > h2, .sec-head h2, .chip, .eyebrow, .hud .who, .seg button, .toast {
   font-family: var(--font-ui);

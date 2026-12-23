@@ -1,0 +1,34 @@
+var test = require("node:test");
+var assert = require("node:assert/strict");
+var fs = require("fs");
+var path = require("path");
+var M = require("../src/mascots.js");
+function read(f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8"); }
+
+test("21 mascotas con nombre en los dos idiomas", function () {
+  assert.equal(M.IDS.length, 21);
+  M.LIST.forEach(function (m) { assert.ok(m.es && m.en, m.id); });
+});
+test("desconocida o avatar sin pareja caen en el zorro", function () {
+  assert.equal(M.normalize("x"), "fox"); assert.equal(M.normalize("owl"), "owl");
+  assert.equal(M.fromAvatar("🐼"), "panda"); assert.equal(M.fromAvatar("🐙"), "fox");
+});
+test("cara de cada evento", function () {
+  assert.deepEqual([0, 1, 2].map(function (n) { return M.face("correct", n); }), ["sparkle", "delighted", "sparkle"]);
+  assert.equal(M.face("wrong", 5), "heart");
+  assert.equal(M.face("found", 0), "delighted");
+  assert.deepEqual([0, 1, 2, 3, 4].map(function (n) { return M.face("poke", n); }), ["blink", "heart", "sparkle", "delighted", "blink"]);
+  assert.equal(M.face("otro", 0), "neutral");
+});
+test("el html es decorativo y apunta a su hoja", function () {
+  assert.equal(M.html("x", "heart"), '<span class="mascot m-fox" data-face="heart" style="background-position:50% 0" aria-hidden="true"></span>');
+});
+test("cada mascota tiene su hoja y index.html las trae una vez con la licencia", function () {
+  var html = read("index.html");
+  M.IDS.forEach(function (id) {
+    assert.ok(fs.existsSync(path.join(__dirname, "../src/mascots/" + id + ".webp")), id);
+    assert.equal(html.split(".m-" + id + "{background-image:url(data:image/webp;base64,").length - 1, 1, id);
+  });
+  assert.match(html, /Copyright \(c\) 2026 Kamran Ahmed/);
+  assert.match(html, /Permission is hereby granted/);
+});

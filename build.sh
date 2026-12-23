@@ -22,6 +22,14 @@ OUT=index.html
     base64 < "src/fonts/nunito-latin-$w-normal.woff2" | tr -d '\n'
     printf ') format("woff2")}\n'
   done
+  echo '/* Mascotas: arte de https://github.com/nilbuild/page-mascot'
+  grep -v '^---$' src/mascots/LICENSE
+  echo '*/'
+  for f in src/mascots/*.webp; do
+    printf '.m-%s{background-image:url(data:image/webp;base64,' "$(basename "$f" .webp)"
+    base64 < "$f" | tr -d '\n'
+    printf ')}\n'
+  done
   cat src/styles.css
   echo '</style>'
   echo '</head>'
@@ -34,6 +42,7 @@ OUT=index.html
   cat src/listening.js
   cat src/recognizer.js
   cat src/vosk-recognizer.js
+  cat src/mascots.js
   cat src/profiles.js
   cat src/library.js
   cat src/tasks.js

@@ -1,6 +1,6 @@
 # Práctica sin bloqueos y reconocimiento en la tableta
 
-**Estado:** pendiente de aprobación. **«Propuesta»** señala lo que decidí al redactar y se puede cambiar.
+**Estado:** aprobado el 22 de diciembre de 2026. **«Propuesta»** señala lo que decidí al redactar y se puede cambiar.
 
 ## 1. Para qué
 

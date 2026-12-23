@@ -15,15 +15,23 @@ function planMissing(clips, exists) {
   return clips.filter(function (c) { return !exists(Voice.clipUrl(c.lang, c.key)); });
 }
 
-function buildManifest(clips, sizeOf, images) {
+// extra.versionOf(clip): huella de un clip regrabado; extra.music: rutas de la música.
+function buildManifest(clips, sizeOf, images, extra) {
   var out = { version: 1, clips: {} };
   clips.forEach(function (c) {
     var bytes = sizeOf(Voice.clipUrl(c.lang, c.key));
-    if (bytes > 0) out.clips[c.key] = { lang: c.lang, bytes: bytes };
+    if (bytes <= 0) return;
+    out.clips[c.key] = { lang: c.lang, bytes: bytes };
+    var v = extra && extra.versionOf && extra.versionOf(c);
+    if (v) out.clips[c.key].v = v;
   });
   if (images) {
     out.images = {};
     images.forEach(function (url) { var bytes = sizeOf(url); if (bytes > 0) out.images[url] = bytes; });
+  }
+  if (extra && extra.music) {
+    out.music = {};
+    extra.music.forEach(function (url) { var bytes = sizeOf(url); if (bytes > 0) out.music[url] = bytes; });
   }
   return out;
 }
@@ -34,6 +42,36 @@ function stampImages(source, read) {
   return source.replace(/(cuentos\/(?:\d{4}|sw\d+)\/\d{2}\.jpg)(\?v=[0-9a-f]+)?/g, function (all, file) {
     return file + "?v=" + require("crypto").createHash("sha1").update(read(file)).digest("hex").slice(0, 8);
   });
+}
+
+function shaOf(rel) {
+  try { return require("crypto").createHash("sha1").update(fs.readFileSync(abs(rel.split("?")[0]))).digest("hex").slice(0, 8); }
+  catch (e) { return ""; }
+}
+
+function allClips(books) {
+  return Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
+}
+
+// Registro de lo narrado (tools/generar-narracion.js): { "<clave>": { sha, voice, style } }.
+function readRecord() {
+  try { return JSON.parse(fs.readFileSync(abs("tools/narracion.json"), "utf8")); }
+  catch (e) { if (e.code === "ENOENT") return {}; throw e; }
+}
+
+var MUSIC = require("./generar-musica.js").OUT;
+
+function writeManifest() {
+  var books = require("../src/books.js"), record = readRecord();
+  var manifest = buildManifest(allClips(books), sizeOf, bookImages(books), {
+    versionOf: function (c) {                 // solo si el archivo sigue siendo el narrado
+      var sha = record[c.key] && shaOf(Voice.clipUrl(c.lang, c.key));
+      return sha && sha === record[c.key].sha ? sha : undefined;
+    },
+    music: [MUSIC + "?v=" + shaOf(MUSIC)]
+  });
+  fs.writeFileSync(abs("audio/manifest.json"), JSON.stringify(manifest));
+  return manifest;
 }
 
 function bookImages(books) {
@@ -99,7 +137,7 @@ function main(argv) {
     if (stamped !== source) fs.writeFileSync(booksFile, stamped);
   }
   var books = require("../src/books.js");
-  var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
+  var clips = allClips(books);
   var missing = planMissing(clips, existsNonEmpty);
   var chars = missing.reduce(function (n, c) { return n + c.text.length; }, 0);
   var allChars = clips.reduce(function (n, c) { return n + c.text.length; }, 0);
@@ -125,8 +163,7 @@ function main(argv) {
   var workers = [];
   for (var i = 0; i < concurrency; i++) workers.push(worker());
   return Promise.all(workers).then(function () {
-    var manifest = buildManifest(clips, sizeOf, bookImages(books));
-    fs.writeFileSync(abs("audio/manifest.json"), JSON.stringify(manifest));
+    var manifest = writeManifest();
     console.log("Generados: " + done + ", fallidos: " + failed + ", en manifest: " + Object.keys(manifest.clips).length);
     if (failed) process.exitCode = 1;
   });
@@ -134,7 +171,7 @@ function main(argv) {
 
 module.exports = {
   VOICES: VOICES, RATE: RATE, planMissing: planMissing, synthesize: synthesize,
-  buildManifest: buildManifest, stampImages: stampImages
+  buildManifest: buildManifest, stampImages: stampImages, writeManifest: writeManifest, shaOf: shaOf
 };
 
 if (require.main === module) {

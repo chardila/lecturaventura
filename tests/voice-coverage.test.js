@@ -28,3 +28,10 @@ test("cobertura: toda imagen de los cuentos está en el manifiesto", function ()
     });
   });
 });
+
+test("cobertura: la música de los cuentos está en el manifiesto", function () {
+  var manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "audio", "manifest.json"), "utf8"));
+  var urls = Object.keys(manifest.music || {});
+  assert.equal(urls.length, 1);
+  assert.match(urls[0], /^audio\/musica\/cuento\.wav\?v=[0-9a-f]{8}$/);
+});

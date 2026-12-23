@@ -140,3 +140,18 @@ test("clipsFor: de un cuento, la página entera y la palabra de vocabulario; sin
   assert.deepEqual(clips.map(function (c) { return c.lang + ":" + c.text; }).sort(),
     ["en:One two. Three.", "en:two", "es:Uno dos. Tres cuatro.", "es:dos"]);
 });
+
+test("resolve y pendingFor: un clip con huella lleva ?v=", function () {
+  var k = Voice.key("es", "Hola mundo");
+  var m = { version: 1, clips: {} };
+  m.clips[k] = { lang: "es", bytes: 3, v: "abcd1234" };
+  var url = "audio/es/" + k + ".mp3?v=abcd1234";
+  assert.equal(Voice.resolve(m, "es", "Hola mundo"), url);
+  // tener guardado el audio viejo (sin huella) no cuenta
+  assert.deepEqual(Voice.pendingFor(m, "es", function (u) { return u === "audio/es/" + k + ".mp3"; }), [{ url: url, bytes: 3 }]);
+});
+
+test("pendingFor: la música se baja con cualquier idioma", function () {
+  var m = { version: 1, clips: {}, music: { "audio/musica/cuento.wav?v=1": 9 } };
+  assert.deepEqual(Voice.pendingFor(m, "en", function () { return false; }), [{ url: "audio/musica/cuento.wav?v=1", bytes: 9 }]);
+});

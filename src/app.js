@@ -620,9 +620,10 @@
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
+      btn.insertAdjacentHTML("afterbegin", Icons.svg("check", t("markRight")));
       session.coins += COINS_CORRECT;
       fb.className = "feedback ok show";
-      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">\u2728 ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
+      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
@@ -653,6 +654,17 @@
   }
 
   /* ---------- Antwort auswerten ---------- */
+  // La marca no depende del color: ✓ o ✕ en lugar de la letra. La conjetura solo queda resaltada.
+  function markOption(btn, mark) {
+    var key = btn.querySelector(".key");
+    if (mark === "chosen") {
+      btn.classList.add("chosen");
+      btn.insertAdjacentHTML("beforeend", '<span class="sr-only">' + t("markChosen") + '</span>');
+      return;
+    }
+    btn.classList.add(mark === "ok" ? "correct" : "wrong");
+    key.innerHTML = mark === "ok" ? Icons.svg("check", t("markRight")) : Icons.svg("close", t("markWrong"));
+  }
   function answer(optIndex) {
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
@@ -670,25 +682,25 @@
     }
 
     var fb = $("#fb");
+    Tasks.optionMarks(buttons.length, optIndex, view.answer).forEach(function (mark, i) {
+      if (mark) markOption(buttons[i], mark);
+    });
     if (correct) {
-      buttons[optIndex].classList.add("correct");
       session.coins += COINS_CORRECT;
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
       maybeSurprise();
     } else {
-      buttons[optIndex].classList.add("wrong");
-      if (buttons[view.answer]) buttons[view.answer].classList.add("correct");
       fb.className = "feedback no show";
-      fb.innerHTML = t("wrong") + (task.hint ? "<br>\uD83D\uDCA1 " + loc(task.hint) : "") + "<br>" + t("showAnswer");
+      fb.innerHTML = t("wrong") + (task.hint ? "<br>" + Icons.svg("bulb") + " " + loc(task.hint) : "") + "<br>" + t("showAnswer");
       ding(false);
     }
     // La definición aparece solo después de responder
     if (task.type === "vocab")
-      fb.innerHTML += '<br><span class="muted">\uD83D\uDCAC ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
+      fb.innerHTML += '<br><span class="muted">' + Icons.svg("chat") + ' ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
     // Sachwissen-Einschub
-    if (task.fact) fb.innerHTML += '<br><span class="muted">\u2728 ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
+    if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
     var nb = $("#nextBtn"); nb.classList.remove("hidden");

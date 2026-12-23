@@ -349,6 +349,8 @@ section > h2.plate { margin-bottom: 14px; }
 .mc[disabled] { background: var(--c-locked-bg); color: var(--c-locked-ink); box-shadow: none; }
 .mc.correct, .mc.correct[disabled] { border: 4px solid var(--c-ok-line); background: var(--c-ok-bg); color: var(--c-ink); }
 .mc.wrong, .mc.wrong[disabled] { border: 4px solid var(--c-bad-line); background: var(--c-bad-bg); color: var(--c-ink); }
+.mc.chosen, .mc.chosen[disabled] { border: 4px solid var(--c-focus); background: var(--c-surface-2); color: var(--c-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mc.correct .key { background: var(--c-ok-line); color: var(--c-surface); }
 .mc.wrong .key   { background: var(--c-bad-line); color: var(--c-surface); }
 
@@ -756,13 +758,16 @@ const UI = {
     easyOn: "Versión más fácil",
     timeUp: "¡Casi se acaba el tiempo! Termina de leer y sigue.",
     correct: [
-      "¡Muy bien hecho! 🌟",
-      "¡Exacto! 🚀",
-      "¡Qué bien leído! 🎉",
-      "¡Genial! ⭐"
+      "¡Muy bien hecho!",
+      "¡Exacto!",
+      "¡Qué bien leído!",
+      "¡Genial!"
     ],
     wrong: "¡Casi! Mira otra vez con calma.",
     showAnswer: "La respuesta correcta está marcada.",
+    markRight: "Correcta",
+    markWrong: "Incorrecta",
+    markChosen: "Elegida",
     sessionDone: "¡Aventura completada!",
     earned: "Esto te lo ganaste",
     coins: "Monedas",
@@ -835,10 +840,10 @@ const UI = {
     progress: "Tu progreso",
     continue: "Seguir leyendo",
     detectorSweep: "¡Busca con el detector de metales! Toca los lugares.",
-    sigCold: "🔇 Muy bajito… aquí no hay nada.",
-    sigWarm: "🔉 Suena un poco más. ¡Tibio!",
-    sigHot: "🔊 Suena más fuerte. ¡Caliente!",
-    sigFound: "🔔 ¡PIII PIII! ¡Lo encontraste! 🎉",
+    sigCold: "Muy bajito… aquí no hay nada.",
+    sigWarm: "Suena un poco más. ¡Tibio!",
+    sigHot: "Suena más fuerte. ¡Caliente!",
+    sigFound: "¡PIII PIII! ¡Lo encontraste!",
     report: "Informe de aprendizaje",
     bySkill: "Fortalezas por área",
     comprehension: "Comprensión",
@@ -970,13 +975,16 @@ const UI = {
     easyOn: "Easier version",
     timeUp: "Almost out of time! Finish reading and tap on.",
     correct: [
-      "Great job! 🌟",
-      "Exactly right! 🚀",
-      "Nicely read! 🎉",
-      "Strong! ⭐"
+      "Great job!",
+      "Exactly right!",
+      "Nicely read!",
+      "Strong!"
     ],
     wrong: "Almost! Take another close look.",
     showAnswer: "The correct answer is highlighted.",
+    markRight: "Correct",
+    markWrong: "Incorrect",
+    markChosen: "Chosen",
     sessionDone: "Adventure complete!",
     earned: "You earned this",
     coins: "Coins",
@@ -1049,10 +1057,10 @@ const UI = {
     progress: "Your progress",
     continue: "Keep reading",
     detectorSweep: "Search with the metal detector! Tap the spots.",
-    sigCold: "🔇 Very quiet … nothing here.",
-    sigWarm: "🔉 Beeping softly – warmer!",
-    sigHot: "🔊 Beeping louder – hot!",
-    sigFound: "🔔 BEEP BEEP! Found it! 🎉",
+    sigCold: "Very quiet … nothing here.",
+    sigWarm: "Beeping softly – warmer!",
+    sigHot: "Beeping louder – hot!",
+    sigFound: "BEEP BEEP! Found it!",
     report: "Learning report",
     bySkill: "Strengths by area",
     comprehension: "Comprehension",
@@ -4999,6 +5007,16 @@ var Tasks = (function () {
     return { options: out, answer: nextAnswer };
   }
 
+  // Marca de cada opción tras responder. answer < 0: pregunta abierta, no hay acierto ni fallo.
+  function optionMarks(count, chosen, answer) {
+    var marks = [];
+    for (var i = 0; i < count; i++) marks.push(null);
+    if (answer < 0) { marks[chosen] = "chosen"; return marks; }
+    if (chosen !== answer) marks[chosen] = "no";
+    marks[answer] = "ok";
+    return marks;
+  }
+
   // Hace tocables las palabras de vocabulario. La definición no va en el texto: sería la respuesta
   // de la pregunta que viene después. `loc` elige el idioma.
   function markVocab(text, tasks, loc) {
@@ -5011,7 +5029,7 @@ var Tasks = (function () {
     return text;
   }
 
-  return { shuffleOptions: shuffleOptions, markVocab: markVocab };
+  return { shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;
@@ -6137,9 +6155,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (dist === 0) {
       for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
       btn.classList.remove("warm", "hot"); btn.classList.add("correct");
+      btn.insertAdjacentHTML("afterbegin", Icons.svg("check", t("markRight")));
       session.coins += COINS_CORRECT;
       fb.className = "feedback ok show";
-      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">\u2728 ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
+      fb.innerHTML = t("sigFound") + (task.fact ? '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + ' ' + loc(task.fact) + '</span>' : '');
       react(fb, "found");
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
@@ -6170,6 +6189,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
 
   /* ---------- Antwort auswerten ---------- */
+  // La marca no depende del color: ✓ o ✕ en lugar de la letra. La conjetura solo queda resaltada.
+  function markOption(btn, mark) {
+    var key = btn.querySelector(".key");
+    if (mark === "chosen") {
+      btn.classList.add("chosen");
+      btn.insertAdjacentHTML("beforeend", '<span class="sr-only">' + t("markChosen") + '</span>');
+      return;
+    }
+    btn.classList.add(mark === "ok" ? "correct" : "wrong");
+    key.innerHTML = mark === "ok" ? Icons.svg("check", t("markRight")) : Icons.svg("close", t("markWrong"));
+  }
   function answer(optIndex) {
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
@@ -6187,25 +6217,25 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     }
 
     var fb = $("#fb");
+    Tasks.optionMarks(buttons.length, optIndex, view.answer).forEach(function (mark, i) {
+      if (mark) markOption(buttons[i], mark);
+    });
     if (correct) {
-      buttons[optIndex].classList.add("correct");
       session.coins += COINS_CORRECT;
       var praise = isOpen ? t("yourGuess") : t("correct")[Math.floor(Math.random()*t("correct").length)];
       fb.className = "feedback ok show"; fb.textContent = praise;
       ding(true);
       maybeSurprise();
     } else {
-      buttons[optIndex].classList.add("wrong");
-      if (buttons[view.answer]) buttons[view.answer].classList.add("correct");
       fb.className = "feedback no show";
-      fb.innerHTML = t("wrong") + (task.hint ? "<br>\uD83D\uDCA1 " + loc(task.hint) : "") + "<br>" + t("showAnswer");
+      fb.innerHTML = t("wrong") + (task.hint ? "<br>" + Icons.svg("bulb") + " " + loc(task.hint) : "") + "<br>" + t("showAnswer");
       ding(false);
     }
     // La definición aparece solo después de responder
     if (task.type === "vocab")
-      fb.innerHTML += '<br><span class="muted">\uD83D\uDCAC ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
+      fb.innerHTML += '<br><span class="muted">' + Icons.svg("chat") + ' ' + loc(task.word) + ': ' + view.options[view.answer] + '</span>';
     // Sachwissen-Einschub
-    if (task.fact) fb.innerHTML += '<br><span class="muted">\u2728 ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
+    if (task.fact) fb.innerHTML += '<br><span class="muted">' + Icons.svg("star") + ' ' + t("didYouKnow") + " " + loc(task.fact) + '</span>';
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
     var nb = $("#nextBtn"); nb.classList.remove("hidden");

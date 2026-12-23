@@ -287,6 +287,8 @@ section > h2.plate { margin-bottom: 14px; }
 .mc[disabled] { background: var(--c-locked-bg); color: var(--c-locked-ink); box-shadow: none; }
 .mc.correct, .mc.correct[disabled] { border: 4px solid var(--c-ok-line); background: var(--c-ok-bg); color: var(--c-ink); }
 .mc.wrong, .mc.wrong[disabled] { border: 4px solid var(--c-bad-line); background: var(--c-bad-bg); color: var(--c-ink); }
+.mc.chosen, .mc.chosen[disabled] { border: 4px solid var(--c-focus); background: var(--c-surface-2); color: var(--c-ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mc.correct .key { background: var(--c-ok-line); color: var(--c-surface); }
 .mc.wrong .key   { background: var(--c-bad-line); color: var(--c-surface); }
 

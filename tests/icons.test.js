@@ -25,7 +25,7 @@ test("app.js no dibuja emojis en controles", function () {
   fs.readFileSync(path.join(__dirname, "../src/app.js"), "utf8").split("\n").forEach(function (line, i) {
     if (/^\s*(\/\/|\/\*|\*)/.test(line)) return;
     var code = line.replace(/\s\/\/.*$/, "");
-    if (/fb\.innerHTML|randomPraise\(\)/.test(code)) return;
+    if (/randomPraise\(\)/.test(code)) return;
     code = code.replace(/\\u([0-9a-fA-F]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
     if (EMOJI.test(code)) bad.push((i + 1) + ": " + code.trim().slice(0, 80));
   });
@@ -49,4 +49,17 @@ test("textos de controles sin emoji", function () {
 
 test("el micrófono no pierde el icono", function () {
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "../src/app.js"), "utf8"), /\b(mic|review)\.textContent\s*=/);
+});
+
+test("textos de lectura y preguntas sin emoji", function () {
+  var UI = new Function(fs.readFileSync(path.join(__dirname, "../src/content.js"), "utf8") + "; return UI")();
+  var bad = [];
+  ["es", "en"].forEach(function (lang) {
+    ["correct", "wrong", "showAnswer", "yourGuess", "didYouKnow", "predictIntro", "detectorSweep",
+      "sigCold", "sigWarm", "sigHot", "sigFound", "markRight", "markWrong", "markChosen"].forEach(function (k) {
+      var v = [].concat(UI[lang][k] || "").join(" ");
+      if (!v || EMOJI.test(v)) bad.push(lang + "." + k + ": " + v);
+    });
+  });
+  assert.deepEqual(bad, []);
 });

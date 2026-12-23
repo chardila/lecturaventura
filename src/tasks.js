@@ -20,6 +20,16 @@ var Tasks = (function () {
     return { options: out, answer: nextAnswer };
   }
 
+  // Marca de cada opción tras responder. answer < 0: pregunta abierta, no hay acierto ni fallo.
+  function optionMarks(count, chosen, answer) {
+    var marks = [];
+    for (var i = 0; i < count; i++) marks.push(null);
+    if (answer < 0) { marks[chosen] = "chosen"; return marks; }
+    if (chosen !== answer) marks[chosen] = "no";
+    marks[answer] = "ok";
+    return marks;
+  }
+
   // Hace tocables las palabras de vocabulario. La definición no va en el texto: sería la respuesta
   // de la pregunta que viene después. `loc` elige el idioma.
   function markVocab(text, tasks, loc) {
@@ -32,7 +42,7 @@ var Tasks = (function () {
     return text;
   }
 
-  return { shuffleOptions: shuffleOptions, markVocab: markVocab };
+  return { shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;

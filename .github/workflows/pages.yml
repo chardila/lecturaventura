@@ -45,6 +45,7 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r audio _site/
+          cp -r cuentos _site/
       # Librería y modelo de voz con suma verificada. Si fallan, no se publica: sigue el sitio anterior.
       - name: Reconocimiento de voz
         run: bash tools/preparar-voz.sh _site/voz

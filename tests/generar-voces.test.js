@@ -21,3 +21,8 @@ test("buildManifest: omite clips con tamano 0", function () {
   var m = G.buildManifest(clips, function (p) { return p.indexOf("/es/a.mp3") !== -1 ? 1234 : p.indexOf("/en/b.mp3") !== -1 ? 0 : 99; });
   assert.deepEqual(m, { version: 1, clips: { a: { lang: "es", bytes: 1234 }, c: { lang: "es", bytes: 99 } } });
 });
+
+test("buildManifest: apunta las imágenes que existen", function () {
+  var m = G.buildManifest([], function (p) { return p === "cuentos/a/01.jpg" ? 7 : 0; }, ["cuentos/a/01.jpg", "cuentos/a/no.jpg"]);
+  assert.deepEqual(m, { version: 1, clips: {}, images: { "cuentos/a/01.jpg": 7 } });
+});

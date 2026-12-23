@@ -1315,9 +1315,9 @@
         onProgress(0, total);
         function worker() {
           if (signal.aborted || next >= total) return Promise.resolve();
-          var url = Voice.clipUrl(lang, list[next++].key);
+          var url = list[next++].url;
           return fetch(url, { signal: signal }).then(function (resp) {
-            if (!resp.ok) throw new Error("clip " + resp.status);
+            if (!resp.ok) throw new Error("descarga " + resp.status);
             return cache.put(url, resp).then(function () { done++; onProgress(done, total); });
           }).catch(function () {}).then(worker);       // un clip fallido se salta
         }

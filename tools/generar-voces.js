@@ -15,13 +15,23 @@ function planMissing(clips, exists) {
   return clips.filter(function (c) { return !exists(Voice.clipUrl(c.lang, c.key)); });
 }
 
-function buildManifest(clips, sizeOf) {
+function buildManifest(clips, sizeOf, images) {
   var out = { version: 1, clips: {} };
   clips.forEach(function (c) {
     var bytes = sizeOf(Voice.clipUrl(c.lang, c.key));
     if (bytes > 0) out.clips[c.key] = { lang: c.lang, bytes: bytes };
   });
+  if (images) {
+    out.images = {};
+    images.forEach(function (url) { var bytes = sizeOf(url); if (bytes > 0) out.images[url] = bytes; });
+  }
   return out;
+}
+
+function bookImages(books) {
+  return books.reduce(function (all, b) {
+    return all.concat([b.cover], b.pages.map(function (p) { return p.img; }));
+  }, []);
 }
 
 function findEdgeTts() {
@@ -74,7 +84,8 @@ function main(argv) {
   var concurrency = ci !== -1 ? parseInt(argv[ci + 1], 10) : 4;
   if (!(concurrency > 0)) concurrency = 4;
 
-  var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"));
+  var books = require("../src/books.js");
+  var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
   var missing = planMissing(clips, existsNonEmpty);
   var chars = missing.reduce(function (n, c) { return n + c.text.length; }, 0);
   var allChars = clips.reduce(function (n, c) { return n + c.text.length; }, 0);
@@ -100,7 +111,7 @@ function main(argv) {
   var workers = [];
   for (var i = 0; i < concurrency; i++) workers.push(worker());
   return Promise.all(workers).then(function () {
-    var manifest = buildManifest(clips, sizeOf);
+    var manifest = buildManifest(clips, sizeOf, bookImages(books));
     fs.writeFileSync(abs("audio/manifest.json"), JSON.stringify(manifest));
     console.log("Generados: " + done + ", fallidos: " + failed + ", en manifest: " + Object.keys(manifest.clips).length);
     if (failed) process.exitCode = 1;

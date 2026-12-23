@@ -24,7 +24,7 @@ var Voice = (function () {
     return hex;
   }
 
-  function clipsFor(content, practice) {
+  function clipsFor(content, practice, books) {
     var seen = {}, out = [];
     function add(lang, text) {
       if (typeof text !== "string") return;
@@ -57,6 +57,12 @@ var Voice = (function () {
         });
       });
     });
+    (books || []).forEach(function (b) {                 // cuentos: solo la página entera y el vocabulario
+      b.pages.forEach(function (p) { add("es", p.es); add("en", p.en); });
+      b.tasks.forEach(function (task) {
+        if (task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
+      });
+    });
     out.sort(function (a, b) {
       if (a.lang !== b.lang) return a.lang < b.lang ? -1 : 1;
       return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
@@ -75,13 +81,17 @@ var Voice = (function () {
     return clip && clip.lang === lang ? clipUrl(lang, k) : null;
   }
 
-  // Clips del idioma que aún no están guardados; isCached(url) decide (la app consulta el caché).
+  // Audios del idioma e imágenes de los cuentos que aún no están guardados; isCached(url) decide.
   function pendingFor(manifest, lang, isCached) {
     var out = [];
     if (!manifest || !manifest.clips) return out;
     Object.keys(manifest.clips).sort().forEach(function (k) {
       var c = manifest.clips[k];
-      if (c && c.lang === lang && !isCached(clipUrl(lang, k))) out.push({ key: k, bytes: c.bytes || 0 });
+      if (c && c.lang === lang && !isCached(clipUrl(lang, k))) out.push({ url: clipUrl(lang, k), bytes: c.bytes || 0 });
+    });
+    var images = manifest.images || {};
+    Object.keys(images).sort().forEach(function (url) {
+      if (!isCached(url)) out.push({ url: url, bytes: images[url] || 0 });
     });
     return out;
   }

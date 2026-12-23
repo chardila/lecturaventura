@@ -50,6 +50,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 4.4 Pistas graduadas: sílabas antes que audio (`hipótesis`, sin evaluar) | #34 |
 | Estilo de campamento de lectura: colores de día y noche, iconos propios y Nunito (`diseño`) | #35 |
 | Mascotas en lugar de los avatares, elegidas por quien juega (`diseño`) | #36 |
+| Inicio con sendero de campamento, panel y «Seguir» (`diseño`) | por publicar |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

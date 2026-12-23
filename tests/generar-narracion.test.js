@@ -95,3 +95,41 @@ test("narrate: si falla guardar no vuelve a pedir el audio (se paga) y se detien
   });
   assert.deepEqual([calls, r.stopped, r.done], [1, true, 0]);
 });
+
+function done(keys) {
+  return { done: true, metadata: { state: "BATCH_STATE_SUCCEEDED" }, response: { inlinedResponses: { inlinedResponses: keys.map(function (k) {
+    return { metadata: { key: k }, response: { candidates: [{ content: { parts: [{ inlineData: { data: Buffer.from(k).toString("base64") } }] } }] } };
+  }) } } };
+}
+
+test("batchBody: una petición por página, con su voz, estilo y clave", function () {
+  var p = N.pageClips(books, estilos, ["x"]), reqs = N.batchBody(p).batch.input_config.requests.requests;
+  assert.deepEqual(reqs.map(function (r) { return r.metadata.key; }), [p[0].key, p[1].key]);
+  assert.deepEqual(reqs[0].request.contents, [{ role: "user", parts: [{ text: "Hola.", speechMetadata: { style: p[0].style } }] }]);
+  assert.deepEqual(reqs[0].request.generationConfig, { responseModalities: ["AUDIO"],
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "es-419-podcaster-13" } } } });
+});
+
+test("narrateBatch: anota el lote, guarda cada audio y olvida el lote", async function () {
+  var p = N.pageClips(books, estilos, ["x"]), job = null, jobs = [], saved = [], polls = 0;
+  var r = await N.narrateBatch(p, {
+    submit: async function () { return "batches/1"; },
+    status: async function () { return polls++ ? done([p[0].key]) : { metadata: { state: "BATCH_STATE_RUNNING" } }; },
+    loadJob: function () { return job; }, storeJob: function (j) { job = j; jobs.push(j && j.name); },
+    save: async function (page, wav) { saved.push(String(wav)); return { sha: "s", seconds: 1 }; },
+    record: function () {}, sleep: async function () {}
+  });
+  assert.deepEqual([r.done, r.failed, saved, jobs], [1, 1, [p[0].key], ["batches/1", null]]);   // la segunda no volvió: pendiente
+});
+
+test("narrateBatch: un lote ya enviado se recoge sin volver a pagarlo", async function () {
+  var p = N.pageClips(books, estilos, ["x"]), sent = [];
+  var job = { name: "batches/viejo", keys: [p[0].key] };
+  var r = await N.narrateBatch(p, {
+    submit: async function (pages) { sent.push(pages.map(function (c) { return c.key; })); return "batches/2"; },
+    status: async function (name) { return done(name === "batches/viejo" ? [p[0].key] : [p[1].key]); },
+    loadJob: function () { return job; }, storeJob: function (j) { job = j; },
+    save: async function () { return { sha: "s", seconds: 1 }; }, record: function () {}, sleep: async function () {}
+  });
+  assert.deepEqual([r.done, sent], [2, [[p[1].key]]]);
+});

@@ -61,10 +61,10 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - Diseño: `docs/superpowers/specs/2026-11-02-voces-pregeneradas-design.md`.
 
 ### Cuentos narrados y música
-Las páginas en español de los cuentos se están pasando a una voz más expresiva (Gemini, acento colombiano). Por ahora solo «El pajarito astuto»; los demás, y el vocabulario, la práctica y el inglés, siguen con `edge-tts`.
+Las páginas en español de los 22 cuentos se oyen con una voz más expresiva (Gemini, acento colombiano). El vocabulario, la práctica y el inglés siguen con `edge-tts`.
 - Al tocar «Escuchar» suena además una melodía suave (propia, `tools/generar-musica.js`) que sigue al pasar de página y se calla en las preguntas. El botón de la nota musical la apaga; la elección se guarda por perfil.
 - **Después de actualizar** hay que volver a tocar «Descargar voces y cuentos» para tener los audios nuevos sin internet; mientras tanto suenan los que ya estaban guardados.
-- Narrar: escribir una nota de emoción por página en `tools/narracion-estilos.js` y correr `node tools/generar-narracion.js --book <id>` (o `--all`; con `--dry-run` solo cuenta lo que falta). Necesita `ffmpeg` y una clave de la API de Gemini en `~/.config/gemini-tts.key`, que nunca va al repositorio. El nivel gratis permite pocas peticiones al día (una por página); con facturación activa se paga por uso.
+- Narrar: escribir una nota de emoción por página en `tools/narracion-estilos.js` y correr `node tools/generar-narracion.js --book <id>` (o `--all`; con `--dry-run` solo cuenta lo que falta; con `--batch` usa la API de lotes, con límite diario aparte). Necesita `ffmpeg` y una clave de la API de Gemini en `~/.config/gemini-tts.key`, que nunca va al repositorio. El nivel gratis permite pocas peticiones al día (una por página); con facturación activa se paga por uso.
 - `tools/narracion.json` registra lo narrado. Si se edita el texto de una página, `node tools/generar-voces.js` le pone la voz `edge-tts` hasta volver a narrarla. Un adulto escucha los audios nuevos antes de publicarlos: la voz generada puede cambiar u omitir palabras.
 - Términos de uso: los de la [API de Gemini](https://ai.google.dev/gemini-api/terms) piden ser mayor de edad y excluyen apps dirigidas a menores y el uso de consumo; es una zona gris. Uso familiar, sin vender ni promocionar la app con estos audios.
 

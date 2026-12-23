@@ -1,5 +1,6 @@
 // Narra las páginas en español de los cuentos con Gemini y reemplaza su audio/es/<clave>.mp3.
-// Uso: node tools/generar-narracion.js (--book <id>... | --all) [--dry-run]
+// Uso: node tools/generar-narracion.js (--book <id>... | --all) [--dry-run] [--batch]
+// --batch usa la API de lotes: tiene un límite aparte del de peticiones por día y cuesta la mitad.
 // La clave se lee de ~/.config/gemini-tts.key y nunca se imprime.
 var fs = require("fs");
 var os = require("os");
@@ -11,10 +12,13 @@ var G = require("./generar-voces.js");
 
 var MODEL = "gemini-3.8-flash-tts", VOICE = "es-419-podcaster-13";
 var API = "https://generativelanguage.googleapis.com/v1beta/interactions";
+var API_ROOT = "https://generativelanguage.googleapis.com/v1beta/";
+var CHUNK = 40;                                   // páginas por lote: la respuesta trae los audios dentro
 var BASE = "Colombian Spanish children's storyteller reading a bedtime story aloud to a young child. " +
   "Very expressive and playful, clear diction, unhurried, with dramatic pauses and a different voice for each character.";
 var ROOT = path.join(__dirname, "..");
 var RECORD = path.join(ROOT, "tools", "narracion.json");
+var JOB = path.join(ROOT, ".superpowers", "narracion-lote.json");   // lote enviado y aún sin recoger (ignorado por git)
 
 function pageClips(books, estilos, ids) {
   var seen = {}, out = [];
@@ -107,12 +111,74 @@ async function narrate(pages, deps) {
   return out;
 }
 
-async function synthesize(page) {
+function batchBody(pages) {
+  return { batch: { display_name: "narracion-cuentos", input_config: { requests: { requests: pages.map(function (p) {
+    return { metadata: { key: p.key }, request: {
+      contents: [{ role: "user", parts: [{ text: p.text, speechMetadata: { style: p.style } }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } }
+    } };
+  }) } } } };
+}
+
+function batchAudio(operation) {                  // { "<clave>": Buffer }, solo las que traen audio
+  var out = {}, box = (operation.response || {}).inlinedResponses || {};
+  (box.inlinedResponses || []).forEach(function (r) {
+    var parts = (((r.response || {}).candidates || [])[0] || { content: {} }).content.parts || [];
+    var audio = parts.filter(function (x) { return x.inlineData && x.inlineData.data; })[0];
+    if (audio) out[r.metadata.key] = Buffer.from(audio.inlineData.data, "base64");
+  });
+  return out;
+}
+
+async function narrateBatch(pages, deps) {
+  var out = { done: 0, failed: 0, stopped: false, suspects: [] };
+  var left = pages.slice();
+  while (left.length || deps.loadJob()) {
+    var job = deps.loadJob();
+    if (!job) {
+      var chunk = left.slice(0, CHUNK);
+      job = { name: await deps.submit(chunk), keys: chunk.map(function (p) { return p.key; }) };
+      deps.storeJob(job);                         // antes de esperar: si se corta, no se vuelve a pagar
+    }
+    var op = await deps.status(job.name);
+    while (!op.done && !/SUCCEEDED|FAILED|CANCELLED|EXPIRED/.test((op.metadata || {}).state)) {
+      await deps.sleep(30000);
+      op = await deps.status(job.name);
+    }
+    var audio = batchAudio(op);
+    var mine = left.filter(function (p) { return job.keys.indexOf(p.key) !== -1; });
+    left = left.filter(function (p) { return job.keys.indexOf(p.key) === -1; });
+    for (var page of mine) {
+      if (!audio[page.key]) { out.failed++; console.error(page.bookId + " pág. " + page.page + ": el lote no trajo audio"); continue; }
+      var saved = await deps.save(page, audio[page.key]);
+      deps.record(page.key, entry(page, saved.sha));
+      out.done++;
+      if (suspicious(page.text, saved.seconds)) {
+        out.suspects.push(page.bookId + " pág. " + page.page);
+        console.log("escuchar primero: " + page.bookId + " pág. " + page.page);
+      }
+    }
+    deps.storeJob(null);
+  }
+  return out;
+}
+
+async function call(url, body) {
   var key = fs.readFileSync(path.join(os.homedir(), ".config", "gemini-tts.key"), "utf8").trim();
-  var res = await fetch(API, { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify(requestBody(page)), signal: AbortSignal.timeout(300000) });
+  var res = await fetch(url, { method: body ? "POST" : "GET", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+    body: body && JSON.stringify(body), signal: AbortSignal.timeout(300000) });
   if (!res.ok) throw Object.assign(new Error(res.status + " " + (await res.text()).slice(0, 300)), { status: res.status });
-  return audioFrom(await res.json());
+  return res.json();
+}
+
+async function synthesize(page) { return audioFrom(await call(API, requestBody(page))); }
+async function submit(pages) { return (await call(API_ROOT + "models/" + MODEL + ":batchGenerateContent", batchBody(pages))).name; }
+function status(name) { return call(API_ROOT + name); }
+function loadJob() { try { return JSON.parse(fs.readFileSync(JOB, "utf8")); } catch (e) { if (e.code === "ENOENT") return null; throw e; } }
+function storeJob(job) {
+  if (!job) return fs.rmSync(JOB, { force: true });
+  fs.mkdirSync(path.dirname(JOB), { recursive: true });
+  fs.writeFileSync(JOB, JSON.stringify(job));
 }
 
 function run(cmd, args) {
@@ -156,9 +222,11 @@ async function main(argv) {
   console.log("Pendientes: " + (todo.length + unwritten) + (unwritten ? " (" + unwritten + " aún sin notas)" : ""));
   if (dry) return;
 
-  var requests = 0;
-  var out = await narrate(todo, {
+  var requests = 0, batch = argv.indexOf("--batch") !== -1;
+  var out = await (batch ? narrateBatch : narrate)(todo, {
     synthesize: function (p) { requests++; return synthesize(p); },
+    submit: function (p) { requests++; console.log("enviando lote de " + p.length); return submit(p); },
+    status: status, loadJob: loadJob, storeJob: storeJob,
     save: save,
     record: function (key, value) {
       record[key] = value;
@@ -178,7 +246,7 @@ async function main(argv) {
 }
 
 module.exports = { pageClips: pageClips, pending: pending, entry: entry, requestBody: requestBody,
-  audioFrom: audioFrom, suspicious: suspicious, gain: gain, narrate: narrate };
+  audioFrom: audioFrom, suspicious: suspicious, gain: gain, narrate: narrate, batchBody: batchBody, narrateBatch: narrateBatch };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch(function (e) { console.error(e.message); process.exit(1); });

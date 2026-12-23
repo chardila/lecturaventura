@@ -55,3 +55,10 @@ BOOKS.forEach(function (b) {
     both(c.changes, "cambios");
   });
 });
+
+test("cada cuento pregunta algo literal, algo de causa o secuencia y algo de inferir o vocabulario", function () {
+  BOOKS.forEach(function (b) {
+    var skills = b.tasks.map(function (t) { return t.skill === "vocabulario" ? "inferencia" : t.skill; }).sort();
+    assert.deepEqual(skills, ["causa", "inferencia", "literal"], b.id);
+  });
+});

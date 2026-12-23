@@ -69,6 +69,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Con quién fue a dormir Ratón la primera vez?",
           "en": "Who did Mouse sleep with first?"
@@ -91,6 +92,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Por qué Ratón buscó otro lugar después de dormir con Pez?",
           "en": "Why did Mouse look for another place after sleeping with Fish?"
@@ -111,6 +113,7 @@ var BOOKS = [
       },
       {
         "type": "vocab",
+        "skill": "vocabulario",
         "q": {
           "es": "¿Qué quiere decir «acogedores»?",
           "en": "What does “cosy” mean?"
@@ -223,6 +226,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Quién se despierta temprano?",
           "en": "Who wakes up early?"
@@ -243,40 +247,42 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
-          "es": "¿Qué le recuerda mamá a Zama?",
-          "en": "What does Ma remind Zama about?"
+          "es": "¿Qué hace Zama justo después de bañarse?",
+          "en": "What does Zama do right after washing?"
         },
         "options": {
           "es": [
-            "Los zapatos",
-            "Los dientes",
-            "La tarea"
+            "Sale a jugar",
+            "Saluda al abuelo y a la tía",
+            "Se vuelve a acostar"
           ],
           "en": [
-            "Shoes",
-            "Teeth",
-            "Homework"
+            "Goes out to play",
+            "Greets Grandpa and Auntie",
+            "Goes back to bed"
           ]
         },
         "answer": 1
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Qué es lo que más le gusta a Zama?",
-          "en": "What does Zama like most?"
+          "es": "¿Cómo se siente Zama cuando hace las cosas sin ayuda?",
+          "en": "How does Zama feel about doing things without help?"
         },
         "options": {
           "es": [
-            "Bañarse",
-            "Dormir",
-            "Jugar"
+            "Con miedo",
+            "Aburrida",
+            "Orgullosa de ser grande"
           ],
           "en": [
-            "Washing",
-            "Sleeping",
-            "Playing"
+            "Scared",
+            "Bored",
+            "Proud to be big"
           ]
         },
         "answer": 2
@@ -352,6 +358,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Quién se fue sin pagar?",
           "en": "Who left without paying?"
@@ -374,6 +381,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Por qué Perro corre hacia los carros?",
           "en": "Why does Dog run towards cars?"
@@ -394,20 +402,21 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Por qué Vaca cruza la carretera tranquila?",
-          "en": "Why is Cow calm when she crosses the road?"
+          "es": "¿Quién perdió plata en ese viaje?",
+          "en": "Who lost money on that trip?"
         },
         "options": {
           "es": [
-            "Porque pagó todo su pasaje",
-            "Porque es muy grande",
-            "Porque no ve los carros"
+            "Perro",
+            "Vaca",
+            "Cabra"
           ],
           "en": [
-            "She paid her fare in full",
-            "She is very big",
-            "She cannot see the cars"
+            "Dog",
+            "Cow",
+            "Goat"
           ]
         },
         "answer": 0
@@ -482,6 +491,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Con quiénes habla Khalai?",
           "en": "Who does Khalai talk to?"
@@ -502,6 +512,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Para qué quiere Khalai que el árbol del patio tenga ramas grandes?",
           "en": "Why does Khalai want the school tree to grow big branches?"
@@ -522,20 +533,21 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Cómo están las naranjas al final?",
-          "en": "How are the oranges at the end?"
+          "es": "Al final las naranjas siguen verdes. ¿Qué tiene que hacer Khalai?",
+          "en": "At the end the oranges are still green. What does Khalai have to do?"
         },
         "options": {
           "es": [
-            "Muy maduras",
-            "Caídas en el suelo",
-            "Todavía verdes"
+            "Sembrar otro naranjo",
+            "Comérselas ya",
+            "Esperar a que maduren"
           ],
           "en": [
-            "Very ripe",
-            "Fallen on the ground",
-            "Still green"
+            "Plant another orange tree",
+            "Eat them now",
+            "Wait for them to ripen"
           ]
         },
         "answer": 2
@@ -650,46 +662,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
-        "q": {
-          "es": "¿Qué pasó un día con la llave del agua?",
-          "en": "What happened to the tap one day?"
-        },
-        "options": {
-          "es": [
-            "Se secó",
-            "Se la robaron",
-            "Se rompió con el viento"
-          ],
-          "en": [
-            "It dried up",
-            "It was stolen",
-            "The wind broke it"
-          ]
-        },
-        "answer": 0
-      },
-      {
-        "type": "quiz",
-        "q": {
-          "es": "¿Qué pidió el papá en la reunión?",
-          "en": "What did the father ask for at the meeting?"
-        },
-        "options": {
-          "es": [
-            "Que se fueran del pueblo",
-            "Que trabajaran juntos",
-            "Que esperaran comida"
-          ],
-          "en": [
-            "To leave the village",
-            "To work together",
-            "To wait for food"
-          ]
-        },
-        "answer": 1
-      },
-      {
-        "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Qué ofreció hacer Juma?",
           "en": "What did Juma offer to do?"
@@ -704,6 +677,48 @@ var BOOKS = [
             "Dig the well",
             "Grow food",
             "Help clean up"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué cerraban las casas temprano?",
+          "en": "Why did they lock their houses early?"
+        },
+        "options": {
+          "es": [
+            "Porque no había agua",
+            "Por miedo a los ladrones",
+            "Porque hacía viento"
+          ],
+          "en": [
+            "Because there was no water",
+            "Because of thieves",
+            "Because it was windy"
+          ]
+        },
+        "answer": 1
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Qué descubrió la gente del pueblo?",
+          "en": "What did the people of the village find out?"
+        },
+        "options": {
+          "es": [
+            "Que era mejor esperar ayuda",
+            "Que debían irse a otro pueblo",
+            "Que juntos podían arreglar sus problemas"
+          ],
+          "en": [
+            "That it was better to wait for help",
+            "That they had to move away",
+            "That together they could solve their problems"
           ]
         },
         "answer": 2
@@ -798,6 +813,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Cómo decidieron quién sería el rey?",
           "en": "How did the birds decide who would be king?"
@@ -818,6 +834,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Cómo llegó Ncede tan alto?",
           "en": "How did Ncede get so high?"
@@ -838,20 +855,21 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Cómo se escapó Ncede de la cueva?",
-          "en": "How did Ncede get out of the hole?"
+          "es": "¿Por qué los otros pájaros se pusieron bravos con Ncede?",
+          "en": "Why were the other birds cross with Ncede?"
         },
         "options": {
           "es": [
-            "Cavó otro hueco",
-            "El buitre lo sacó",
-            "Salió cuando el búho se durmió"
+            "Porque cantaba muy duro",
+            "Porque se comió su comida",
+            "Porque ganó haciendo trampa"
           ],
           "en": [
-            "He dug another hole",
-            "Vulture pulled him out",
-            "He left when Owl fell asleep"
+            "Because he sang too loudly",
+            "Because he ate their food",
+            "Because he won by a trick"
           ]
         },
         "answer": 2
@@ -947,6 +965,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Cuándo fueron a comprar los zapatos?",
           "en": "When did they go to buy the shoes?"
@@ -967,26 +986,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
-        "q": {
-          "es": "¿Cómo eran los zapatos que escogió?",
-          "en": "What were the chosen shoes like?"
-        },
-        "options": {
-          "es": [
-            "Rojos y con hebilla",
-            "Negros y de cordones",
-            "Blancos y de tela"
-          ],
-          "en": [
-            "Red with a buckle",
-            "Black with laces",
-            "White and made of cloth"
-          ]
-        },
-        "answer": 1
-      },
-      {
-        "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Por qué no podía dormir?",
           "en": "Why was it hard to sleep?"
@@ -1001,6 +1001,27 @@ var BOOKS = [
             "Because of sore feet",
             "Because of the noise",
             "From excitement about the new shoes"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "Antes de esa Navidad, ¿cómo andaba la niña?",
+          "en": "Before that Christmas, how did the girl go about?"
+        },
+        "options": {
+          "es": [
+            "Con botas",
+            "Con muchos zapatos",
+            "Sin zapatos"
+          ],
+          "en": [
+            "In boots",
+            "With lots of shoes",
+            "Without shoes"
           ]
         },
         "answer": 2
@@ -1096,6 +1117,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Quién convenció a los papás de Wangari de dejarla ir a la escuela?",
           "en": "Who persuaded Wangari's parents to let her go to school?"
@@ -1116,26 +1138,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
-        "q": {
-          "es": "¿Qué les enseñó Wangari a las mujeres?",
-          "en": "What did Wangari teach the women?"
-        },
-        "options": {
-          "es": [
-            "A construir casas",
-            "A sembrar árboles",
-            "A pescar"
-          ],
-          "en": [
-            "To build houses",
-            "To plant trees",
-            "To fish"
-          ]
-        },
-        "answer": 1
-      },
-      {
-        "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Qué pasó con los ríos cuando crecieron los bosques?",
           "en": "What happened to the rivers when the forests grew?"
@@ -1150,6 +1153,27 @@ var BOOKS = [
             "They dried up",
             "They filled with rubbish",
             "They started flowing again"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Por qué crees que le dieron un premio a Wangari?",
+          "en": "Why do you think Wangari was given a prize?"
+        },
+        "options": {
+          "es": [
+            "Porque corría muy rápido",
+            "Porque construyó muchas casas",
+            "Porque su trabajo ayudó a la gente y a la naturaleza"
+          ],
+          "en": [
+            "Because she ran very fast",
+            "Because she built many houses",
+            "Because her work helped people and nature"
           ]
         },
         "answer": 2
@@ -1254,6 +1278,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Para qué envió el rey a la liebre y a la tortuga?",
           "en": "Why did the king send the hare and the tortoise?"
@@ -1274,6 +1299,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Qué hizo la tortuga para ayudar a la liebre?",
           "en": "How did the tortoise help the hare?"
@@ -1294,6 +1320,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
           "es": "¿Qué aprendieron las dos en este viaje?",
           "en": "What did they learn on this journey?"
@@ -1407,6 +1434,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
           "es": "¿Para qué era el huevo?",
           "en": "What was the egg for?"
@@ -1427,6 +1455,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Qué pasó con la paja para el techo?",
           "en": "What happened to the thatch?"
@@ -1447,6 +1476,7 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
           "es": "¿Qué era lo más importante para la hermana?",
           "en": "What mattered most to the sister?"
@@ -1533,7 +1563,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0294/10.jpg",
-        "es": "El otro día era día de mercado. La abuela madrugó. Siempre llevaba bananos maduros y yuca para vender en la plaza. Ese día no tuve afán de ir a visitarla. Pero no pude evitarla por mucho tiempo.",
+        "es": "Al día siguiente era día de mercado. La abuela madrugó. Siempre llevaba bananos maduros y yuca para vender en la plaza. Ese día no tuve afán de ir a visitarla. Pero no pude evitarla por mucho tiempo.",
         "en": "The following day was market day. Grandma woke up early. She always took ripe bananas and cassava to sell at the market. I did not hurry to visit her that day. But I could not avoid her for long."
       },
       {
@@ -1545,6 +1575,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Qué secreto no le contaba la abuela?",
           "en": "Which secret did Grandma not share?"
@@ -1565,40 +1596,42 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
-          "es": "¿Dónde estaba la canasta mágica?",
-          "en": "Where was the magic basket?"
+          "es": "¿Por qué la niña sonreía cuando salió con el bastón?",
+          "en": "Why was the girl smiling when she came out with the stick?"
         },
         "options": {
           "es": [
-            "En la plaza de mercado",
-            "En el cuarto de la abuela",
-            "Detrás de la casa"
+            "Porque iba para el mercado",
+            "Porque había descubierto el lugar mágico",
+            "Porque le habían regalado el bastón"
           ],
           "en": [
-            "At the market",
-            "In Grandma's bedroom",
-            "Behind the house"
+            "She was going to the market",
+            "She had discovered the magic place",
+            "She had been given the stick"
           ]
         },
         "answer": 1
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Qué aprendió la niña al final?",
-          "en": "What did the girl learn at the end?"
+          "es": "¿Por qué la llamaron su mamá, su papá y la abuela?",
+          "en": "Why did her mother, father and Grandma call her?"
         },
         "options": {
           "es": [
-            "A sembrar bananos",
-            "A tejer canastas",
-            "Que no debía volver a robar"
+            "Porque iban a celebrar",
+            "Porque querían que fuera al mercado",
+            "Porque se dieron cuenta de que cogía bananos"
           ],
           "en": [
-            "How to plant bananas",
-            "How to weave baskets",
-            "Never to steal again"
+            "They were going to celebrate",
+            "They wanted her to go to the market",
+            "They found out she had been taking bananas"
           ]
         },
         "answer": 2
@@ -1733,6 +1766,7 @@ var BOOKS = [
     "tasks": [
       {
         "type": "quiz",
+        "skill": "literal",
         "q": {
           "es": "¿Dónde vivía la abuela?",
           "en": "Where did the grandmother live?"
@@ -1753,40 +1787,42 @@ var BOOKS = [
       },
       {
         "type": "quiz",
+        "skill": "causa",
         "q": {
-          "es": "¿Qué pasó cuando Odongo llevó las vacas a pastar?",
-          "en": "What happened when Odongo took the cows to graze?"
+          "es": "¿Por qué el vecino se puso bravo con Odongo?",
+          "en": "Why was the neighbour angry with Odongo?"
         },
         "options": {
           "es": [
-            "Se cayeron al lago",
-            "Se metieron en la finca de un vecino",
-            "Se perdieron en la ciudad"
+            "Porque Odongo le pegó a una vaca",
+            "Porque las vacas se comieron sus cultivos",
+            "Porque Odongo hacía mucho ruido"
           ],
           "en": [
-            "They fell into the lake",
-            "They ran onto a neighbour's farm",
-            "They got lost in the city"
+            "Because Odongo hit a cow",
+            "Because the cows ate his crops",
+            "Because Odongo was too noisy"
           ]
         },
         "answer": 1
       },
       {
         "type": "quiz",
+        "skill": "inferencia",
         "q": {
-          "es": "¿Qué hacía Apiyo en el puesto del mercado?",
-          "en": "What did Apiyo do at the market stall?"
+          "es": "¿Cómo se sintieron los niños al terminar las vacaciones?",
+          "en": "How did the children feel when the holidays ended?"
         },
         "options": {
           "es": [
-            "Empacaba las compras",
-            "Cocinaba arroz",
-            "Les decía a los clientes los precios"
+            "Felices de irse",
+            "Bravos con la abuela",
+            "Tristes por dejar a la abuela"
           ],
           "en": [
-            "Packed the shopping",
-            "Cooked rice",
-            "Told customers the prices"
+            "Happy to go",
+            "Cross with their grandmother",
+            "Sad to leave their grandmother"
           ]
         },
         "answer": 2

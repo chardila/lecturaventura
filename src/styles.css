@@ -365,7 +365,12 @@ section > h2.plate { margin-bottom: 14px; }
 .data-warning { background: var(--c-surface); border: 3px solid var(--c-focus); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
 .hidden { display: none !important; }
 .spacer { height: 18px; }
-.confetti { position: fixed; top: -10px; font-size: 1.4rem; pointer-events: none; z-index: 80; animation: fall 2.2s linear forwards; }
+.confetti.c0 { background: var(--c-gold); }
+.confetti.c1 { background: var(--c-primary); }
+.confetti.c2 { background: var(--c-scene-tent); }
+.confetti.c3 { background: var(--c-focus); }
+.confetti.c4 { background: var(--c-ok-line); }
+.confetti { position: fixed; top: -16px; width: 10px; height: 14px; border-radius: 3px; pointer-events: none; z-index: 80; animation: fall 2.2s linear forwards; }
 
 /* 5. Animationen ------------------------------------------ */
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

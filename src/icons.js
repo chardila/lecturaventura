@@ -44,6 +44,9 @@ var Icons = (function () {
     ear: p("M7 9a5 5 0 0110 0c0 4-4 4-4 8a3 3 0 01-5 2M10 9a2 2 0 014 0"),
     refresh: p("M20 11a8 8 0 00-14-5L4 8M4 3v5h5M4 13a8 8 0 0014 5l2-2M20 21v-5h-5"),
     party: p("M4 20l5-12 7 7zM14 4v3M19 6l-2 2M20 12h-3"),
+    play: p("M8 5l11 7-11 7z"),
+    download: p("M12 3v12M7 10l5 5 5-5M4 20h16"),
+    upload: p("M12 15V3M7 8l5-5 5 5M4 20h16"),
     note: box(5, 3, 14, 18, 2) + p("M8 8h8M8 12h8M8 16h5")
   };
   function esc(s) {

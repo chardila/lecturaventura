@@ -305,3 +305,25 @@ test("el registro de lectura sobrevive a guardar, exportar e importar, y se borr
   Profiles.resetProgress(s, p.id);
   assert.equal(p.game.log, undefined);
 });
+
+test("un perfil anterior gana mascota según su avatar, sin elegir, y conserva lo demás", function () {
+  var s = Profiles.parseStore(JSON.stringify({ version: 2, profiles: [prof({ avatar: "🐼", game: { stars: 7 } }), prof({ id: "b", avatar: "🐙" })] }));
+  assert.deepEqual(s.profiles.map(function (p) { return [p.avatar, p.mascot, p.mascotChosen]; }),
+    [["🐼", "panda", false], ["🐙", "fox", false]]);
+  assert.equal(s.profiles[0].game.stars, 7);
+});
+test("la elección guardada se respeta y una desconocida cae en el zorro", function () {
+  var s = Profiles.parseStore(JSON.stringify({ version: 2, profiles: [prof({ mascot: "owl", mascotChosen: true }), prof({ id: "b", mascot: "<x>", mascotChosen: "si" })] }));
+  assert.deepEqual(s.profiles.map(function (p) { return [p.mascot, p.mascotChosen]; }), [["owl", true], ["fox", false]]);
+});
+test("elegir mascota pasa por el estado y vuelve al perfil; copiar e importar la mantiene", function () {
+  var store = Profiles.emptyStore();
+  var p = Profiles.addProfile(store, { name: "Ana", lang: "es" }).profile;
+  assert.equal(p.avatar, Profiles.AVATARS[0]);
+  var st = Profiles.toState(p); st.mascot = "koala"; st.mascotChosen = true;
+  Profiles.applyState(p, st);
+  assert.equal(p.game.mascot, undefined);
+  assert.equal(Profiles.importData(Profiles.exportData(store)).store.profiles[0].mascot, "koala");
+  assert.equal(Profiles.updateProfile(store, p.id, { mascot: "nadie" }).ok, false);
+  assert.equal(Profiles.updateProfile(store, p.id, { mascotChosen: "si" }).ok, false);
+});

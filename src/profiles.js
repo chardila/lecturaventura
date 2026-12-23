@@ -2,6 +2,9 @@
 var Profiles = (function () {
   "use strict";
 
+  // Otro nombre local: un `var Mascots` aquí taparía la global en el navegador.
+  var Kit = typeof Mascots !== "undefined" ? Mascots : require("./mascots.js");
+
   var STORE_VERSION = 2;
   var SAVE_KEY = "lecturaventura.save.v2";
   var LEGACY_KEY = "lecturaventura.save.v1";
@@ -10,7 +13,7 @@ var Profiles = (function () {
   var NAME_MAX = 20;
   var AVATARS = ["🦊", "🐙", "🐼", "🦁", "🐸", "🐵",
     "🦄", "🐢", "🐧", "🦉", "🐬", "🐝"];
-  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories"];
+  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories", "mascot", "mascotChosen"];
   var LANGS = ["es", "en"];
   var CHOICES = {
     theme: ["light", "dark"],
@@ -57,6 +60,9 @@ var Profiles = (function () {
       id: p.id, name: name,
       avatar: AVATARS.indexOf(p.avatar) >= 0 ? p.avatar : AVATARS[0],
       lang: LANGS.indexOf(p.lang) >= 0 ? p.lang : "es",
+      // La mascota reemplaza al avatar (que se conserva por si se vuelve a una versión anterior).
+      mascot: Kit.IDS.indexOf(p.mascot) >= 0 ? p.mascot : Kit.fromAvatar(p.avatar),
+      mascotChosen: p.mascotChosen === true,
       theme: CHOICES.theme.indexOf(p.theme) >= 0 ? p.theme : "light",
       readScale: CHOICES.readScale.indexOf(p.readScale) >= 0 ? p.readScale : "normal",
       readFont: CHOICES.readFont.indexOf(p.readFont) >= 0 ? p.readFont : "standard",
@@ -152,7 +158,8 @@ var Profiles = (function () {
     if (key === "name") { var n = cleanName(value); return n === null ? { ok: false, error: "name" } : { ok: true, value: n }; }
     if (key === "avatar") return AVATARS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "avatar" };
     if (key === "lang") return LANGS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "lang" };
-    if (key === "sound" || key === "timers") return typeof value === "boolean" ? { ok: true, value: value } : { ok: false, error: "value" };
+    if (key === "mascot") return Kit.IDS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
+    if (key === "sound" || key === "timers" || key === "mascotChosen") return typeof value === "boolean" ? { ok: true, value: value } : { ok: false, error: "value" };
     return CHOICES[key].indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
   }
 
@@ -160,12 +167,13 @@ var Profiles = (function () {
     if (store.profiles.length >= MAX_PROFILES) return { ok: false, error: "limit" };
     var checked = {}, keys = ["name", "avatar", "lang"];
     for (var i = 0; i < keys.length; i++) {
-      var c = checkSetting(keys[i], data[keys[i]]);
+      var value = keys[i] === "avatar" && data.avatar === undefined ? AVATARS[0] : data[keys[i]];
+      var c = checkSetting(keys[i], value);
       if (!c.ok) return c;
       checked[keys[i]] = c.value;
     }
     var profile = {
-      id: newId(store), name: checked.name, avatar: checked.avatar, lang: checked.lang,
+      id: newId(store), name: checked.name, avatar: checked.avatar, lang: checked.lang, mascot: Kit.fromAvatar(checked.avatar), mascotChosen: false,
       theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", game: defaultGame()
     };
     store.profiles.push(profile);

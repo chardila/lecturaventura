@@ -1,6 +1,6 @@
 # Biblioteca de cuentos ilustrados
 
-**Estado:** PARA APROBACIÓN · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño`
+**Estado:** APROBADO (2026-12-23) · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño`
 
 ## Intención
 
@@ -51,7 +51,7 @@ Ofrecer cuentos escritos e ilustrados por personas, con licencia abierta, en vez
 
 ## Primeros 12 cuentos
 
-Todos CC BY según el archivo del cuento y la tabla de `asp-imagebank`. Leídos en inglés para descartar temas duros.
+Todos CC BY según el archivo del cuento y la tabla de `asp-imagebank`. Leídos en inglés; se quitaron cuatro con temas inapropiados (0111, 0115, 0141, 0158) y se cambiaron por otros más largos.
 
 | Id | Título original | Palabras | Páginas | Tema | Abierto al inicio |
 |---|---|---|---|---|---|
@@ -60,22 +60,22 @@ Todos CC BY según el archivo del cuento y la tabla de `asp-imagebank`. Leídos 
 | 0004 | Goat, Dog, and Cow | 148 | 8 | por qué el perro persigue carros | sí |
 | 0089 | Khalai talks to plants | 163 | 8 | una niña y las plantas | |
 | 0027 | Decision | 185 | 16 | un pueblo resuelve sus problemas | |
-| 0115 | Elephant and Chameleon | 187 | 8 | fábula: el pequeño gana | |
-| 0111 | Why hippos have no hair | 206 | 8 | por qué el hipopótamo no tiene pelo | |
-| 0141 | Chicken and Millipede | 268 | 12 | competencia y mal perder | |
 | 0074 | The clever little bird | 318 | 12 | elegir un rey de las aves | |
 | 0256 | My first pair of shoes | 318 | 12 | los primeros zapatos | sí |
-| 0158 | Hen and Eagle | 390 | 10 | por qué la gallina escarba | |
 | 0110 | A tiny seed (Wangari Maathai) | 412 | 12 | biografía | |
+| 0092 | Hare and Tortoise again | 461 | 14 | dos rivales se ayudan | |
+| 0291 | What Vusi's sister said | 503 | 13 | un regalo que se pierde en el camino | |
+| 0294 | Grandma's bananas | 528 | 10 | la abuela y sus bananos | |
+| 0243 | Holidays with grandmother | 564 | 20 | vacaciones en el pueblo | |
 
-En 0111 un conejo manda quemar al hipopótamo por un pisotón y termina contento; en 0141 la gallina se traga al ciempiés (que sale bien) y en 0158 el águila se lleva un pollito; en 0115 el premio es casarse con la princesa. Quien revisa puede vetarlos.
+**Imágenes revisadas (2026-12-23):** las 12 tienen ilustración para cada página. 0004 es dibujo en blanco y negro; las de 0110 son anchas y con mucho margen blanco (se les puede recortar el margen, indicándolo en los créditos); en 0350 el número de archivo no sigue el de la página desde la página 9.
 
 ## Traducción y preguntas
 
 - Se traduce desde el inglés. Se adaptan vocabulario y giros; **se conservan nombres, lugares y cultura**, que las ilustraciones muestran. Frases cortas.
 - 3 preguntas por cuento, de opción múltiple como las actuales, en `es` y `en`: una literal, una de secuencia o causa y una de inferir o vocabulario. Deben responderse con el texto, no con solo mirar las imágenes.
 - Sin versión fácil ni preguntas entre páginas.
-- **Primero 3 cuentos completos (0350, 0004, 0074)** para aprobar el tono; después los otros 9. Nada se publica sin revisión.
+- **Primero 3 cuentos completos (0350, 0004, 0092)** para aprobar el tono; después los otros 9. Nada se publica sin revisión.
 
 ## Pantallas
 

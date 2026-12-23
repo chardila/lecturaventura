@@ -1,6 +1,6 @@
 # Inicio con sendero y panel
 
-**Estado:** BORRADOR, pendiente de aprobación · **Fecha:** 2026-12-22 · **Etiqueta:** `diseño` · **Maquetas:** `docs/superpowers/mockups/2026-12-22-inicio.html` (opción A)
+**Estado:** APROBADO (2026-12-22) · **Fecha:** 2026-12-22 · **Etiqueta:** `diseño` · **Maquetas:** `docs/superpowers/mockups/2026-12-22-inicio.html` (opción A)
 
 ## Intención
 

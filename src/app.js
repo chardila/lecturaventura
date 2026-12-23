@@ -1286,7 +1286,7 @@
         '<button class="btn ghost" data-act="parents-report" data-id="' + esc(p.id) + '">' + t("viewReport") + '</button>' +
         '<button class="btn ghost" data-act="parents-readings" data-id="' + esc(p.id) + '">' + t("readings") + '</button>' +
         '<button class="btn ghost" data-act="parents-reset-progress" data-id="' + esc(p.id) + '">' + t("resetProgress") + '</button>' +
-        '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-red)">' + t("deleteProfile") + '</button>' +
+        '<button class="btn ghost" data-act="parents-delete" data-id="' + esc(p.id) + '" style="color:var(--c-bad-ink)">' + t("deleteProfile") + '</button>' +
         '</div></div>';
     });
     if (profileLangs().indexOf("es") >= 0)      // la práctica en voz alta es solo en español
@@ -1298,7 +1298,7 @@
       (store.profiles.length >= Profiles.MAX_PROFILES
         ? '<p class="muted">' + t("limitReached") + '</p>'
         : '<button class="btn primary" data-act="parents-new">＋ ' + t("newProfile") + '</button>') +
-      (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-red)">' + t("resetAll") + '</button>' : '') +
+      (store.profiles.length || loaded.damaged ? '<button class="btn ghost" data-act="parents-reset-all" style="color:var(--c-bad-ink)">' + t("resetAll") + '</button>' : '') +
       '<button class="btn ghost" data-act="parents-exit">' + t("exitParents") + '</button></div>' +
       '<div class="btn-row" style="justify-content:center;margin-top:14px">' +
         (store.profiles.length ? '<button class="btn ghost" data-act="parents-export">\u2B07\uFE0F ' + t("exportProfiles") + '</button>' : '') +

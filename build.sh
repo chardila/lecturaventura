@@ -12,7 +12,7 @@ OUT=index.html
   echo '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">'
   echo '<meta name="apple-mobile-web-app-capable" content="yes">'
   echo '<meta name="apple-mobile-web-app-status-bar-style" content="default">'
-  echo '<meta name="theme-color" content="#ff7a3c">'
+  echo '<meta name="theme-color" content="#d4ecd9">'
   echo '<title>LecturAventura - Aprende a leer</title>'
   echo '<style>'
   cat src/styles.css

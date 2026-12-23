@@ -1,0 +1,88 @@
+var test = require("node:test");
+var assert = require("node:assert/strict");
+var fs = require("fs");
+var path = require("path");
+
+function read(f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8"); }
+var css = read("src/styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+var BLOCK = /(^|\n)\s*(:root|\[data-theme="dark"\])\s*\{([^}]*)\}/g;
+var tokens = { day: {}, night: {} };
+css.replace(BLOCK, function (m, nl, sel, body) {
+  var into = tokens[sel === ":root" ? "day" : "night"];
+  body.replace(/--([\w-]+)\s*:\s*([^;]+);/g, function (d, k, v) { into[k] = v.trim(); });
+  return m;
+});
+var rest = css.replace(BLOCK, "");
+var rules = [];
+rest.replace(/([^{}]+)\{([^{}]*)\}/g, function (m, sel, body) { rules.push({ sel: sel.trim(), body: body }); return m; });
+
+function lum(hex) {
+  var h = hex.replace("#", "");
+  if (h.length === 3) h = h.replace(/./g, "$&$&");
+  var c = [0, 2, 4].map(function (i) {
+    var v = parseInt(h.substr(i, 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function ratio(a, b) {
+  var x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function checkPairs(pairs, min) {
+  var bad = [];
+  ["day", "night"].forEach(function (mode) {
+    var t = Object.assign({}, tokens.day, mode === "night" ? tokens.night : {});
+    pairs.forEach(function (p) {
+      var fg = t["c-" + p[0]], bg = t["c-" + p[1]];
+      if (!/^#/.test(fg || "") || !/^#/.test(bg || "")) bad.push(mode + " " + p.join("/") + " sin color");
+      else if (ratio(fg, bg) < min) bad.push(mode + " " + p.join("/") + " " + ratio(fg, bg).toFixed(2));
+    });
+  });
+  assert.deepEqual(bad, []);
+}
+
+var PAIRS_TEXT = [["ink","bg"],["ink","surface"],["ink","surface-2"],["ink-soft","surface"],
+  ["primary-ink","primary"],["accent-ink","accent"],["ok-ink","ok-bg"],["bad-ink","bad-bg"],
+  ["locked-ink","locked-bg"],["toast-ink","toast-bg"],["lit-ink","lit-bg"],["doubt-ink","doubt-bg"],
+  ["ink","warm-bg"],["ink","hot-bg"],["ink-soft","ok-bg"],["ink-soft","bad-bg"],
+  ["ink-soft","locked-bg"],["primary","surface"],["bad-ink","surface"]];
+var PAIRS_EDGE = [["focus","bg"],["focus","surface"],["ok-line","surface"],["bad-line","surface"],["locked-line","surface"]];
+
+test("contraste de texto >= 4.5 en día y noche", function () { checkPairs(PAIRS_TEXT, 4.5); });
+test("bordes informativos >= 3", function () { checkPairs(PAIRS_EDGE, 3); });
+
+test("valores base del diseño", function () {
+  var want = { day: { bg: "#d4ecd9", surface: "#fdf6e6", primary: "#2f7d4f", ink: "#1c2b24", accent: "#ffc53d" },
+    night: { bg: "#14293a", surface: "#1f3b46", primary: "#7ad19a", ink: "#f3f6ee", accent: "#ffc53d" } };
+  Object.keys(want).forEach(function (mode) {
+    Object.keys(want[mode]).forEach(function (k) { assert.equal(tokens[mode]["c-" + k], want[mode][k], mode + " " + k); });
+  });
+});
+
+test("sin colores fijos fuera de los tokens", function () {
+  assert.equal(rest.match(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|[:\s,(](white|black)(?![\w-])/gi), null);
+});
+
+test("sin backdrop-filter ni blur", function () {
+  assert.doesNotMatch(css, /backdrop-filter|blur\(/);
+});
+
+test("los estados no usan opacity", function () {
+  var bad = rules.filter(function (r) {
+    return /\[disabled\]|:disabled|\.locked|\.mission\.done/.test(r.sel) &&
+      /(^|[;\s])(filter\s*:|opacity\s*:(?!\s*1\s*(;|$)))/.test(r.body);
+  }).map(function (r) { return r.sel; });
+  assert.deepEqual(bad, []);
+});
+
+test("aviso oculto del todo, pero en el árbol de accesibilidad", function () {
+  function body(sel) { return rules.filter(function (r) { return r.sel === sel; }).map(function (r) { return r.body; }).join(";"); }
+  var off = body(".toast"), on = body(".toast.show");
+  assert.match(off, /opacity:\s*0;/);
+  assert.match(off, /pointer-events:\s*none/);
+  assert.ok(off.indexOf("translateY(calc(100% + 40px))") >= 0, "desplazamiento");
+  assert.doesNotMatch(off, /visibility|display\s*:/);
+  assert.match(on, /opacity:\s*1/);
+});

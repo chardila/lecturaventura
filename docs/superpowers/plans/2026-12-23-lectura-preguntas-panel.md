@@ -137,11 +137,10 @@ test("la disposición de lección no alcanza a la práctica", function () {
     r.sel.split(",").forEach(function (s) { assert.match(s, /lesson/, s); });
   });
   var app = read("src/app.js");
-  assert.equal(app.split('$("#screen-session").innerHTML').length - 1, 0);
+  // Un solo acceso a la pantalla: el de paintSession.
+  assert.equal(app.split('$("#screen-session")').length - 1, 1);
 });
 ```
-
-Si `paintSession` usa `$("#screen-session")`, que guarde el nodo en una variable antes de asignar.
 
 - [ ] **Step 2: Ver que falla**
 
@@ -152,8 +151,10 @@ Expected: FAIL «hay reglas de lección»
 
 - Las seis funciones de pintado pasan por `paintSession`; las tres de práctica con `false`. `show(id)` quita `in-lesson` si `id !== "screen-session"`.
 - La escucha de `toggle` usa `d.closest(".lesson")` para `peeking` y llama a `updateMore()`.
-- `updateMore()` se llama tras pintar, al desplazar `.lesson-scroll` (escucha en captura), al cambiar de tamaño (`resize`) y después de escribir un aviso.
-- Fallo en una pregunta: después de `react(...)`, si la opción correcta queda fuera de `.lesson-scroll`, se ajusta su `scrollTop` para mostrarla (no `scrollIntoView`, que mueve la página).
+- `updateMore()` se llama tras pintar, al final de `show("screen-session")` (con la pantalla ya activa: `startSession` pinta antes de mostrarla y oculta mide 0), al desplazar `.lesson-scroll` (escucha en captura), al cambiar de tamaño (`resize`) y después de escribir un aviso.
+- En `answer()` y `detectorTap()`, las medidas van después de quitar `hidden` a `#nextBtn` (parada, ese botón agranda el pie y encoge el cuerpo).
+- El caso `joker` al leer conserva el `scrollTop` de `.lesson-scroll` tras repintar. «Texto fácil» empieza arriba.
+- Fallo en una pregunta: en ese mismo punto, si la opción correcta queda fuera de `.lesson-scroll`, se ajusta su `scrollTop` para mostrarla (no `scrollIntoView`, que mueve la página).
 - Doble toque: el `onclick` de `#nextBtn` (preguntas y detector) y el caso `toTasks` fijan `ignoreTapsUntil = Date.now() + 400`.
 - El título de la lectura pierde `session.world.emoji` (la práctica lo conserva).
 
@@ -178,7 +179,13 @@ En 1280×800, 800×1280, 1280×680 y 800×1160, con letra normal y con `readScal
 - `document.documentElement.scrollHeight <= innerHeight` al leer, antes de responder, tras fallar y con «Volver al texto» abierto.
 - El botón «Siguiente» visible cumple `getBoundingClientRect().bottom <= innerHeight`.
 
-Más las cinco entradas de Review Focus; el doble toque (dos `click()` seguidos en `#nextBtn` de la última pregunta dejan a la vista la lectura siguiente, no sus preguntas); de noche; y a 390×844 sin desplazamiento horizontal. Capturas de lectura y pregunta en ambas orientaciones, y de la práctica antes y después.
+Además:
+
+- Recién abierta desde el mapa con letra grande, la primera sección de `dani-3` ya tiene `.more`.
+- Con cronómetro, el comodín a mitad del texto no devuelve arriba.
+- Doble toque: en la última pregunta de una sección, guardar el centro de `#nextBtn` y hacer dos veces `document.elementFromPoint(x, y).click()`; sigue a la vista la lectura (`[data-act="toTasks"]`).
+
+Más las cinco entradas de Review Focus; de noche; y a 390×844 sin desplazamiento horizontal. Capturas de lectura y pregunta en ambas orientaciones, y de la práctica antes y después (el «antes» sale de `git show main:index.html` guardado en el scratchpad).
 
 - [ ] **Step 7: Commit**
 
@@ -190,7 +197,7 @@ git commit -m "feat: lectura y preguntas con panel al lado"
 ### Task 3: Resultado y documentación
 
 **Files:**
-- Modify: `src/app.js` (`finishSession`), `src/styles.css`, `README.md`, `docs/08-roadmap.md`, este plan y la spec (estado)
+- Modify: `src/app.js` (`finishSession`), `src/styles.css`, `README.md`, `docs/08-roadmap.md`
 
 **Interfaces:**
 - Produces: clases `.result-card` y `.result-emoji` (en lugar de los `style` en línea).
@@ -206,7 +213,7 @@ Expected: 0 fallos. En el navegador, repetir la medida del Step 1 terminando una
 
 - [ ] **Step 3: Documentar**
 
-`README.md`: un apartado breve «Lectura y preguntas» (panel, ✓/✕, desplazamiento). `docs/08-roadmap.md`: cuarta entrega, siguiendo el formato de las anteriores; pendiente la prueba en la Fire. Spec: estado `APROBADO (2026-12-23)`.
+`README.md`: un apartado breve «Lectura y preguntas» (panel, ✓/✕, desplazamiento). `docs/08-roadmap.md`: cuarta entrega, siguiendo el formato de las anteriores; pendiente la prueba en la Fire.
 
 - [ ] **Step 4: Commit**
 

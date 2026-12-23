@@ -83,3 +83,21 @@ test("sin animación", function () {
   });
   assert.deepEqual(bad, []);
 });
+
+test("ningún texto de la interfaz está definido dos veces", function () {
+  var src = read("src/content.js"), ui = src.slice(src.indexOf("const UI"), src.indexOf("\n};", src.indexOf("const UI")));
+  var blocks = ui.split(/\n  (?:es|en): \{\n/).slice(1);
+  assert.equal(blocks.length, 2);
+  blocks.forEach(function (b) {
+    var seen = {}, dup = [];
+    (b.match(/^    [A-Za-z0-9_]+(?=:)/gm) || []).forEach(function (k) { if (seen[k]) dup.push(k.trim()); seen[k] = true; });
+    assert.deepEqual(dup, []);
+  });
+});
+test("el nombre de la parada rellena la cuenta", function () { assert.match(body("stopLabel"), /ofText\(it\.done, it\.total\)/); });
+test("un doble toque en «Cambiar jugador» no entra en otro perfil", function () { assert.match(body("show"), /screen-profiles/); });
+test("un doble toque en Descubre o Libro no cierra la hoja", function () {
+  assert.match(app, /overlay\.addEventListener\("click"[^\n]*ignoreTapsUntil/);
+  assert.match(app, /case "collection":[^\n]*ignoreTapsUntil/);
+  assert.match(app, /case "discover":[^\n]*ignoreTapsUntil/);
+});

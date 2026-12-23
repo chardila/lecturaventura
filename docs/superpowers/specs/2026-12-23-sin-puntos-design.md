@@ -1,6 +1,6 @@
 # Avanzar leyendo: sin estrellas, monedas ni rachas
 
-**Estado:** POR APROBAR · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño`
+**Estado:** APROBADO (2026-12-23) · **Fecha:** 2026-12-23 · **Etiqueta:** `diseño`
 
 ## Intención
 

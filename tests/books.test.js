@@ -14,8 +14,8 @@ test("ids únicos", function () {
   assert.equal(new Set(BOOKS.map(function (b) { return b.id; })).size, BOOKS.length);
 });
 
-test("son quince y cuatro vienen abiertos", function () {
-  assert.equal(BOOKS.length, 15);
+test("son veintidós y cuatro vienen abiertos", function () {
+  assert.equal(BOOKS.length, 22);
   assert.deepEqual(BOOKS.filter(function (b) { return b.initial; }).map(function (b) { return b.id; }).sort(),
     ["c0004", "c0095", "c0256", "c0350"]);
 });

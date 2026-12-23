@@ -836,7 +836,7 @@
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
       '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
       '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
-      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 260 ? " longer" : loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
+      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 260 ? " longer" : loc(sec.text).length > 150 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
       '<div class="book-actions">' +
         (session.si ? '<button class="btn ghost" data-act="page-back">\u2190 ' + t("pageBack") + '</button>' : '') +
         '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' +

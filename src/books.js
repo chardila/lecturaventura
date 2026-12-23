@@ -2305,6 +2305,1130 @@ var BOOKS = [
         "en": "English text lightly shortened, with some pages joined, some illustrations left out, one cropped and the closing list left out"
       }
     }
+  },
+  {
+    "id": "sw58964",
+    "initial": false,
+    "title": {
+      "es": "Miedo al escenario",
+      "en": "Stage Fright"
+    },
+    "cover": "cuentos/sw58964/01.jpg?v=43ccb7fe",
+    "pages": [
+      {
+        "img": "cuentos/sw58964/02.jpg?v=eb9eb7d0",
+        "es": "A Champa le encanta cantar más que cualquier otra cosa en el mundo. Canta en el baño. Canta en el techo. Les canta a las montañas. Y le canta a la luna.",
+        "en": "Champa loves singing more than anything else in the whole wide world. She sings in the bathroom. And on the roof. She sings to the hills. And to the moon."
+      },
+      {
+        "img": "cuentos/sw58964/03.jpg?v=8a9c2d23",
+        "es": "Canta como un león. Y como una abeja. Canta aunque llueva y aunque haga calor. Cuando Champa canta, siente lo más maravilloso del mundo.",
+        "en": "She sings like a lion. And like a bee. She sings through rain. And through heat. When Champa sings, she is filled with the most marvellous feeling in the world."
+      },
+      {
+        "img": "cuentos/sw58964/04.jpg?v=151a51c3",
+        "es": "Un día, mientras Champa cantaba, a Basant le brillaron los ojos. —¡Tengo una idea genial! —dijo. Basant es su mejor amigo y siempre está lleno de ideas. Unas son muy buenas. Otras son terribles.",
+        "en": "One day, when Champa sings, Basant’s eyes light up. “I have an amazing idea!” he says. Basant is Champa’s best friend and he is always bursting with ideas. Some are terrific. And some are terrible."
+      },
+      {
+        "img": "cuentos/sw58964/06.jpg?v=795d5aae",
+        "es": "Basant le dijo: —¡Deberías cantar en el acto del colegio! Champa respondió: —¡Qué idea tan terrible! Ella no le había contado que una vez se subió a un escenario y casi se desmaya del susto.",
+        "en": "Basant says, “You should sing on Annual Day!” Champa says, “What a terrible idea!” Champa hasn’t told Basant about the only time she got on stage and nearly fainted with fear."
+      },
+      {
+        "img": "cuentos/sw58964/07.jpg?v=57e21397",
+        "es": "Champa dijo: —No puedo cantar delante de tanta gente. ¡Ni siquiera canto delante de mis papás! Basant contestó: —¡Pero cantas delante de mí! Solo necesitas practicar un poquito.",
+        "en": "Champa says, “I can’t sing in front of so many people. I don’t even sing in front of Ma and Pa!” Basant says, “You do sing around me! All you need is a little practice.”"
+      },
+      {
+        "img": "cuentos/sw58964/09.jpg?v=3ce89f50",
+        "es": "Champa preguntó: —¿Y si Mahi y Paras se burlan de mí? Basant dijo: —Si lo hacen, los tontos son ellos. ¡Tú cantas increíble! Solo pensar en el público le llenaba la barriga de mariposas. Pero le gustaba tanto cantar que decidió intentarlo.",
+        "en": "Champa asks, “What if Mahi and Paras laugh at me?” Basant says, “If they do, it just makes them silly and mean. You’re an amazing singer.” The very thought of singing in front of a crowd fills her stomach with butterflies. But she loves singing so much! She decides to give it a try."
+      },
+      {
+        "img": "cuentos/sw58964/11.jpg?v=4e2074f4",
+        "es": "Champa practicó mucho. Se levantaba tarareando. Cantaba mientras multiplicaba y dividía.",
+        "en": "Champa practises long and hard. She rolls out of bed with a soft hum. She sings while multiplying and dividing."
+      },
+      {
+        "img": "cuentos/sw58964/13.jpg?v=5d74028a",
+        "es": "Subía y bajaba la voz mientras sacaba a las cabras a comer. Cantaba por la boca. Cantaba por la nariz. ¡Hasta cantaba de cabeza!",
+        "en": "She makes her voice go up and down while taking the goats out to graze. She sings through her mouth. She sings through her nose. She even sings upside down!"
+      },
+      {
+        "img": "cuentos/sw58964/14.jpg?v=2e0d3d45",
+        "es": "En su casa todos le daban consejos: —Respira muy hondo antes de cantar. —Regálale al público tu mejor sonrisa. —Rompe un plato en la puerta y cómete doce uvas, para la buena suerte.",
+        "en": "Everyone at home gives her advice. “Take long deep breaths before you sing.” “Give the audience your widest smile.” “Throw a broken plate at the door and eat 12 grapes. For luck!”"
+      },
+      {
+        "img": "cuentos/sw58964/15.jpg?v=9d3d3843",
+        "es": "El día antes, Champa hizo un ensayo especial. ¡Fue todo un éxito! Por fin llegó el día. Champa se puso el saco que su abuelo le tejió para la ocasión.",
+        "en": "The day before her performance, Champa holds a special rehearsal. It is a roaring success! Finally, it’s Annual Day. Champa is wearing the sweater that her grandfather knit specially for the show."
+      },
+      {
+        "img": "cuentos/sw58964/17.jpg?v=e5e9df89",
+        "es": "Cuando le tocó cantar, sentía la lengua como de caucho. ¡El escenario era muy grande! ¡Las luces brillaban demasiado! ¡Había muchísima gente! Se le cerró la garganta y le sudaban las manos.",
+        "en": "When it’s her turn to sing, her tongue feels rubbery. The stage is too big! The lights are too bright! There are too many people in the audience! Champa’s throat tightens and her hands are clammy."
+      },
+      {
+        "img": "cuentos/sw58964/18.jpg?v=7f2ec488",
+        "es": "Se acordó de sonreírle al público. Pero cuando empezó a cantar, solo le salió un susurro, como si alguien se hubiera tragado su voz. Champa respiró muy hondo y volvió a intentarlo…",
+        "en": "She remembers to smile at the audience. When she begins to sing, out comes a whisper. It is as if someone has swallowed her voice! Champa takes a long and deep breath and tries again..."
+      },
+      {
+        "img": "cuentos/sw58964/20.jpg?v=afba037a",
+        "es": "…¡y le salió un CHILLIDO! El público soltó un «¡oh!». El corazón le hacía ¡pum, pum, pum! Y la cabeza le daba vueltas.",
+        "en": "...and out comes a SQUEAK! There is a loud gasp from the audience. Champa’s heart pounds loudly. Thud! Thud! Thud! Her head starts to spin."
+      },
+      {
+        "img": "cuentos/sw58964/21.jpg?v=31fcb3dd",
+        "es": "Entonces vio a Basant, que la saludaba con todas sus fuerzas. ¡Qué alegría le dio verlo! Así que lo intentó otra vez.",
+        "en": "That’s when she sees Basant, waving wildly at her. She is so glad to see him. So she tries again."
+      },
+      {
+        "img": "cuentos/sw58964/23.jpg?v=3d872620",
+        "es": "Al principio la canción salió bajita y temblorosa. Poco a poco, la música fluyó suave y fuerte. Ya no importaba que hubiera tanta gente. Champa dejó volar su voz y sintió, otra vez, lo más maravilloso del mundo.",
+        "en": "At first, the song comes softly and her voice is shaky. Then slowly, the music flows out of her, smooth and strong. It does not matter that the audience has a LOT of people. Champa lets her voice go wild and free, and she is filled with the most marvellous feeling in the world."
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿Quién le propuso a Champa cantar en el acto del colegio?",
+          "en": "Who told Champa to sing on Annual Day?"
+        },
+        "options": {
+          "es": [
+            "Su abuelo",
+            "Su profesora",
+            "Su amigo Basant"
+          ],
+          "en": [
+            "Her grandfather",
+            "Her teacher",
+            "Her friend Basant"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué Champa pensó que cantar en el acto era una idea terrible?",
+          "en": "Why did Champa think singing on Annual Day was a terrible idea?"
+        },
+        "options": {
+          "es": [
+            "Porque una vez casi se desmaya en un escenario",
+            "Porque no le gusta cantar",
+            "Porque tenía que cuidar las cabras"
+          ],
+          "en": [
+            "Because once she nearly fainted on a stage",
+            "Because she does not like singing",
+            "Because she had to look after the goats"
+          ]
+        },
+        "answer": 0
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Qué fue lo que ayudó a Champa a intentarlo una vez más?",
+          "en": "What helped Champa to try one more time?"
+        },
+        "options": {
+          "es": [
+            "Que apagaron las luces",
+            "Ver a su amigo, que la animaba",
+            "Que el público se fue"
+          ],
+          "en": [
+            "The lights being turned off",
+            "Seeing her friend cheering her on",
+            "The audience leaving"
+          ]
+        },
+        "answer": 1
+      }
+    ],
+    "credits": {
+      "original": "Stage Fright",
+      "lines": [
+        "Text: Yamini Vijayan",
+        "Illustration: Somesh Kumar",
+        "Publisher: Pratham Books (© Pratham Books, 2018)",
+        "Supported by: CISCO"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/58964-stage-fright",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, páginas unidas y algunas ilustraciones omitidas",
+        "en": "English text lightly adapted, with some pages joined and some illustrations left out"
+      }
+    }
+  },
+  {
+    "id": "sw28960",
+    "initial": false,
+    "title": {
+      "es": "La gran reconciliación",
+      "en": "The Grand Patch-up"
+    },
+    "cover": "cuentos/sw28960/01.jpg?v=04db6c65",
+    "pages": [
+      {
+        "img": "cuentos/sw28960/02.jpg?v=1dae471d",
+        "es": "Mary y Josana son vecinas y mejores amigas. Un día, Josana le mostró a Mary una faja para la cintura que llevaba varios días tejiendo.",
+        "en": "Mary and Josana are next-door neighbours and best friends. One day, Josana showed Mary a waistband that she had spent days making."
+      },
+      {
+        "img": "cuentos/sw28960/03.jpg?v=2e3abd3f",
+        "es": "Josana le preguntó, muy emocionada: —La hice para mi mamá. ¿Qué te parece? Mary respondió: —No creo que ella se la ponga. Yo nunca me la pondría. Josana se levantó y se fue.",
+        "en": "Josana asked excitedly, “I made it for my mother. What do you think?” Mary replied, “I don’t think she’ll ever wear it. I would never wear it.” Josana got up and left."
+      },
+      {
+        "img": "cuentos/sw28960/04.jpg?v=7370d46c",
+        "es": "A la mañana siguiente, Mary esperó a Josana. Todos los días se iban juntas para el colegio. Pero Josana se había ido sin ella.",
+        "en": "The next morning, Mary waited for Josana. They walked to school together every day. But Josana had left without her."
+      },
+      {
+        "img": "cuentos/sw28960/05.jpg?v=a8532d18",
+        "es": "Para el almuerzo, Mary llevó el guiso de pescado seco que tanto le gustaba a Josana. Pero Josana almorzó con Caroline.",
+        "en": "For lunch, Mary had brought the dried fish curry that Josana loved. But Josana ate with Caroline instead."
+      },
+      {
+        "img": "cuentos/sw28960/06.jpg?v=e466013b",
+        "es": "Por la tarde, Mary la esperó en la casa para jugar con los carritos que habían hecho. Josana no llegó. Mary miró todas las cosas que habían construido juntas: la flauta, la casita para pájaros y la carrilera del tren.",
+        "en": "That evening, Mary waited at home to play with the toy cars they had built. But Josana didn’t come. Mary looked at all the things she had built with Josana in the yard: the flute, the bird house, and the train track."
+      },
+      {
+        "img": "cuentos/sw28960/07.jpg?v=8918daca",
+        "es": "Entonces dejó los carritos. Puso dos palos gruesos de bambú, uno al lado del otro. Atravesó encima muchos palos delgados y los amarró bien, como había visto hacer a su papá. ¡Quedó un rectángulo largo y torcido! «A Josana le habría encantado construirlo», pensó.",
+        "en": "She put her cars aside. She pulled two thick bamboo poles and laid them side by side. She placed many smaller poles across them and tied them down, like she had seen her father do. A long, messy rectangle! Josana would have enjoyed building this, Mary thought."
+      },
+      {
+        "img": "cuentos/sw28960/08.jpg?v=7d7f26b2",
+        "es": "Mary trató de ponerse el rectángulo sobre los hombros. Se tropezó. Lo intentó otra vez, y esta vez fue más fácil.",
+        "en": "Mary tried lifting the rectangle and placing it on her shoulders. She stumbled. She tried again. This time it was easier."
+      },
+      {
+        "img": "cuentos/sw28960/09.jpg?v=411b1f96",
+        "es": "Su hermano mayor, Samuel, le preguntó: —¿Para dónde vas? Mary contestó: —Para donde Josana.",
+        "en": "Her elder brother Samuel asked, “Where to?” Mary replied, “To Josana’s.”"
+      },
+      {
+        "img": "cuentos/sw28960/11.jpg?v=be5f2f95",
+        "es": "Allá estaba Josana, en su árbol de siempre. Mary se trepó a un árbol cercano. Josana frunció el ceño y le dijo: —¡Vete!",
+        "en": "There was Josana, in her usual spot. Mary scrambled up a tree near Josana. Josana frowned and said, “Go away!”"
+      },
+      {
+        "img": "cuentos/sw28960/13.jpg?v=1997d23c",
+        "es": "Samuel se subió junto a Mary y le pasó una cuerda. Los dos tomaron aire y jalaron el rectángulo con todas sus fuerzas. ¡Cric, cric! ¡Uf! Y lo dejaron acostado entre los dos árboles.",
+        "en": "Samuel climbed up next to Mary and gave her a rope. They took a deep breath and pulled the rectangle up with all their might. KIRRRRICK-KIRRRRICK. PHEW! They then made it lie flat between the two trees."
+      },
+      {
+        "img": "cuentos/sw28960/15.jpg?v=2a394379",
+        "es": "Cuando Mary llegó al otro lado, Josana todavía estaba seria. Miró a Mary, miró el puente y volvió a mirar a Mary. Entonces sonrió y preguntó: —¿Crees que podamos hacer un tren que pase por aquí?",
+        "en": "When Mary reached the other side, Josana was still frowning. Her eyes moved from Mary to the rectangle, and then back to Mary. Then she broke into a smile and asked, “Do you think we can build a train to run on this?”"
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿Qué le mostró Josana a Mary?",
+          "en": "What did Josana show Mary?"
+        },
+        "options": {
+          "es": [
+            "Una faja que había tejido",
+            "Un carrito nuevo",
+            "Un dibujo de un tren"
+          ],
+          "en": [
+            "A waistband she had made",
+            "A new toy car",
+            "A drawing of a train"
+          ]
+        },
+        "answer": 0
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué Josana dejó de andar con Mary?",
+          "en": "Why did Josana stop spending time with Mary?"
+        },
+        "options": {
+          "es": [
+            "Porque Mary le dañó un carrito",
+            "Porque Mary habló mal de lo que ella hizo",
+            "Porque se cambió de colegio"
+          ],
+          "en": [
+            "Because Mary broke her toy car",
+            "Because Mary spoke badly of what she had made",
+            "Because she changed schools"
+          ]
+        },
+        "answer": 1
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Por qué Josana sonrió al final?",
+          "en": "Why did Josana smile at the end?"
+        },
+        "options": {
+          "es": [
+            "Porque Mary se cayó",
+            "Porque llegó Caroline",
+            "Porque entendió que Mary quería hacer las paces"
+          ],
+          "en": [
+            "Because Mary fell down",
+            "Because Caroline arrived",
+            "Because she saw Mary wanted to make up"
+          ]
+        },
+        "answer": 2
+      }
+    ],
+    "credits": {
+      "original": "The Grand Patch-up",
+      "lines": [
+        "Text: Karthika G",
+        "Illustration: Tasneem Amiruddin",
+        "Publisher: Pratham Books (© Pratham Books, 2018)",
+        "Supported by: Oracle"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/28960-the-grand-patch-up",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, páginas unidas, algunas ilustraciones omitidas y sin los datos finales",
+        "en": "English text lightly adapted, with some pages joined, some illustrations left out and the closing notes left out"
+      }
+    }
+  },
+  {
+    "id": "sw54646",
+    "initial": false,
+    "title": {
+      "es": "¿A qué huele?",
+      "en": "What’s That Smell?"
+    },
+    "cover": "cuentos/sw54646/01.jpg?v=e175198e",
+    "pages": [
+      {
+        "img": "cuentos/sw54646/02.jpg?v=a964762f",
+        "es": "¡Tara y su familia volvieron a casa! La mamá dijo: —Qué bueno estar de vuelta, ¿verdad, Tara? Tara dijo que sí con la cabeza. Madhav, el más pequeño, se sobó la barriga y gritó: —¡Tengo hambre!",
+        "en": "Tara and her family are home! Ma says, “It’s good to be back, isn’t it Tara?” Tara nods. Madhav rubs his stomach and says loudly, “Hungry!”"
+      },
+      {
+        "img": "cuentos/sw54646/03.jpg?v=24c36277",
+        "es": "La mamá dijo: —En la nevera hay leche, huevos, pan y verduras. El papá dijo: —¡Yo hago la comida! Tara pidió: —Papá, ¿puedes hacer arroz frito?",
+        "en": "Ma says, “We have milk, eggs, bread and vegetables in the fridge.” Pa says, “I’ll cook dinner!” Tara asks, “Pa, can you make fried rice?”"
+      },
+      {
+        "img": "cuentos/sw54646/04.jpg?v=112b8e2b",
+        "es": "Apenas entraron, supieron que algo andaba mal. Muy mal. Tara gritó: —¡Guácala! ¿A qué huele? Madhav chilló: —¡Un MONSTRUO!",
+        "en": "As soon as they enter the house, they know that something is wrong. Very wrong. Tara cries, “Chee! What’s that smell?” Madhav yells, “A MONSTER!”"
+      },
+      {
+        "img": "cuentos/sw54646/05.jpg?v=41627c2d",
+        "es": "La casa estaba caliente, oscura y apestosa. ¡Toda olía mal! ¿De dónde venía ese olor?",
+        "en": "It is hot, dark and stinky. The whole house smells! Where is the smell coming from?"
+      },
+      {
+        "img": "cuentos/sw54646/07.jpg?v=532babc3",
+        "es": "La mamá buscó en el cuarto. Madhav buscó en el baño. Tara buscó en el comedor. El papá buscó en la cocina.",
+        "en": "Ma checks the bedroom. Madhav checks the bathroom. Tara checks the dining room. Pa checks the kitchen."
+      },
+      {
+        "img": "cuentos/sw54646/08.jpg?v=7321d311",
+        "es": "El papá señaló la nevera y dijo: —Viene de allá. Tara preguntó, asustada: —¿Un monstruo apestoso de nevera? La mamá dijo: —Abrámosla y veamos qué hay adentro.",
+        "en": "Pa points at the fridge and says, “It’s coming from there.” Tara gasps, “A stinky fridge monster?” Ma says, “Let’s open the fridge and see what’s inside.”"
+      },
+      {
+        "img": "cuentos/sw54646/09.jpg?v=59d056be",
+        "es": "La mamá abrió la nevera y todos se taparon la nariz. Ella metió el brazo y dijo: —Está tibia y la luz está apagada. El papá explicó: —La nevera dejó de funcionar hace rato. Sin frío, todo se dañó.",
+        "en": "Ma opens the fridge. Everyone covers their noses. She sticks her arm in and says, “It’s warm inside and the light is off.” Pa explains, “The fridge stopped working some time ago. Without the cold air, everything spoiled.”"
+      },
+      {
+        "img": "cuentos/sw54646/10.jpg?v=b27e8db0",
+        "es": "Tara preguntó: —¿El pan se dañó? El papá respondió: —Sí. ¿Ves eso verde? Es moho. Madhav dijo con curiosidad: —Peludito. El papá le advirtió: —No lo toques. Si te lo comes, te enfermas.",
+        "en": "Tara asks, “Has the bread gone bad?” Pa says, “Yes, do you see that green stuff? That’s mould.” Madhav says curiously, “Fuzzy.” Pa says, “Don’t touch it. You’ll fall sick if you eat it.”"
+      },
+      {
+        "img": "cuentos/sw54646/11.jpg?v=c843aeb1",
+        "es": "Tara preguntó, triste: —¿Las verduras también se dañaron? La mamá contestó: —Sí, están podridas. No las podemos comer.",
+        "en": "Tara asks sadly, “Have the vegetables gone bad too?” Ma says, “Yes, they’re rotten. We can’t eat them.”"
+      },
+      {
+        "img": "cuentos/sw54646/12.jpg?v=06c28f8c",
+        "es": "Madhav cogió un huevo y se le cayó. Tara gritó: —¡Ahora huele peor! El papá dijo: —Los huevos también están dañados. Madhav salió corriendo y gritando: —¡Guácala, guácala!",
+        "en": "Madhav picks up an egg and drops it. Tara shouts, “Now it smells even worse!” Pa says, “These have gone bad too.” Madhav runs away, crying, “Yuck, yuck, yuck!”"
+      },
+      {
+        "img": "cuentos/sw54646/13.jpg?v=cf53034b",
+        "es": "Metieron la comida dañada en bolsas de basura. Tara preguntó: —¿Por qué se dañan las cosas? La mamá explicó: —Con el tiempo todo se daña. El frío de la nevera mantiene la comida fresca por más tiempo. Con calor, se daña más rápido.",
+        "en": "They put all the rotten food into garbage bags. Tara asks, “Why do things go bad?” Ma says, “Everything goes bad over time. The cold air of the fridge keeps food fresh for longer. When it’s warm, food goes bad faster.”"
+      },
+      {
+        "img": "cuentos/sw54646/14.jpg?v=7ff7dff2",
+        "es": "Tara preguntó: —¿Toda la comida se daña? La mamá dijo: —Este arroz y estas papas todavía no. El papá agregó: —Ni la mantequilla clarificada. Tara exclamó, feliz: —¡Podemos comer arroz con papas!",
+        "en": "Tara asks, “Does all food spoil?” Ma says, “Not this rice, or these potatoes, at least for a while.” Pa adds, “And not this ghee.” Tara says happily, “We can eat ghee rice and potatoes!”"
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿De dónde venía el mal olor?",
+          "en": "Where was the bad smell coming from?"
+        },
+        "options": {
+          "es": [
+            "Del baño",
+            "De la nevera",
+            "De debajo de la cama"
+          ],
+          "en": [
+            "From the bathroom",
+            "From the fridge",
+            "From under the bed"
+          ]
+        },
+        "answer": 1
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué se dañó la comida?",
+          "en": "Why did the food go bad?"
+        },
+        "options": {
+          "es": [
+            "Porque un monstruo la mordió",
+            "Porque Madhav rompió un huevo",
+            "Porque la nevera dejó de funcionar"
+          ],
+          "en": [
+            "Because a monster bit it",
+            "Because Madhav broke an egg",
+            "Because the fridge stopped working"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "Si hubieran dejado la leche por fuera de la nevera en un día caluroso, ¿qué habría pasado?",
+          "en": "If they had left milk out of the fridge on a hot day, what would have happened?"
+        },
+        "options": {
+          "es": [
+            "Se habría dañado rápido",
+            "Habría durado más",
+            "Se habría congelado"
+          ],
+          "en": [
+            "It would have gone bad quickly",
+            "It would have lasted longer",
+            "It would have frozen"
+          ]
+        },
+        "answer": 0
+      }
+    ],
+    "credits": {
+      "original": "What’s That Smell?",
+      "lines": [
+        "Text: Ashwitha Jayakumar",
+        "Illustration: Tarique Aziz",
+        "Publisher: Pratham Books (© Pratham Books, 2019)",
+        "Supported by: Oracle"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/54646-what-s-that-smell",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, páginas unidas, algunas ilustraciones omitidas y sin los datos finales",
+        "en": "English text lightly adapted, with some pages joined, some illustrations left out and the closing notes left out"
+      }
+    }
+  },
+  {
+    "id": "sw208",
+    "initial": false,
+    "title": {
+      "es": "¡Demasiados bananos!",
+      "en": "Too Many Bananas"
+    },
+    "cover": "cuentos/sw208/01.jpg?v=771250a3",
+    "pages": [
+      {
+        "img": "cuentos/sw208/02.jpg?v=f7a0f6ea",
+        "es": "Sringeri Srinivas tenía un día muy malo. Nadie quería los bananos dulces y maduros que cultivaba en su finca. Ni su familia. Ni su vecino. Ni sus amigos.",
+        "en": "Sringeri Srinivas was having a very bad day. Nobody wanted the sweet, ripe bananas he was growing on his farm. Not his family. Not his neighbour. Not his friends."
+      },
+      {
+        "img": "cuentos/sw208/04.jpg?v=c51ec95e",
+        "es": "Ni los comerciantes que venden en mercados lejanos. ¡Ni siquiera sus vacas! Todos le decían: —No, gracias. Están muy dulces, pero ya comimos demasiados.",
+        "en": "Not the traders who could sell the bananas in far away markets. And not even his cows! “No, thank you,” they all said. “The bananas are very sweet but we have had too many.”"
+      },
+      {
+        "img": "cuentos/sw208/06.jpg?v=96079d58",
+        "es": "¡Pobre Sringeri Srinivas! ¿Qué iba a hacer con tantos bananos?",
+        "en": "Poor Sringeri Srinivas! What was he to do now with his rich harvest of bananas?"
+      },
+      {
+        "img": "cuentos/sw208/08.jpg?v=10fe0168",
+        "es": "Decidió pedir ayuda en el Centro de Agricultores de un pueblo grande. Se fue con sus mejores bananos. Seguro que allá alguien tendría una buena idea.",
+        "en": "He decided to seek help from the Farmers’ Centre in a big town near his village. Off he went, carrying his best bananas. Surely someone there would have a good idea for him."
+      },
+      {
+        "img": "cuentos/sw208/09.jpg?v=df02f920",
+        "es": "Unos días después, volvió a su casa muy contento y siguió cultivando bananos en su finca.",
+        "en": "A few days later, Sringeri Srinivas returned home looking very happy. He went back to growing bananas on his farm."
+      },
+      {
+        "img": "cuentos/sw208/12.jpg?v=3e7d924c",
+        "es": "Pero ya no se los ofrecía a nadie. Ni a su familia, ni a sus amigos, ni a los comerciantes. ¡Ni siquiera a sus vacas!",
+        "en": "But he did not offer the fruits to anyone anymore. Not to his family, not to his friends, not to the traders. And not even to his cows!"
+      },
+      {
+        "img": "cuentos/sw208/13.jpg?v=bc8c41d8",
+        "es": "Todos tenían mucha curiosidad. ¿A dónde iban a parar tantos bananos?",
+        "en": "Everyone became very curious. Where were all the bananas going?"
+      },
+      {
+        "img": "cuentos/sw208/15.jpg?v=e6800b70",
+        "es": "Un día, su vecino Shivanna preparó una gran ceremonia religiosa. El sacerdote le pidió llevar ciento ocho bananos maduros como ofrenda.",
+        "en": "One day, neighbour Shivanna arranged a very big pooja. The priest asked him to get 108 ripe bananas as an offering to the gods."
+      },
+      {
+        "img": "cuentos/sw208/16.jpg?v=65628e92",
+        "es": "Shivanna corrió a donde Sringeri Srinivas y le dijo: —Perdón por haberte dicho que no. Ahora necesito ciento ocho bananos. ¿Me puedes ayudar?",
+        "en": "Shivanna ran to Sringeri Srinivas and said, “I’m sorry for saying no to you before, but now I need 108 ripe bananas. Can you help me, please?”"
+      },
+      {
+        "img": "cuentos/sw208/17.jpg?v=f8c8c8f9",
+        "es": "Sringeri Srinivas se rascó la barbilla y dijo: —Acabo de cortar la cosecha, pero veré qué puedo hacer. Empiecen la ceremonia, que yo llego.",
+        "en": "Sringeri Srinivas tapped his chin and said, “My crop has just been cut but let me see what I can do. You may start your pooja. I will surely come.”"
+      },
+      {
+        "img": "cuentos/sw208/20.jpg?v=0d7a4292",
+        "es": "La ceremonia empezó y todo el pueblo fue a verla. Cuando llegó la hora de ofrecer los bananos, apareció Sringeri Srinivas con una bolsa grande.",
+        "en": "The pooja started and the whole village came to watch. When it became time to offer bananas to the gods, in came Sringeri Srinivas carrying a big bag."
+      },
+      {
+        "img": "cuentos/sw208/22.jpg?v=029aeed5",
+        "es": "De la bolsa sacó veintisiete paquetes envueltos en hojas de banano. Cada uno decía: «Dulce de banano de la mejor calidad. Finca S. S.».",
+        "en": "From the bag, he took out 27 packets wrapped in banana leaf. On each one was written: “High Quality Banana Halwa, S.S. Farms.”"
+      },
+      {
+        "img": "cuentos/sw208/23.jpg?v=da5e0fd0",
+        "es": "—Cada paquete tiene la pulpa de cuatro bananos. Son veintisiete paquetes. ¡Aquí están sus ciento ocho bananos maduros! —explicó él.",
+        "en": "“Each one has the pulp of 4 bananas. There are 27 packets. So here are your 108 ripe bananas!” he explained."
+      },
+      {
+        "img": "cuentos/sw208/25.jpg?v=239e3dad",
+        "es": "El sacerdote quedó tan sorprendido que se le olvidó seguir rezando. Un niño empezó a reírse y pronto todo el pueblo reía y aplaudía.",
+        "en": "The priest was so surprised that he forgot to chant. One child began to laugh. Soon the whole village was laughing and clapping."
+      },
+      {
+        "img": "cuentos/sw208/26.jpg?v=b6c396d2",
+        "es": "¡Ahora ya sabemos qué hace Sringeri Srinivas con todos los bananos que cultiva!",
+        "en": "Now we know what Sringeri Srinivas does with all the bananas that he grows!"
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿A dónde fue Sringeri Srinivas a pedir ayuda?",
+          "en": "Where did Sringeri Srinivas go to ask for help?"
+        },
+        "options": {
+          "es": [
+            "A la escuela",
+            "Donde el vecino",
+            "Al Centro de Agricultores"
+          ],
+          "en": [
+            "To the school",
+            "To his neighbour",
+            "To the Farmers’ Centre"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué Shivanna fue a buscar a Sringeri Srinivas?",
+          "en": "Why did Shivanna go to look for Sringeri Srinivas?"
+        },
+        "options": {
+          "es": [
+            "Porque necesitaba bananos para una ceremonia",
+            "Porque quería sus vacas",
+            "Porque quería aprender a cultivar"
+          ],
+          "en": [
+            "Because he needed bananas for a ceremony",
+            "Because he wanted his cows",
+            "Because he wanted to learn to farm"
+          ]
+        },
+        "answer": 0
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Qué aprendió a hacer Sringeri Srinivas para aprovechar los bananos que sobraban?",
+          "en": "What did Sringeri Srinivas learn to do with the extra bananas?"
+        },
+        "options": {
+          "es": [
+            "Jugo para las vacas",
+            "Dulce de banano",
+            "Casas con las hojas"
+          ],
+          "en": [
+            "Juice for the cows",
+            "Banana sweets",
+            "Houses from the leaves"
+          ]
+        },
+        "answer": 1
+      }
+    ],
+    "credits": {
+      "original": "Too Many Bananas",
+      "lines": [
+        "Text: Rohini Nilekani",
+        "Illustration: Angie & Upesh",
+        "Publisher: Pratham Books (© Pratham Books, 2010)"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/208-too-many-bananas",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, páginas unidas, algunas ilustraciones omitidas y sin los datos finales",
+        "en": "English text lightly adapted, with some pages joined, some illustrations left out and the closing notes left out"
+      }
+    }
+  },
+  {
+    "id": "sw27877",
+    "initial": false,
+    "title": {
+      "es": "Una amiga para Cabrito",
+      "en": "A Friend for Little Goat"
+    },
+    "cover": "cuentos/sw27877/01.jpg?v=ddd035e5",
+    "pages": [
+      {
+        "img": "cuentos/sw27877/03.jpg?v=459ab0c3",
+        "es": "Cabrito estaba listo para el colegio, con el pelo bien peinado. Al llegar, apretó duro la mano de su papá y le susurró: —El colegio es muy grande. Me voy a perder. Su papá le dijo: —Tranquilo. Aquí hay muchas cabras como tú. Vas a pasarla bien.",
+        "en": "Little Goat is ready for school, his hair neatly combed. When he reaches school, he holds Baba Goat’s hand tightly and whispers, “The school is so big! I keep getting lost.” Baba Goat says, “Don’t worry. There are so many goats like you here. You will have fun.”"
+      },
+      {
+        "img": "cuentos/sw27877/04.jpg?v=0549a389",
+        "es": "Con timidez, entró a su salón. La profe Billu les pidió hacer fila y cantar la Canción de las Cabras: «Ma, ma, mango. Ba, ba, bambú. Pa, pa, papaya. Ne, ne, neblina».",
+        "en": "Timidly, he walks to his class. Billu Ma’am tells them to stand in a line and sing the Goat Song: “Maa Maa Maango, Baa Baa Baambooo, Paa Paa Paapaayaa, Nee Nee Neeemboo.”"
+      },
+      {
+        "img": "cuentos/sw27877/05.jpg?v=d47521ae",
+        "es": "A Cabrito le encantó la canción. Pero no se acordaba de toda la letra, así que inventó la suya: «Ma, ma, mamá. Ba, ba, babero. Pa, pa, papá. Ne, ne, ¡qué limpio quedé!».",
+        "en": "Little Goat really likes the song. But he can’t remember all the words, so he makes up his own: “Maa Maa Mammaaa, Baa Baa Babbaa, Paa Paa Pappaaa, Nee Nee Neat and Cleeeen.”"
+      },
+      {
+        "img": "cuentos/sw27877/06.jpg?v=f2ac8e9b",
+        "es": "Cabrito cantaba fuerte y siguió cantando cuando los demás ya habían parado. La profe Billu lo regañó: —¡No puedes inventar la letra! Lo mandó al rincón, y las otras cabras se rieron de él.",
+        "en": "Little Goat sings loudly and keeps singing even when the others have stopped. Billu Ma’am scolds him, “You must not make your own words!” She sends him to the corner, and the other goats laugh at him."
+      },
+      {
+        "img": "cuentos/sw27877/07.jpg?v=60f2d591",
+        "es": "En la clase de deportes, la profe dijo: —¡Salten! Cabrito vio una fila de hormigas y se fue gateando detrás de ellas. La profe lo regañó: —¡No se gatea! Y las cabras volvieron a reírse.",
+        "en": "In Games period, Hoppy Ma’am says, “Jump!” Little Goat sees a line of ants and starts crawling behind them. Hoppy Ma’am scolds, “No crawling!” And the other goats laugh at him again."
+      },
+      {
+        "img": "cuentos/sw27877/08.jpg?v=901c079d",
+        "es": "Cabrito estaba triste. A la hora del almuerzo nadie se sentó con él ni le habló. ¡Plop, plop! Sus lágrimas cayeron sobre la hierba fresca de su almuerzo y la dejaron salada.",
+        "en": "Little Goat is sad. At lunch time, no one sits with him or talks to him. Plop plop! Tears fall into his lunch of fresh green grass, making it salty."
+      },
+      {
+        "img": "cuentos/sw27877/09.jpg?v=aa4b2c30",
+        "es": "Por la noche le contó todo a su mamá. Ella lo consoló: —¡Inventaste una canción preciosa! ¡Y gateaste sin hacer ruido! Lo abrazó y le dio un beso de más antes de dormir.",
+        "en": "That evening, Little Goat tells Ma all about it. Ma comforts him, “You made up a lovely song! You crawled so quietly!” She hugs him and gives him an extra kiss before he sleeps."
+      },
+      {
+        "img": "cuentos/sw27877/11.jpg?v=7bde4e59",
+        "es": "Al otro día, en la clase de arte, la profe pidió dibujar rayas rectas y onduladas. Pero Cabrito vio una mariposa de colores y la dibujó. La profe lo regañó, y las cabras se rieron otra vez.",
+        "en": "Next day, in Art period, Dotty Ma’am asks for straight lines and wavy lines. But Little Goat spots a colourful butterfly and draws it. Dotty Ma’am scolds him, and the other goats laugh again."
+      },
+      {
+        "img": "cuentos/sw27877/12.jpg?v=5db7af91",
+        "es": "Ese día volvió a almorzar solo. De pronto oyó una vocecita: —¿Me enseñas a dibujar un barco? Era Cerdita, del salón de los cerdos, más chiquita que él.",
+        "en": "That day Little Goat sits alone again. Suddenly, a small voice speaks: “Will you teach me how to draw a boat?” It’s Piggy Piglet from the pig class. She’s littler than Little Goat."
+      },
+      {
+        "img": "cuentos/sw27877/13.jpg?v=189f388e",
+        "es": "Cabrito dijo: —Yo no sé dibujar barcos. Cerdita respondió: —Pero todos dicen que hoy dibujaste uno. Él le explicó: —Era una mariposa. Ella lo miró con unos ojos tan grandes que Cabrito empezó a dibujar en la tierra.",
+        "en": "Little Goat says, “I don’t know how to draw a boat.” Piggy says, “But everyone says you drew one today.” He tells her, “It was a butterfly.” Piggy looks at him with such big eyes that Little Goat starts to draw in the dust."
+      },
+      {
+        "img": "cuentos/sw27877/14.jpg?v=128f2a2d",
+        "es": "Dibujó una mariposa, un barco y un árbol. Cerdita les puso hojas y flores. Ella propuso: —¡Juguemos a que estamos en un jardín! Él gritó: —¡Me sé una canción nueva! Y saltaron y cantaron juntos.",
+        "en": "Soon he has drawn a butterfly, a boat and a tree. Piggy adds leaves and flowers. She suggests, “Let us pretend we are in a garden!” He bursts out, “I know a new song!” They jump around and sing together."
+      },
+      {
+        "img": "cuentos/sw27877/15.jpg?v=771e47bd",
+        "es": "Después del colegio, Cabrito le contó a su mamá de su nueva amiga y le pidió: —¿Me das unas cáscaras de manzana para llevarle mañana? Su mamá prometió: —¡Claro que sí!",
+        "en": "After school, Little Goat tells Ma all about his new friend and pleads, “Will you give me some apple peels to take for her tomorrow?” Ma promises, “Of course!”"
+      },
+      {
+        "img": "cuentos/sw27877/16.jpg?v=c7ec8abc",
+        "es": "Esa noche Cabrito se durmió rápido. Soñó que Cerdita y las cabras grandes bailaban en un jardín. ¡Y Cabrito, adelante de todos, dirigía el baile!",
+        "en": "That night, Little Goat falls asleep quickly. In his dream, he sees Piggy and the big goats dancing in a garden. Right up front, Little Goat is the leader of the dance!"
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿Quién le pidió a Cabrito que le enseñara a dibujar?",
+          "en": "Who asked Little Goat to teach her to draw?"
+        },
+        "options": {
+          "es": [
+            "Cerdita",
+            "La profe Billu",
+            "Su mamá"
+          ],
+          "en": [
+            "Piggy Piglet",
+            "Billu Ma’am",
+            "His mother"
+          ]
+        },
+        "answer": 0
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué la profe Billu lo mandó al rincón?",
+          "en": "Why did Billu Ma’am send him to the corner?"
+        },
+        "options": {
+          "es": [
+            "Porque dibujó una mariposa",
+            "Porque inventó la letra de la canción",
+            "Porque se comió el almuerzo en clase"
+          ],
+          "en": [
+            "Because he drew a butterfly",
+            "Because he made up his own words",
+            "Because he ate lunch in class"
+          ]
+        },
+        "answer": 1
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Por qué Cabrito se durmió rápido y feliz esa noche?",
+          "en": "Why did Little Goat fall asleep quickly and happily that night?"
+        },
+        "options": {
+          "es": [
+            "Porque no tenía que volver al colegio",
+            "Porque ganó un premio de baile",
+            "Porque ya tenía una amiga"
+          ],
+          "en": [
+            "Because he did not have to go back to school",
+            "Because he won a dancing prize",
+            "Because now he had a friend"
+          ]
+        },
+        "answer": 2
+      }
+    ],
+    "credits": {
+      "original": "A Friend for Little Goat",
+      "lines": [
+        "Text: Sudeshna Shome Ghosh",
+        "Illustration: Aratrika Choudhury",
+        "Publisher: Pratham Books (© Pratham Books, 2018)"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/27877-a-friend-for-little-goat",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado y páginas unidas",
+        "en": "English text lightly adapted, with some pages joined"
+      }
+    }
+  },
+  {
+    "id": "sw27124",
+    "initial": false,
+    "title": {
+      "es": "El tío perezoso",
+      "en": "Lazy Mama"
+    },
+    "cover": "cuentos/sw27124/01.jpg?v=e7478657",
+    "pages": [
+      {
+        "img": "cuentos/sw27124/03.jpg?v=c7977a6d",
+        "es": "¡Toc, toc! Mamá abrió la puerta. Amish y Soni gritaron «¡Tío Raghu!» y le dieron un abrazo enorme.",
+        "en": "Knock, knock! Amma opened the door. “Raghu Mama!” Amish and Soni cried, giving him a big hug."
+      },
+      {
+        "img": "cuentos/sw27124/04.jpg?v=8efad2a0",
+        "es": "Raghu era el único hermano de su mamá. Siempre les contaba las mejores historias y les traía regalos muy interesantes. Pero el tío tenía un problema.",
+        "en": "Raghu Mama was their mother’s only brother. He always told the best stories and brought them the most interesting presents. But there was one problem with Raghu Mama."
+      },
+      {
+        "img": "cuentos/sw27124/05.jpg?v=a484dc3d",
+        "es": "Era tan perezoso que podía quedarse horas y horas en su silla, leyendo, viendo televisión o durmiendo. No ayudaba en la casa ni iba a hacer mercado. La mamá ya estaba cansada.",
+        "en": "Raghu Mama was so lazy that he could sit in his chair for hours and hours, reading, watching TV or just sleeping. He would not help around the house or even go to the market. Amma was fed up of his laziness."
+      },
+      {
+        "img": "cuentos/sw27124/05.jpg?v=a484dc3d",
+        "es": "La mamá le preguntó: —¿Vas a pasar las vacaciones en tu silla, como siempre? Él dijo: —¡No! Esta vez voy a explorar cuevas bajo el mar, escalar montañas y perseguir tigres. Y sonrió con misterio.",
+        "en": "Amma asked, “Planning to spend the holiday in your favourite chair as usual?” He said, “Oh no! This time I’m going to explore underwater caves, climb tall mountains, and chase tigers.” And he smiled mysteriously."
+      },
+      {
+        "img": "cuentos/sw27124/07.jpg?v=15ae640b",
+        "es": "Al otro día, los niños lo oyeron en su cuarto. Decía: «¡Guau!». Luego: «¡INCREÍBLE!». Y después: «¡OH, NO!». Ellos entraron corriendo y preguntaron: —¿Qué pasó, tío?",
+        "en": "The next day, the children overheard him in his room. “Wow!” he was saying. Then, “That’s AMAZING!” A little later, “OH NO!” They burst in and asked, “What happened, Raghu Mama?”"
+      },
+      {
+        "img": "cuentos/sw27124/08.jpg?v=9d1317a1",
+        "es": "El tío estaba en su silla, con unas gafas negras enormes. ¡No había nadie más! Se las quitó riéndose y le dijo a Soni: —Ten, pruébatelas. Eran tan pesadas que ella tuvo que cogerlas con las dos manos.",
+        "en": "Raghu Mama was in his chair, wearing a pair of big black goggles. There was no one else around! He laughed, took them off and said to Soni, “Here, try this.” They were so heavy that she had to hold them with both hands."
+      },
+      {
+        "img": "cuentos/sw27124/10.jpg?v=661340ca",
+        "es": "El tío le puso las gafas y oprimió un botón. ¡De pronto Soni estaba en el mar! Había peces de colores y una tortuga grande. Luego miró al otro lado y gritó: —¡Ay! ¡Un tiburón enorme!",
+        "en": "Raghu Mama put the goggles on Soni and pressed a button. Suddenly Soni was in the ocean! There were colourful fish and a big turtle. Then she turned her face to the other side. “Eek!” she cried. A huge shark!"
+      },
+      {
+        "img": "cuentos/sw27124/12.jpg?v=30a9fcfe",
+        "es": "Ahora era el turno de Amish. —¡Veo venados y micos! —dijo. Estaba en una selva llena de árboles. Oía cantar a los pájaros y veía gansos volando en forma de V.",
+        "en": "Then it was Amish’s turn. “I can see deer and monkeys!” he said. He was in a thick forest full of trees. He could hear bird sounds and see geese flying in a V shape."
+      },
+      {
+        "img": "cuentos/sw27124/14.jpg?v=73b26eb3",
+        "es": "Soni preguntó: —Pero ¿«virtual» no quiere decir que no es real? El tío explicó: —Buena pregunta. Se llama realidad virtual porque te hace sentir que lo que ves es real. Es casi real.",
+        "en": "Soni asked, “But doesn’t ‘virtual’ mean ‘not real’?” Raghu Mama said, “That is a really smart question. We call it Virtual Reality because it makes you feel that what you are watching is real. So it is almost real.”"
+      },
+      {
+        "img": "cuentos/sw27124/12.jpg?v=30a9fcfe",
+        "es": "—¡Auxilio! ¡Un tigre me va a comer! —gritó Amish. El tío se rio y le dijo: —Tranquilo, estás a salvo. Soni dijo: —Es como ver una película, pero la pantalla está por todos lados.",
+        "en": "“Help! A tiger is about to eat me up!” cried Amish. Raghu Mama laughed, “Don’t worry, you are quite safe!” Soni said, “It is like watching a movie, but the screen is all around us.”"
+      },
+      {
+        "img": "cuentos/sw27124/14.jpg?v=73b26eb3",
+        "es": "El tío les preguntó: —¿Quieren pasar las vacaciones explorando conmigo? Amish se quitó las gafas, lo pensó y dijo: —Creo que prefiero la realidad de VERDAD. El tío se sorprendió: —¿Por qué?",
+        "en": "Raghu Mama asked, “So, do you want to spend your vacation exploring like me?” Amish took off the goggles, thought for a bit and said, “I think I prefer the REAL reality.” Raghu Mama asked, surprised, “But why?”"
+      },
+      {
+        "img": "cuentos/sw27124/16.jpg?v=5eb83779",
+        "es": "Amish respondió: —Vi un mango jugoso en la selva y quiero comérmelo. Allá no se puede. Soni dijo: —¡Yo también quiero! Los dos corrieron a la cocina. —¡Espérenme! —gritó el tío, y por fin se levantó de su silla.",
+        "en": "Amish said, “I saw a juicy mango in the jungle and now I want to eat one. I can’t do that in there.” “I want one too!” said Soni. They ran to the kitchen. “Wait for me!” said Raghu Mama, finally off his favourite chair."
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿Qué tenía puesto el tío cuando los niños entraron al cuarto?",
+          "en": "What was Raghu Mama wearing when the children came in?"
+        },
+        "options": {
+          "es": [
+            "Un sombrero de explorador",
+            "Unas gafas negras enormes",
+            "Un vestido de buzo"
+          ],
+          "en": [
+            "An explorer’s hat",
+            "Big black goggles",
+            "A diving suit"
+          ]
+        },
+        "answer": 1
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué Amish prefirió la realidad de verdad?",
+          "en": "Why did Amish prefer real reality?"
+        },
+        "options": {
+          "es": [
+            "Porque se dañaron las gafas",
+            "Porque la mamá lo llamó",
+            "Porque quería comerse un mango"
+          ],
+          "en": [
+            "Because the goggles broke",
+            "Because Amma called him",
+            "Because he wanted to eat a mango"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "¿Qué logró que el tío se levantara de la silla?",
+          "en": "What got Raghu Mama out of his chair?"
+        },
+        "options": {
+          "es": [
+            "Las ganas de comer mango con los niños",
+            "El susto del tiburón",
+            "Que tenía que ir a trabajar"
+          ],
+          "en": [
+            "Wanting to eat mango with the children",
+            "The fright of the shark",
+            "Having to go to work"
+          ]
+        },
+        "answer": 0
+      }
+    ],
+    "credits": {
+      "original": "Lazy Mama",
+      "lines": [
+        "Text: Vidya Pradhan",
+        "Illustration: Rohit Kelkar",
+        "Publisher: Pratham Books (© Pratham Books, 2018)",
+        "Supported by: Oracle"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/27124-lazy-mama",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, páginas unidas o divididas, algunas ilustraciones omitidas o repetidas y sin los datos finales",
+        "en": "English text lightly adapted, with some pages joined or split, some illustrations left out or reused and the closing notes left out"
+      }
+    }
+  },
+  {
+    "id": "sw11958",
+    "initial": false,
+    "title": {
+      "es": "El cuervosaurio",
+      "en": "Kaakaasaurus"
+    },
+    "cover": "cuentos/sw11958/01.jpg?v=5461728f",
+    "pages": [
+      {
+        "img": "cuentos/sw11958/02.jpg?v=96a9670b",
+        "es": "Raji leía tranquila debajo de un árbol, mientras comía una fritura, cuando un cuervo se le acercó caminando. Ella lo saludó: —¡Hola, cuervo!",
+        "en": "Raji was sitting peacefully under a tree, reading a book and eating a bajji, when a crow walked up to her. “Hi Kaaka!” Raji said."
+      },
+      {
+        "img": "cuentos/sw11958/03.jpg?v=849a0730",
+        "es": "Raji abrió la boca para darle un mordisco a la fritura. ¡Zas! El cuervo voló, se la arrebató y se fue.",
+        "en": "Raji opened her mouth to take a bite of bajji. The crow flew up, grabbed the bajji, and flew away."
+      },
+      {
+        "img": "cuentos/sw11958/04.jpg?v=d1abdb02",
+        "es": "Raji se levantó de un brinco, saltó la tapia y corrió por la calle gritando: —¡Devuélveme eso, cuervo ladrón!",
+        "en": "Raji jumped up, leapt over the wall and started running down the road. “Give that back, you food-stealing crow!” she shouted."
+      },
+      {
+        "img": "cuentos/sw11958/05.jpg?v=588d69dc",
+        "es": "El cuervo volaba despacio. Su cuerpo se hacía cada vez más grande y pesado. Y peor: sus alas se hacían cada vez más pequeñas.",
+        "en": "The crow was flying slowly. Its body was getting bigger and heavier. Worse, its wings were getting smaller."
+      },
+      {
+        "img": "cuentos/sw11958/07.jpg?v=a22f6bcb",
+        "es": "Salim venía en bicicleta por la calle. El cuervo, muy cansado, cayó del cielo encima de Salim y de su bicicleta. ¡PUM!",
+        "en": "Salim came cycling down the road. The tired crow dropped from the sky and fell on Salim and his cycle: CRASH!"
+      },
+      {
+        "img": "cuentos/sw11958/08.jpg?v=f96cd6ec",
+        "es": "Salim quedó en el suelo, con un animal muy raro aleteando en la cabeza. Era grande, fuerte y con dientes. ¡ÑAC! —¡Ay! ¡Tu cuervo me está comiendo! —gritó Salim.",
+        "en": "Salim was lying on the ground with a weird creature on his head, flapping wildly. It was large and strong. And it had teeth. CHOMP! “Aaaarghh! Your crow is eating me!” screamed Salim."
+      },
+      {
+        "img": "cuentos/sw11958/10.jpg?v=94766a84",
+        "es": "Raji dijo: —Ese no es mi cuervo. Es más: no es un cuervo. Los dos lo miraron bien. Salim gritó: —Tienes razón. ¡Es un dinosaurio!",
+        "en": "Raji said, “That’s not my crow. Actually, it’s not a crow at all.” They looked at it. Salim yelled, “You’re right. That’s a dinosaur!”"
+      },
+      {
+        "img": "cuentos/sw11958/11.jpg?v=91b28a02",
+        "es": "El cuervo-dinosaurio aleteó y salió corriendo hacia el mercado. Raji preguntó: —¿Y si muerde a más gente? Salim respondió: —Tenemos que detenerlo.",
+        "en": "The crow-dinosaur flapped and ran towards the bazaar. Raji asked, “What if it bites more people?” Salim replied, “We should stop it.”"
+      },
+      {
+        "img": "cuentos/sw11958/13.jpg?v=05bc0f12",
+        "es": "El cuervo-dinosaurio cruzó el mercado a zancadas, gritando «¡CRAAA!» y tumbando a todo el mundo.",
+        "en": "The crow-dinosaur stomped through the bazaar, yelling KAA KRAAAAA and knocking everyone over."
+      },
+      {
+        "img": "cuentos/sw11958/15.jpg?v=cfe41f03",
+        "es": "Solo la profesora lo miraba maravillada. Ella, que estudiaba dinosaurios, murmuró: —¿Será posible? ¿Me estoy volviendo loca? ¿Es un dinosaurio vivo de verdad?",
+        "en": "Only Prof. Aunty watched it with wonder. “Is that…? Am I losing my mind? Could it be a real live theropod?”"
+      },
+      {
+        "img": "cuentos/sw11958/16.jpg?v=ee0c1505",
+        "es": "Raji y Salim la ayudaron a pararse. Ella dijo: —¿De dónde sacaron esa criatura? Se supone que ya no existen. Llevo toda la vida estudiándolos y solo había visto huesos.",
+        "en": "Raji and Salim helped Prof. Aunty up. She said, “Where did you get that creature? They’re supposed to be extinct! I’ve been studying them all my life and I’ve only seen old bones.”"
+      },
+      {
+        "img": "cuentos/sw11958/18.jpg?v=ab6383f7",
+        "es": "El excuervo salió del mercado y los tres lo siguieron. Raji corrió más rápido que nunca y se le lanzó encima.",
+        "en": "The ex-crow headed out of the bazaar. The three of them followed. Raji ran extra fast and threw herself at it."
+      },
+      {
+        "img": "cuentos/sw11958/19.jpg?v=adad8046",
+        "es": "Raji lo abrazó fuerte: —¡Te tengo! La profesora, sin aliento, explicó: —Las aves y los dinosaurios son de la misma familia. Este está evolucionando al revés.",
+        "en": "“Got you!” Raji held the crow-dinosaur close. “Birds and dinosaurs are the same family,” panted Prof. Aunty. “It’s evolving backwards.”"
+      },
+      {
+        "img": "cuentos/sw11958/20.jpg?v=2a3f71db",
+        "es": "Pasó una lagartija y el dinosaurio trató de comérsela. Raji gritó: —¡Guácala! Salim dijo: —¡Es como si yo me comiera a mis primos! La profesora aclaró: —No. Las aves son parientes de los cocodrilos, no de las lagartijas.",
+        "en": "A lizard ran by and the dinosaur snapped at it. “Yuck, gross!” shouted Raji. “It’s like if I ate my cousins!” said Salim. “No, it isn’t,” Prof. Aunty said. “Birds are fairly close to crocodiles, not lizards.”"
+      },
+      {
+        "img": "cuentos/sw11958/21.jpg?v=479a4448",
+        "es": "El cuervo-dinosaurio se acurrucó en el suelo y soltó un quejido. Salim dijo: —Creo que está triste porque ya no puede volar. Raji le acarició el hocico con cariño.",
+        "en": "The crow-dinosaur curled up on the ground and made an unhappy noise. Salim said, “I think it’s sad it can no longer fly.” Raji patted its snout kindly."
+      },
+      {
+        "img": "cuentos/sw11958/22.jpg?v=e8420a7f",
+        "es": "Se fueron a la casa de la profesora. En la mesa había un plato de frituras. El dinosaurio se estiró, agarró el plato entero y se comió las frituras ¡y el plato de metal!",
+        "en": "They went to Prof. Aunty’s house. On the table was a plate of bajjis. The dinosaur stretched tall, snatched the entire plate, and crunched the bajjis and the steel."
+      },
+      {
+        "img": "cuentos/sw11958/24.jpg?v=22689d30",
+        "es": "Soltó un eructo enorme y sonrió mostrando todos los dientes. Raji y Salim se miraron y dijeron al tiempo: —¡Cuervosaurio Rex!",
+        "en": "Then it made a loud BURP and stuck all its teeth out in a huge, happy grin. Raji and Salim exchanged a grin and said together, “Kaakaasaurus Rex!”"
+      }
+    ],
+    "tasks": [
+      {
+        "type": "quiz",
+        "skill": "literal",
+        "q": {
+          "es": "¿Qué le quitó el cuervo a Raji?",
+          "en": "What did the crow take from Raji?"
+        },
+        "options": {
+          "es": [
+            "El libro",
+            "La bicicleta",
+            "La comida que estaba comiendo"
+          ],
+          "en": [
+            "Her book",
+            "Her bicycle",
+            "The food she was eating"
+          ]
+        },
+        "answer": 2
+      },
+      {
+        "type": "quiz",
+        "skill": "causa",
+        "q": {
+          "es": "¿Por qué Salim creyó que el cuervo-dinosaurio estaba triste?",
+          "en": "Why did Salim think the crow-dinosaur was sad?"
+        },
+        "options": {
+          "es": [
+            "Porque ya no podía volar",
+            "Porque se perdió la lagartija",
+            "Porque Raji lo regañó"
+          ],
+          "en": [
+            "Because it could no longer fly",
+            "Because it lost the lizard",
+            "Because Raji scolded it"
+          ]
+        },
+        "answer": 0
+      },
+      {
+        "type": "quiz",
+        "skill": "inferencia",
+        "q": {
+          "es": "Al final, ¿qué le seguía gustando al cuervo aunque se volvió dinosaurio?",
+          "en": "At the end, what did the crow still love, even as a dinosaur?"
+        },
+        "options": {
+          "es": [
+            "Volar muy alto",
+            "Robar frituras",
+            "Comer lagartijas asadas"
+          ],
+          "en": [
+            "Flying very high",
+            "Stealing fried snacks",
+            "Eating roast lizards"
+          ]
+        },
+        "answer": 1
+      }
+    ],
+    "credits": {
+      "original": "Kaakaasaurus",
+      "lines": [
+        "Text: Shalini Srinivasan",
+        "Illustration: Prabha Mallya",
+        "Publisher: Pratham Books (© Pratham Books, 2017)",
+        "Supported by: Oracle"
+      ],
+      "source": "StoryWeaver",
+      "url": "https://storyweaver.org.in/en/stories/11958-kaakaasaurus",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": {
+        "es": "Traducido y adaptado al español de Colombia, con el texto algo abreviado, insultos suavizados, páginas unidas, algunas ilustraciones omitidas y sin los datos finales",
+        "en": "English text lightly adapted, with insults softened, some pages joined, some illustrations left out and the closing notes left out"
+      }
+    }
   }
 ];
 

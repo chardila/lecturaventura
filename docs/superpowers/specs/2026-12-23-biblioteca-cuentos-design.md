@@ -184,3 +184,9 @@ Organización del código, formato de los datos, herramienta de importación y e
 - Identificadores `sw<número>` para no chocar con los de African Storybook. Entran cerrados; los cuatro iniciales no cambian.
 - Se unen páginas cortas y se omiten ilustraciones repetidas, para que haya más texto por imagen. La traducción se hizo desde el inglés.
 - Descartados en la revisión de 10: violencia o amenazas («Mission Cycle», «Paplu»), tema sensible o demasiado denso («How Old is Muttajji?», «Tok Tok»), sin cadena causal para preguntar («A Pebble in My Shoe»), y dudosos que el adulto puede rescatar («The Night the Moon Went Missing»: la niña sale sola de noche al mar; «The Weightlifting Princess»: la trama gira en alcanzar un peso y un matrimonio planeado).
+
+### Segunda tanda de StoryWeaver (siete cuentos, 10 en total de esa fuente)
+
+- «Stage Fright», «The Grand Patch-up», «What's That Smell?», «Too Many Bananas», «A Friend for Little Goat», «Lazy Mama» y «Kaakaasaurus» (en este se suavizaron los insultos). Todos sin los datos finales.
+- Descartados: «A Whistling Good Idea» (una niña arma sola un mecanismo para apagar la estufa con la olla a presión), «The Girl Who Could Not Stop Laughing» (humor de pedos y baño), «The Laddoo Code» (corto y trata de esconderle comida a los amigos), «Apu's Giant Earthquake» (consejos de sismo que habría que verificar antes de dárselos a un niño), «The Case of the Missing Water» (enfrentamiento con un adulto desconocido y muy largo), «The Elephant Bird» y «Dum Dum-a-Dum Biryani» (demasiado largos; solo se leyó el comienzo).
+- El límite de la letra intermedia bajó de 160 a 150 caracteres: había páginas justo por debajo que obligaban a desplazar con letra grande. La prueba ahora revisa todas las que están cerca de cada límite.

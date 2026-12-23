@@ -23,17 +23,17 @@ async function library(page, lang) {
   await page.run(TOOLS + `await tap("[data-profile]"); await tap('[data-act="books"]');`);
 }
 
-// [id, página] de las 5 páginas más largas de cada tramo de tamaño de letra, en un idioma.
+// [id, página] de las páginas que pueden no caber en un idioma: las 5 más largas y todas las que están
+// justo por debajo de cada límite de tamaño de letra (ahí van con la letra grande y muchas líneas).
 function longest(lang) {
   var pages = [];
   require("../src/books.js").forEach(function (b) { b.pages.forEach(function (p, i) { pages.push({ at: [b.id, i], n: p[lang].length }); }); });
   pages.sort(function (a, b) { return b.n - a.n; });
-  return [[260, Infinity], [160, 260], [0, 160]].reduce(function (all, r) {
-    return all.concat(pages.filter(function (p) { return p.n > r[0] && p.n <= r[1]; }).slice(0, 5).map(function (p) { return p.at; }));
-  }, []);
+  return pages.filter(function (p, i) { return i < 5 || (p.n > 120 && p.n <= 150) || (p.n > 225 && p.n <= 260); })
+    .map(function (p) { return p.at; });
 }
 
-test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", timeout: 240000 }, async function (t) {
+test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", timeout: 600000 }, async function (t) {
   var page = await browser.open(function (rel) { return rel === "cuentos/0004/02.jpg"; });
   try {
     await page.size(1280, 800);
@@ -113,7 +113,7 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
         await tap('[data-pset="allBooks"][data-val="on"]'); await tap('[data-act="profile-save"]');
         await tap('[data-act="parents-exit"]'); await tap("[data-profile]"); await tap('[data-act="books"]');
         return { locked: document.querySelectorAll("[data-locked-book]").length, open: document.querySelectorAll("[data-book]").length };`);
-      assert.deepEqual(r, { locked: 0, open: 15 });
+      assert.deepEqual(r, { locked: 0, open: 22 });
     });
 
     await t.test("con letra grande ninguna página obliga a desplazar", async function () {

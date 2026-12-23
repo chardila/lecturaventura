@@ -318,8 +318,66 @@ section > h2.plate { margin-bottom: 14px; }
 .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .sec-head .bar { flex: 1; min-width: 140px; }
 
-/* Weltkarte */
-.map { position: relative; padding: 6px; }
+/* Inicio: sendero de campamento y panel. Parada: mapa arriba y panel abajo. */
+.on-home .app { max-width: none; padding-top: 14px; padding-bottom: 14px; }
+.home { display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 28px); min-height: calc(100dvh - 28px); }
+.home-map { position: relative; flex: 1; min-height: 640px; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trail path { fill: none; stroke-linecap: round; }
+.trail-edge { stroke: var(--c-line); stroke-width: 30px; }
+.trail-road { stroke: var(--c-surface); stroke-width: 22px; }
+.trail-steps { stroke: var(--c-scene-trunk); stroke-width: 4px; stroke-dasharray: 4 16; }
+.trail-land { display: none; }
+.stop, .cabin { position: absolute; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: 170px; padding: 0; border: 0; background: none; color: var(--c-ink); font-family: var(--font-ui); font-weight: 800; font-size: 1rem; line-height: 1.2; text-align: center; }
+.stop { transform: translate(-50%, -48px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.disc { width: 96px; height: 96px; border-radius: 50%; background: var(--c-surface); border: 4px solid var(--c-line); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 3rem; }
+.tag, .house { background: var(--c-surface); border: var(--edge); border-radius: 14px; padding: 4px 10px; }
+.stop small, .cabin small { display: block; color: var(--c-ink-soft); font-size: .85rem; }
+.cabin { transform: translate(-50%, -50%); }
+.roof { display: block; width: 100%; }
+.roof path { fill: var(--c-scene-tent); stroke: var(--c-line); stroke-width: 4; stroke-linejoin: round; }
+.house { display: block; margin: -3px 10px 0; border-radius: 0 0 16px 16px; box-shadow: var(--shadow); }
+.house .emoji { display: block; font-size: 2.2rem; }
+.stop.is-done .disc, .cabin.is-done .house { background: var(--c-ok-bg); }
+.stop.is-locked .disc, .cabin.is-locked .house { background: var(--c-locked-bg); border-style: dashed; border-color: var(--c-locked-line); box-shadow: none; }
+.stop.is-locked .tag { background: var(--c-locked-bg); color: var(--c-locked-ink); border-style: dashed; }
+.stop.is-locked small { color: var(--c-locked-ink); }
+.stop.is-next .disc { background: var(--c-gold); box-shadow: 0 0 0 6px var(--c-surface), 0 0 0 10px var(--c-line); }
+.cabin.is-next .house { background: var(--c-gold); color: var(--c-accent-ink); }
+.cabin.is-next small { color: var(--c-accent-ink); }
+.map-mascot { position: absolute; z-index: 1; left: calc(50% + 6px); top: -28px; pointer-events: none; }
+.cabin .map-mascot { left: auto; right: -12px; top: -18px; }
+.map-mascot .mascot { display: block; width: 72px; height: 72px; }
+
+.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "chips missions" "follow missions" "actions missions"; grid-template-rows: auto auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.home-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
+.home-head .mascot-btn, .home-head .mascot { width: 88px; height: 88px; }
+.home-head .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-ui); font-weight: 800; font-size: 1.4rem; }
+.home-head .who small { display: block; font-size: .9rem; color: var(--c-ink-soft); }
+.home-chips { grid-area: chips; display: flex; gap: 8px; }
+.home-chips .chip { flex: 1; justify-content: center; }
+.home-missions { grid-area: missions; }
+.home-missions h2 { margin: 0 0 6px; font-family: var(--font-ui); font-size: 1.15rem; }
+.home-panel .mission { padding: 5px 10px; gap: 8px; margin-bottom: 6px; box-shadow: none; font-size: .9rem; line-height: 1.25; }
+.home-panel .mission .big-ic { font-size: 1.2rem; }
+.follow { grid-area: follow; }
+.home-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.home-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+@media (orientation: landscape) and (min-width: 1100px) {
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
+  .trail-land { display: block; }
+  .trail-port { display: none; }
+  .stop, .cabin { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+}
+/* Teléfono: sin camino, todo en columna */
+@media (max-width: 599px) {
+  .home-map { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 0; flex: none; }
+  .home-map .trail, .home-map .map-mascot { display: none; }
+  .home-map .stop, .home-map .cabin { position: static; transform: none; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "follow" "actions" "missions"; grid-template-rows: none; }
+}
 
 /* Schatzbuch / Sammlung */
 .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px,1fr)); gap: 12px; }

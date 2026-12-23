@@ -14,13 +14,16 @@ Al abrir la app aparece **¿Quién juega?**, con un perfil por niño. Cada perfi
 - Cada jugador se identifica con una **mascota** que elige al entrar por primera vez y puede cambiar en el inicio. Celebra al acertar, anima al fallar y responde al tocarla; no aparece mientras se lee, antes de responder ni en la práctica en voz alta.
 - Máximo 8 perfiles. Los datos viven **solo en el dispositivo**: si se borran los datos del navegador, se pierden todos los perfiles.
 
+## Inicio
+Un **sendero de campamento** muestra los mundos en el orden en que se abren, y las dos series de historias largas son cabañas a un lado. Al lado (o debajo, con la tableta parada) un panel trae la mascota, las misiones y los botones. **Seguir** lleva al primer mundo abierto con historias sin terminar; si no queda ninguno, a una historia larga. En pantallas angostas el sendero pasa a ser una columna.
+
 ## Historias largas
-Seis historias originales de ~10 minutos, en español e inglés, en dos series que se abren de una en una: **Mili y Nubi** (cuentos cortos de magia y amistad, para quien lee despacio) y **Dani Mala Pata** (humor en primera persona, más largas). Aparecen en la sección **Historias largas** del mapa. En la zona de padres, cada perfil tiene el ajuste **Historias que ve este jugador**: todas, solo las cortas o solo las largas.
+Seis historias originales de ~10 minutos, en español e inglés, en dos series que se abren de una en una: **Mili y Nubi** (cuentos cortos de magia y amistad, para quien lee despacio) y **Dani Mala Pata** (humor en primera persona, más largas). Aparecen como dos **cabañas** en el mapa. En la zona de padres, cada perfil tiene el ajuste **Historias que ve este jugador**: todas, solo las cortas o solo las largas.
 - Están en `src/stories-long.js`; para añadir una, se agrega otra historia al mundo (`mili.stories.push(...)` o `dani.stories.push(...)`) y `tests/long-stories.test.js` comprueba largo, frases cortas, tono y preguntas.
 - Diseño: `docs/superpowers/specs/2026-10-27-historias-largas-design.md`; plan: `docs/superpowers/plans/2026-10-27-historias-largas.md`.
 
 ## Práctica en voz alta (solo español)
-Botón **🗣️ Práctica en voz alta** en el mapa. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (un toque las muestra en sílabas; otro las dice) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
+Botón **Práctica en voz alta** en el panel del inicio. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (un toque las muestra en sílabas; otro las dice) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
 - **Reconocimiento en el aparato (tabletas Fire):** en la zona de padres, un adulto toca **Descargar (46 MB)** una vez. La voz se procesa ahí y no se envía. Al leer, se cierra solo al oír todas las palabras o tras 3 segundos de silencio, o con **✓ Listo**. Sin la descarga, se usa el reconocimiento del navegador.
 - En el iPad sin la descarga: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
 - Si el navegador no puede escuchar (p. ej. Fire/Silk, Brave en Linux), la app avisa y permite oír cada frase y leerla con un adulto.
@@ -44,6 +47,7 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - `src/content.js`: textos de la interfaz e historias (es/en).
 - `src/app.js`: lógica. `src/styles.css`, `src/shell.html`: diseño y estructura (el escenario de campamento está en `shell.html`).
 - Colores: todos son tokens de `styles.css`, con un bloque para día y otro para noche; `tests/skin.test.js` vigila que no haya colores sueltos y que se lean.
+- `src/trail.js`: estado de cada parada del sendero y destino de «Seguir».
 - `src/icons.js`: iconos propios (`Icons.svg("nombre")`); los controles no usan emojis (`tests/icons.test.js`).
 - `src/fonts/`: Nunito (licencia OFL); `build.sh` la incrusta en `index.html`.
 - `src/mascots.js` y `src/mascots/`: las 21 mascotas (arte de [page-mascot](https://github.com/nilbuild/page-mascot), licencia MIT); `build.sh` las incrusta en `index.html` y `tools/recortar-mascotas.sh` regenera las hojas.

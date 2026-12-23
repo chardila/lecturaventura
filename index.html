@@ -380,8 +380,66 @@ section > h2.plate { margin-bottom: 14px; }
 .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .sec-head .bar { flex: 1; min-width: 140px; }
 
-/* Weltkarte */
-.map { position: relative; padding: 6px; }
+/* Inicio: sendero de campamento y panel. Parada: mapa arriba y panel abajo. */
+.on-home .app { max-width: none; padding-top: 14px; padding-bottom: 14px; }
+.home { display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 28px); min-height: calc(100dvh - 28px); }
+.home-map { position: relative; flex: 1; min-height: 640px; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trail path { fill: none; stroke-linecap: round; }
+.trail-edge { stroke: var(--c-line); stroke-width: 30px; }
+.trail-road { stroke: var(--c-surface); stroke-width: 22px; }
+.trail-steps { stroke: var(--c-scene-trunk); stroke-width: 4px; stroke-dasharray: 4 16; }
+.trail-land { display: none; }
+.stop, .cabin { position: absolute; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: 170px; padding: 0; border: 0; background: none; color: var(--c-ink); font-family: var(--font-ui); font-weight: 800; font-size: 1rem; line-height: 1.2; text-align: center; }
+.stop { transform: translate(-50%, -48px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.disc { width: 96px; height: 96px; border-radius: 50%; background: var(--c-surface); border: 4px solid var(--c-line); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 3rem; }
+.tag, .house { background: var(--c-surface); border: var(--edge); border-radius: 14px; padding: 4px 10px; }
+.stop small, .cabin small { display: block; color: var(--c-ink-soft); font-size: .85rem; }
+.cabin { transform: translate(-50%, -50%); }
+.roof { display: block; width: 100%; }
+.roof path { fill: var(--c-scene-tent); stroke: var(--c-line); stroke-width: 4; stroke-linejoin: round; }
+.house { display: block; margin: -3px 10px 0; border-radius: 0 0 16px 16px; box-shadow: var(--shadow); }
+.house .emoji { display: block; font-size: 2.2rem; }
+.stop.is-done .disc, .cabin.is-done .house { background: var(--c-ok-bg); }
+.stop.is-locked .disc, .cabin.is-locked .house { background: var(--c-locked-bg); border-style: dashed; border-color: var(--c-locked-line); box-shadow: none; }
+.stop.is-locked .tag { background: var(--c-locked-bg); color: var(--c-locked-ink); border-style: dashed; }
+.stop.is-locked small { color: var(--c-locked-ink); }
+.stop.is-next .disc { background: var(--c-gold); box-shadow: 0 0 0 6px var(--c-surface), 0 0 0 10px var(--c-line); }
+.cabin.is-next .house { background: var(--c-gold); color: var(--c-accent-ink); }
+.cabin.is-next small { color: var(--c-accent-ink); }
+.map-mascot { position: absolute; z-index: 1; left: calc(50% + 6px); top: -28px; pointer-events: none; }
+.cabin .map-mascot { left: auto; right: -12px; top: -18px; }
+.map-mascot .mascot { display: block; width: 72px; height: 72px; }
+
+.home-panel { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head missions" "chips missions" "follow missions" "actions missions"; grid-template-rows: auto auto auto 1fr; gap: 10px 16px; align-content: start; background: var(--c-surface); border: var(--edge); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.home-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
+.home-head .mascot-btn, .home-head .mascot { width: 88px; height: 88px; }
+.home-head .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-ui); font-weight: 800; font-size: 1.4rem; }
+.home-head .who small { display: block; font-size: .9rem; color: var(--c-ink-soft); }
+.home-chips { grid-area: chips; display: flex; gap: 8px; }
+.home-chips .chip { flex: 1; justify-content: center; }
+.home-missions { grid-area: missions; }
+.home-missions h2 { margin: 0 0 6px; font-family: var(--font-ui); font-size: 1.15rem; }
+.home-panel .mission { padding: 5px 10px; gap: 8px; margin-bottom: 6px; box-shadow: none; font-size: .9rem; line-height: 1.25; }
+.home-panel .mission .big-ic { font-size: 1.2rem; }
+.follow { grid-area: follow; }
+.home-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.home-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+@media (orientation: landscape) and (min-width: 1100px) {
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "missions" "follow" "actions"; grid-template-rows: none; align-content: space-between; }
+  .trail-land { display: block; }
+  .trail-port { display: none; }
+  .stop, .cabin { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+}
+/* Teléfono: sin camino, todo en columna */
+@media (max-width: 599px) {
+  .home-map { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 0; flex: none; }
+  .home-map .trail, .home-map .map-mascot { display: none; }
+  .home-map .stop, .home-map .cabin { position: static; transform: none; }
+  .home-panel { grid-template-columns: 1fr; grid-template-areas: "head" "chips" "follow" "actions" "missions"; grid-template-rows: none; }
+}
 
 /* Schatzbuch / Sammlung */
 .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px,1fr)); gap: 12px; }
@@ -567,6 +625,11 @@ const UI = {
     chooseWorld: "Elige tu mundo",
     locked: "Aún bloqueado",
     unlockAt: "Se abre con {n}",
+    greet: "¡Hola, {n}!",
+    follow: "Seguir: {n}",
+    stopDone: "terminado, {n}",
+    stopOpen: "abierto, {n}",
+    stopLocked: "cerrado, pide {n} estrellas",
     longStories: "Historias largas",
     seriesLocked: "Termina la historia anterior para abrir esta",
     stories: "Historias",
@@ -809,6 +872,11 @@ const UI = {
     chooseWorld: "Choose your world",
     locked: "Still locked",
     unlockAt: "Unlocks at {n}",
+    greet: "Hi, {n}!",
+    follow: "Keep going: {n}",
+    stopDone: "finished, {n}",
+    stopOpen: "open, {n}",
+    stopLocked: "locked, needs {n} stars",
     longStories: "Long stories",
     seriesLocked: "Finish the previous story to open this one",
     stories: "Stories",
@@ -5422,6 +5490,31 @@ var Icons = (function () {
   return { NAMES: Object.keys(PATHS), svg: svg };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Icons;
+// Sendero del inicio: estado de cada parada y destino de «Seguir» (sin DOM; se prueba en Node).
+var Trail = (function () {
+  "use strict";
+
+  function view(worlds, stars, finished) {
+    var stops = [], cabins = [];
+    worlds.forEach(function (world) {
+      var total = world.stories.length;
+      var done = world.stories.filter(function (s) { return finished && finished[s.id]; }).length;
+      var state = stars < world.unlockStars ? "locked" : done >= total ? "done" : "open";
+      (world.long ? cabins : stops).push({ world: world, state: state, done: done, total: total });
+    });
+    function open(i) { return i.state === "open"; }
+    var target = stops.filter(open)[0] || cabins.filter(open)[0];
+    var next = target ? target.world.id : null;
+    // La mascota va al destino; sin destino, a lo último abierto.
+    var reached = stops.filter(function (i) { return i.state !== "locked"; });
+    var last = reached[reached.length - 1] || cabins[cabins.length - 1] || stops[0];
+    return { stops: stops, cabins: cabins, next: next, at: next || (last ? last.world.id : null) };
+  }
+
+  return { view: view };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = Trail;
 /* ============================================================
    LecturAventura – Lógica de la app
    ------------------------------------------------------------
@@ -5575,6 +5668,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
     var target = document.getElementById(id);
     if (target) target.classList.add("active");
+    document.documentElement.classList.toggle("on-home", id === "screen-home");
+    // Las paradas y las historias quedan bajo el dedo: un segundo toque no debe abrir nada.
+    if (id === "screen-home" || id === "screen-world" || id === "screen-profiles") ignoreTapsUntil = Math.max(ignoreTapsUntil || 0, Date.now() + 400);
     window.scrollTo(0, 0);
   }
 
@@ -5679,50 +5775,96 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
   /* ============================================================
      2) HOME / ABENTEUERKARTE
      ============================================================ */
+  // Paradas en orden: punto (% del mapa), acostada (x, y) y parada (px, py).
+  var STOPS = [
+    { x: 14, y: 82, px: 16, py: 85.5 },
+    { x: 42, y: 68, px: 50, py: 73 },
+    { x: 17, y: 47, px: 18, py: 53 },
+    { x: 46, y: 29, px: 47, py: 33 },
+    { x: 77, y: 14, px: 80, py: 13 }
+  ];
+  var CABINS = [
+    { x: 82, y: 52, px: 83, py: 50 },
+    { x: 82, y: 79, px: 83, py: 75 }
+  ];
+  var CABINS_ALONE = [
+    { x: 30, y: 50, px: 27, py: 50 },
+    { x: 70, y: 50, px: 73, py: 50 }
+  ];
+  function at(p) { return "--x:" + p.x + ";--y:" + p.y + ";--px:" + p.px + ";--py:" + p.py; }
+  function trailSvg(cls, pts) {
+    var d = "M" + pts[0][0] + " " + pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], my = (a[1] + b[1]) / 2;
+      d += " C " + a[0] + " " + my + ", " + b[0] + " " + my + ", " + b[0] + " " + b[1];
+    }
+    return '<svg class="trail ' + cls + '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      ["trail-edge", "trail-road", "trail-steps"].map(function (c) {
+        return '<path class="' + c + '" d="' + d + '" vector-effect="non-scaling-stroke"/>';
+      }).join("") + '</svg>';
+  }
+  function stopLabel(it) {
+    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStars)
+      : fmt(t(it.state === "done" ? "stopDone" : "stopOpen"), ofText(it.done, it.total));
+    return esc(loc(it.world.name) + ": " + status);
+  }
+  function stopInfo(it) {
+    if (it.state === "locked") return Icons.svg("lock") + " " + it.world.unlockStars + " " + Icons.svg("star");
+    return (it.state === "done" ? Icons.svg("check") + " " : "") + it.done + "/" + it.total;
+  }
+  function placeHtml(kind, it, p, v) {
+    var next = v.next;
+    var pet = it.world.id === v.at ? '<span class="map-mascot">' + Mascots.html(state.mascot, "neutral") + '</span>' : "";
+    var cls = kind + " is-" + it.state + (it.world.id === next ? " is-next" : "");
+    var open = '<button class="' + cls + '" style="' + at(p) + '" ' +
+      (it.state === "locked" ? 'data-locked="1"' : 'data-world="' + it.world.id + '"') +
+      ' aria-label="' + stopLabel(it) + '">';
+    var tag = loc(it.world.name) + '<small>' + stopInfo(it) + '</small>';
+    if (kind === "stop")
+      return open + pet + '<span class="disc"><span class="emoji">' + it.world.emoji + '</span></span><span class="tag">' + tag + '</span></button>';
+    return open + pet + '<svg class="roof" viewBox="0 0 170 50" aria-hidden="true" focusable="false"><path d="M4 48 85 4l81 44z"/></svg>' +
+      '<span class="house"><span class="emoji">' + it.world.emoji + '</span>' + tag + '</span></button>';
+  }
+  function homeMapHtml(v) {
+    var alone = !v.stops.length, cabins = alone ? CABINS_ALONE : CABINS, html = "";
+    function spots(items, list) { return items.map(function (it, i) { return list[Math.min(i, list.length - 1)]; }); }
+    var sp = spots(v.stops, STOPS), cp = spots(v.cabins, cabins);
+    if (sp.length > 1) html += trailSvg("trail-land", sp.map(function (p) { return [p.x, p.y]; })) +
+      trailSvg("trail-port", sp.map(function (p) { return [p.px, p.py]; }));
+    v.stops.forEach(function (it, i) { html += placeHtml("stop", it, sp[i], v); });
+    v.cabins.forEach(function (it, i) { html += placeHtml("cabin", it, cp[i], v); });
+    return '<div class="home-map' + (alone ? " no-trail" : "") + '">' + html + '</div>';
+  }
+  function homePanelHtml(v) {
+    var next = v.next && findWorld(v.next);
+    var wk = Math.min(state.week.count, WEEK_GOAL);
+    return '<div class="home-panel">' +
+      '<div class="home-head"><button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
+        '<div class="who">' + (state.name ? fmt(t("greet"), esc(state.name)) : t("hello")) + '<small>' + t("level") + " " + state.level + '</small></div>' +
+        '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button></div>' +
+      '<div class="home-chips">' +
+        '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
+        '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
+        '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span></div>' +
+      '<section class="home-missions"><h2>' + t("missions") + ' ' + Icons.svg("target") + '</h2>' +
+        mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1) +
+        mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct, 3), 3) +
+        mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1) +
+        '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
+        '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
+        '<div class="bar"><span style="width:' + (wk / WEEK_GOAL * 100) + '%"></span></div></div></div></section>' +
+      (next ? '<button class="btn primary follow" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') +
+      '<div class="home-actions">' +
+        '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
+        '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+        (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') +
+        '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
+      '</div></div>';
+  }
   function renderHome() {
     ensureDailyState();
-    var w = $("#screen-home");
-    var html = hudHtml() + '<div class="spacer"></div>';
-
-    // Missions-Box
-    html += '<section><h2 class="plate">' + t("missions") + ' ' + Icons.svg("target") + '</h2>';
-    html += mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1);
-    html += mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct,3), 3);
-    html += mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1);
-    var wk = Math.min(state.week.count, WEEK_GOAL);
-    html += '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
-      '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
-      '<div class="bar"><span style="width:' + (wk/WEEK_GOAL*100) + '%"></span></div></div></div>';
-    html += '</section><div class="spacer"></div>';
-
-    // Welten-Karte
-    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
-      '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
-      '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
-      '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
-      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
-    function worldCard(world) {
-      var unlocked = state.stars >= world.unlockStars;
-      var done = world.stories.filter(function (s) { return state.finished[s.id]; }).length;
-      return '<button class="card' + (unlocked ? "" : " locked") + '" ' +
-        (unlocked ? 'data-world="' + world.id + '"' : 'data-locked="1"') + '>' +
-        (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
-        '<span class="emoji">' + world.emoji + '</span>' +
-        '<h3>' + loc(world.name) + '</h3>' +
-        '<p class="meta">' + loc(world.desc) + '</p>' +
-        '<p class="meta">' + (unlocked
-          ? (Icons.svg("star", t("stars")) + ' ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
-          : fmt(t("unlockAt"), world.unlockStars) + ' ' + Icons.svg("star", t("stars"))) + '</p>' +
-        '</button>';
-    }
-    var shortWorlds = worlds().filter(function (x) { return !x.long; });
-    var longWorlds = worlds().filter(function (x) { return x.long; });
-    html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
-    if (longWorlds.length)
-      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' ' + Icons.svg("book") + '</h2>' +
-        '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
-    html += '</div></section>';
-    w.innerHTML = html;
+    var v = Trail.view(worlds(), state.stars, state.finished);
+    $("#screen-home").innerHTML = '<div class="home">' + homeMapHtml(v) + homePanelHtml(v) + '</div>';
   }
   function mission(ic, label, val, max) {
     var done = val >= max;
@@ -7347,8 +7489,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
       case "mascots": renderMascots(); show("screen-mascots"); ignoreTapsUntil = Date.now() + 400; break;
       case "mascots-back": keepMascot(); break;
       case "close": closeSheet(); break;
-      case "collection": collectionSheet(); break;
-      case "discover": discoverSheet(); break;
+      case "collection": collectionSheet(); ignoreTapsUntil = Date.now() + 400; break;
+      case "discover": discoverSheet(); ignoreTapsUntil = Date.now() + 400; break;
       case "home": closeSheet(); renderHome(); show("screen-home"); break;
       case "world": renderWorld(tg.dataset.world); show("screen-world"); break;
       case "toTasks":
@@ -7413,7 +7555,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Icons;
   });
   document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
   // Overlay-Hintergrund schliesst Sheet
-  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
+  overlay.addEventListener("click", function (e) { if (e.target === overlay && Date.now() >= ignoreTapsUntil) closeSheet(); });
 
   /* ---------- Lookups ---------- */
   function findWorld(id) { return worlds().filter(function (w) { return w.id === id; })[0]; }

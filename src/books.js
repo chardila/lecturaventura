@@ -22,7 +22,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0350/04.jpg",
-        "es": "—Puedes venir a dormir conmigo —dijo Perrito. —Gracias —dijo Ratón.",
+        "es": "«Puedes venir a dormir conmigo», dijo Perrito. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Puppy. \"Thank you,\" said Mouse."
       },
       {
@@ -32,7 +32,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0350/06.jpg",
-        "es": "—Puedes venir a dormir conmigo —dijo Loro. —Gracias —dijo Ratón.",
+        "es": "«Puedes venir a dormir conmigo», dijo Loro. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Parrot. \"Thank you,\" said Mouse."
       },
       {
@@ -42,7 +42,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0350/08.jpg",
-        "es": "—Puedes venir a dormir conmigo —dijo Pez. —Gracias —dijo Ratón.",
+        "es": "«Puedes venir a dormir conmigo», dijo Pez. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Fish. \"Thank you,\" said Mouse."
       },
       {
@@ -311,12 +311,12 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0092/06.jpg",
-        "es": "—Al menos una de ustedes debe ir al reino vecino —ordenó el rey cuando las dos se presentaron—. Quiero que hablen de unos asuntos importantes con el rey de allá, y que vuelvan a contarme lo que piensa.",
+        "es": "«Al menos una de ustedes debe ir al reino vecino», ordenó el rey cuando las dos se presentaron. «Quiero que hablen de unos asuntos importantes con el rey de allá, y que vuelvan a contarme lo que piensa».",
         "en": "\"At least one of you must go to the neighbouring kingdom,\" ordered the king, when the hare and the tortoise had presented themselves. \"I want you to discuss certain important matters with the king there, and come back to me with his thoughts on those matters.\""
       },
       {
         "img": "cuentos/0092/07.jpg",
-        "es": "—¡Ahora vayan! —dijo al despedirlas—. Y ojo: solo tienen un día para cumplir la tarea.",
+        "es": "«¡Ahora vayan!», dijo al despedirlas. «Y ojo: solo tienen un día para cumplir la tarea».",
         "en": "\"Now go!\" he said, as he dismissed them. \"And mind, you only have a day to complete the task.\""
       },
       {
@@ -394,9 +394,9 @@ var BOOKS = [
             "Le contó el camino"
           ],
           "en": [
-            "She carried the hare across the rivers",
-            "She carried the hare over the thorns",
-            "She told the hare the way"
+            "He carried the hare across the rivers",
+            "He carried the hare over the thorns",
+            "He told the hare the way"
           ]
         },
         "answer": 0

@@ -59,21 +59,24 @@ No se guarda modelo de dispositivo ni navegador.
 | `w` | palabras de la frase |
 | `n` | intentos con resultado |
 | `out` | resultado (tabla de abajo) |
-| `src` | `asr` o `button` |
-| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `model` (palabra modelada). La práctica no ofrece texto fácil |
-| `miss` | palabras que se modelaron |
+| `src` | `asr`, `adult` o `button` |
+| `sup` | apoyos usados antes de cerrar la frase: `audio` (oír la frase), `model` (se pidió oír una palabra). La práctica no ofrece texto fácil |
+| `miss` | palabras que se pidió oír |
 | `ms` | tiempo de escucha (§4.5) |
 
-| `out` | Cuándo |
-|---|---|
-| `first` | el reconocedor la aceptó al primer intento |
-| `reread` | la aceptó tras releer |
-| `modeled` | hizo falta modelar palabras |
-| `unknown` | se avanzó con el botón: **no determinado** |
+| `src` | `out` | Cuándo |
+|---|---|---|
+| `asr` | `first` | la app la aceptó al primer intento |
+| `asr` | `reread` | la aceptó tras releer |
+| `adult` | `adult` | se pulsó «✓ Estuvo bien» |
+| `asr` | `doubt` | se siguió después de una duda |
+| `button` | `unknown` | no se oyó nada, o no hay reconocedor: **no determinado** |
 
-Releer **no** es un apoyo ni un fallo: es parte de leer. Se guarda para verlo, no para restar.
+`modeled` solo aparece en datos antiguos (la práctica modelaba palabra por palabra) y cuenta como duda.
 
-El botón «Ya la leímos» no dice quién lo pulsó ni cómo se leyó; por eso es `button` y `unknown`, no «confirmado por un adulto».
+La práctica ya no obliga a releer: la app sugiere y quien lee decide (`docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`). Releer **no** es un apoyo ni un fallo.
+
+El botón «✓ Estuvo bien» no está protegido: la app no sabe quién lo pulsó.
 
 ### 4.3 Evento de pregunta
 
@@ -104,15 +107,13 @@ Incluye la latencia del reconocedor, así que no es tiempo de lectura puro. No s
 
 Todas se calculan desde los eventos, con funciones puras, sin guardar el resultado. Se excluyen las sesiones `void`.
 
-**Frase observada:** `src = asr`. Las demás son no determinadas.
-
-**Frase independiente:** observada, `out` = `first` o `reread`, y `sup` vacío.
+Cada frase cae en un solo grupo: **aceptada por la app**, **confirmada por un adulto** (ambas, sin y con apoyo), **con duda sin revisar** o **sin determinar**.
 
 | Se muestra | Cálculo | Marca |
 |---|---|---|
-| Frases leídas sin apoyo | independientes / observadas | `product-hypothesis` |
-| Continuidad | `first` sin apoyo / observadas | `product-hypothesis` |
-| Palabras que necesitaron modelo | lista de `miss` | `design-choice` |
+| Frases por grupo | recuento de cada uno | `design-choice` |
+| A la primera | `first` sin apoyo / aceptadas sin apoyo | `product-hypothesis` |
+| Palabras con ayuda | lista de `miss` | `design-choice` |
 | Comprensión y vocabulario | `ok` / preguntas con `ok`, separando con y sin apoyo | `design-choice` |
 | Expresión | la observación del adulto, sin convertirla en número | `design-choice` |
 | Textos nuevos | las mismas métricas solo con `first = true` | `product-hypothesis` |

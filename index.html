@@ -318,10 +318,14 @@ p { margin: 0 0 .8em; }
 /* 6. Práctica en voz alta ------------------------------------ */
 .practice-sentence { font-family: var(--font-read); font-size: calc(2rem * var(--read-scale)); line-height: 1.6; text-align: center; margin: 22px 0; }
 .practice-sentence .pw { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 8px; transition: background .15s; }
-.practice-sentence .pw.lit { background: #ffe08a; color: #2a2118; }
-.practice-sentence .pw.ok { color: #1c7a52; }
-.practice-sentence .pw.doubt { background: #ffd9a8; color: #2a2118; }
-[data-theme="dark"] .practice-sentence .pw.ok { color: #7be3b4; }
+.practice-sentence button.pw { font: inherit; color: inherit; line-height: inherit; border: 0; background: transparent; touch-action: manipulation; }
+.practice-sentence button.pw:disabled { color: inherit; opacity: 1; }
+.practice-sentence button.pw.doubt { cursor: pointer; }
+.practice-sentence button.pw.doubt:focus-visible { outline: 3px solid #3aa0ff; outline-offset: 2px; }
+.practice-sentence .pw.lit, .practice-sentence button.pw.lit, .practice-sentence button.pw.lit:disabled { background: #ffe08a; color: #2a2118; }
+.practice-sentence .pw.ok, .practice-sentence button.pw.ok, .practice-sentence button.pw.ok:disabled { color: #1c7a52; }
+.practice-sentence .pw.doubt, .practice-sentence button.pw.doubt, .practice-sentence button.pw.doubt:disabled { background: #ffd9a8; color: #2a2118; }
+[data-theme="dark"] .practice-sentence .pw.ok, [data-theme="dark"] .practice-sentence button.pw.ok:disabled { color: #7be3b4; }
 .practice-msg { text-align: center; min-height: 3rem; font-size: 1.2rem; margin: 8px 0 14px; }
 .practice-big { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0; }
 .practice-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -429,17 +433,20 @@ const UI = {
     storiesLong: "Solo largas",
     viewReport: "Informe",
     readings: "Lecturas",
-    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado.",
+    readingsNote: "Son observaciones, no una evaluación. El reconocimiento de voz no está validado. La app no sabe quién pulsa «✓ Estuvo bien».",
     readingsNone: "Todavía no hay lecturas registradas.",
     readingsNewer: "Estos datos son de una versión más nueva de la app.",
     ofCount: "{x} de {n}",
     noDataShort: "sin datos",
-    aloneSentences: "Frases sin apoyo",
+    sentTotal: "Frases",
+    sentAccepted: "La app las aceptó",
+    sentAdult: "Confirmadas por un adulto",
+    sentDoubt: "Con dudas sin revisar",
     firstTry: "A la primera",
     undetermined: "Sin determinar",
     withoutHelp: "sin ayuda",
     withHelp: "con ayuda",
-    modeledWords: "Palabras que necesitaron modelo",
+    modeledWords: "Palabras con ayuda",
     newTexts: "En textos nuevos",
     weekOfDay: "Semana del",
     modeAloud: "en voz alta",
@@ -470,7 +477,10 @@ const UI = {
     practiceHear: "🔊 Oír la frase",
     practiceListening: "Te escucho…",
     practicePraise: ["¡Muy bien leído!", "¡Qué bien suena!", "¡Excelente lectura!"],
-    practiceReread: "Casi. Mira otra vez las palabras marcadas y léelas despacio.",
+    practiceDoubt: "Mira las palabras marcadas. Tócalas para oírlas, lee otra vez o sigue.",
+    practiceAgain: "🎤 Otra vez",
+    practiceGo: "Seguir ➜",
+    practiceAdultOk: "✓ Estuvo bien",
     practiceModel: "Escucha y repite:",
     practiceNoHear: "No te escuché. Inténtalo otra vez.",
     practiceMicError: "Ahora no puedo escucharte. Puedes seguir leyendo con un adulto.",
@@ -485,9 +495,10 @@ const UI = {
     practiceReviewIntro: "Léelas despacio, por partes y luego completas.",
     practiceReviewDone: "¡Listo! Repasaste tus palabras.",
     practiceReviewBtn: "Repasar palabras",
-    practiceLocked: "Lee bien una historia para abrir la siguiente",
+    practiceLocked: "Termina una historia para abrir la siguiente",
     parentPractice: "Práctica en voz alta",
     parentHelped: "Palabras con ayuda",
+    parentPracticeNote: "Ahora cuenta las palabras que pidió oír; en prácticas anteriores, las que la app marcó. Las dudas y lo confirmado están en «Lecturas».",
     parentLastSessions: "Últimas prácticas",
     chooseStory: "Elige una historia",
     minutes: "min",
@@ -644,17 +655,20 @@ const UI = {
     storiesLong: "Long only",
     viewReport: "Report",
     readings: "Readings",
-    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated.",
+    readingsNote: "These are observations, not an assessment. Voice recognition has not been validated. The app can't tell who taps “✓ That was right”.",
     readingsNone: "No readings recorded yet.",
     readingsNewer: "This data comes from a newer version of the app.",
     ofCount: "{x} of {n}",
     noDataShort: "no data",
-    aloneSentences: "Sentences without support",
+    sentTotal: "Sentences",
+    sentAccepted: "The app accepted",
+    sentAdult: "Confirmed by an adult",
+    sentDoubt: "Doubtful, not reviewed",
     firstTry: "First try",
     undetermined: "Undetermined",
     withoutHelp: "no help",
     withHelp: "with help",
-    modeledWords: "Words that needed modelling",
+    modeledWords: "Words with help",
     newTexts: "In new texts",
     weekOfDay: "Week of",
     modeAloud: "read aloud",
@@ -3834,15 +3848,11 @@ var Practice = (function () {
     return { words: words, allOk: !unheard && words.every(function (w) { return w.ok; }), unheard: unheard };
   }
 
-  function decideNext(attempt, result) {
+  // La app sugiere y quien lee decide: nunca obliga a releer.
+  function decideNext(result) {
     if (result.unheard) return "again";
-    if (result.allOk) return "accept";
-    return attempt <= 1 ? "reread" : "model";
+    return result.allOk ? "accept" : "doubt";
   }
-
-  // Que nadie se quede atascado: un fallo del micrófono ofrece la ayuda del adulto enseguida;
-  // un silencio, al segundo intento seguido.
-  function needsAdultHelp(err, misses) { return err === "other" || misses >= 2; }
 
   // Antes había una sola pausa (`resume`); ahora hay una por historia.
   function migratePauses(p) {
@@ -3892,12 +3902,6 @@ var Practice = (function () {
     return Object.keys(store).sort(function (a, b) {
       return (store[b] - store[a]) || (b.length - a.length);
     }).slice(0, n);
-  }
-
-  // `unverified`: palabras avanzadas con un adulto, sin escucharlas; pesan como las que necesitaron ayuda.
-  function isFluent(helped, words, unverified) {
-    var skipped = unverified || 0, total = words + skipped;
-    return total > 0 && (helped + skipped) / total <= 0.2;
   }
 
   // Cierra una frase: solo la que se escuchó (`heard`) suma palabras y tiempo de lectura.
@@ -3984,7 +3988,6 @@ var Practice = (function () {
     phoneticKey: phoneticKey,
     alignReading: alignReading,
     decideNext: decideNext,
-    needsAdultHelp: needsAdultHelp,
     migratePauses: migratePauses,
     snapshot: snapshot,
     syllabify: syllabify,
@@ -3993,7 +3996,6 @@ var Practice = (function () {
     wordsPerMinute: wordsPerMinute,
     mergeDifficult: mergeDifficult,
     topDifficult: topDifficult,
-    isFluent: isFluent,
     tallySentence: tallySentence,
     orderStoriesByWords: orderStoriesByWords,
     unlockedStoryIds: unlockedStoryIds,
@@ -4568,10 +4570,11 @@ var ReadingLog = (function () {
     return ("0000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
-  function sentenceOutcome(r) {
-    if (r.modeled) return "modeled";
-    if (r.src === "button") return "unknown";
-    return r.attempts <= 1 ? "first" : "reread";
+  // Quién cerró la frase: la app la aceptó, un adulto la confirmó o se siguió sin más.
+  function sentenceOutcome(by, attempts) {
+    if (by === "adult") return { src: "adult", out: "adult" };
+    if (by === "app") return { src: "asr", out: attempts <= 1 ? "first" : "reread" };
+    return attempts > 0 ? { src: "asr", out: "doubt" } : { src: "button", out: "unknown" };
   }
 
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
@@ -4637,7 +4640,8 @@ var ReadingLog = (function () {
   function metrics(log, opts) {
     function pair() { return { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } }; }
     var out = {
-      sentences: { total: 0, observed: 0, undetermined: 0, independent: 0, firstTry: 0 },
+      sentences: { total: 0, accepted: { alone: 0, supported: 0 }, adult: { alone: 0, supported: 0 },
+        doubt: 0, undetermined: 0, firstTry: 0 },
       miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
@@ -4650,11 +4654,13 @@ var ReadingLog = (function () {
         if (u.k === "s") {
           var t = out.sentences;
           t.total++;
-          if (u.src === "asr") t.observed++; else t.undetermined++;
-          if (u.src === "asr" && alone && (u.out === "first" || u.out === "reread")) {
-            t.independent++;
-            if (u.out === "first") t.firstTry++;
-          }
+          var help = alone ? "alone" : "supported";
+          if (u.src === "adult") t.adult[help]++;
+          else if (u.src === "asr" && (u.out === "first" || u.out === "reread")) {
+            t.accepted[help]++;
+            if (alone && u.out === "first") t.firstTry++;
+          } else if (u.src === "asr" && (u.out === "doubt" || u.out === "modeled")) t.doubt++;
+          else t.undetermined++;
           (Array.isArray(u.miss) ? u.miss : []).forEach(function (w) {
             out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
           });
@@ -4704,11 +4710,15 @@ var ReadingLog = (function () {
   function newTrack() { return { sup: [], n: 0, miss: [] }; }
   function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
 
+  function askWord(track, word) {
+    if (track.miss.indexOf(word) < 0) track.miss.push(word);
+    mark(track, "model");
+  }
+
   function sentenceUnit(track, info) {
-    var src = info.heard ? "asr" : "button";
+    var how = sentenceOutcome(info.by, track.n);
     return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
-      out: sentenceOutcome({ src: src, attempts: track.n, modeled: track.miss.length > 0 }),
-      src: src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+      out: how.out, src: how.src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
   }
 
   function questionUnit(track, info) {
@@ -4768,7 +4778,7 @@ var ReadingLog = (function () {
   return {
     summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
-    newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
+    newTrack: newTrack, mark: mark, askWord: askWord, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,
@@ -5395,7 +5405,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     session.si++;
     if (session.si >= session.story.sections.length) { finishSession(); return; }
     session.ti = 0; session.phase = "read";
-    if (session.mode === "practice") { session.sn = 0; session.attempt = 0; loadSents(); renderPracticeSentence(); return; }
+    if (session.mode === "practice") { session.sn = 0; loadSents(); renderPracticeSentence(); return; }
     renderSection();
   }
 
@@ -5542,8 +5552,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
       correct: 0, answered: 0, coins: 0, stars: 0, words: 0,
       easyText: false, elapsed: 0, surpriseUsed: false, timer: null,
-      sents: [], sn: 0, sentDone: 0, attempt: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
-      startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0, modeling: null
+      sents: [], sn: 0, sentDone: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
+      startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0
     };
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
@@ -5573,7 +5583,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
   function renderPracticeSentence() {
     stopPracticeListening();
-    session.misses = 0;
     session.sentClosed = false;
     session.sentMs = 0;
     if (session.sn >= session.sents.length) {
@@ -5581,7 +5590,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       renderTask(); return;
     }
     var sent = session.sents[session.sn], supported = Recognizer.isSupported();
-    var words = sent.split(" ").map(function (wd) { return '<span class="pw">' + wd + '</span>'; }).join(" ");
+    var words = sent.split(" ").map(function (wd) { return '<button type="button" class="pw" disabled>' + wd + '</button>'; }).join(" ");
+    var tried = session.track.n > 0;          // al retomar una frase con duda
     var html = practiceHead() +
       '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
       ' · ' + (session.si + 1) + '/' + session.story.sections.length + '</p>' +
@@ -5591,11 +5601,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       (supported ? '<button class="btn primary big" id="practice-mic" data-act="practice-listen">' + t("practiceRead") + '</button>' : '') +
       '<button class="btn ghost" id="practice-hear" data-act="practice-hear">' + t("practiceHear") + '</button>' +
       '<button class="btn accent hidden" id="practice-next" data-act="practice-next">' + t("next") + ' →</button>' +
-      '<button class="btn ghost' + (supported ? " hidden" : "") + '" id="practice-adult" data-act="practice-adult-next">' + t("practiceAdultNext") + '</button>' +
+      '<button class="btn accent' + (supported && !tried ? " hidden" : "") + '" id="practice-go" data-act="practice-go">' +
+      t(supported ? "practiceGo" : "practiceAdultNext") + '</button>' +
+      (supported ? '<button class="btn ghost' + (tried ? "" : " hidden") + '" id="practice-adult" data-act="practice-adult-next">' + t("practiceAdultOk") + '</button>' : '') +
       '</div></div>';
     $("#screen-session").innerHTML = html;
   }
 
+  var ignoreTapsUntil = 0;
   function stopPracticeListening() {
     if (session && session.rec) { var r = session.rec; session.rec = null; try { r.stop(); } catch (e) {} }
     if (reviewState && reviewState.rec) { var r2 = reviewState.rec; reviewState.rec = null; try { r2.stop(); } catch (e) {} }
@@ -5609,12 +5622,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     if (!was) return;
     var mic = $("#practice-mic"); if (mic) mic.classList.remove("listening");
     setMsg("");
+    if (session && session.mode === "practice" && !session.sentClosed) showChoices();     // ya hubo un intento
   }
   function hearAloud(text) { cancelListening(); speak(text); }
 
   // Ilumina las palabras que ya se han oído mientras la niña lee (resultados parciales)
   function lightWords(interim) {
-    if (!session || session.mode !== "practice" || session.modeling) return;
+    if (!session || session.mode !== "practice") return;
     var r = Practice.alignReading(session.sents[session.sn], interim);
     if (r.unheard) return;
     var last = -1;
@@ -5624,8 +5638,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   }
 
   function practiceListen() {
-    if (!session || session.mode !== "practice" || session.rec) return;      // doble toque
-    if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-adult", false); return; }
+    if (!session || session.mode !== "practice") return;
+    if (session.rec) {                  // un segundo toque deja de escuchar; el doble toque no
+      if (Date.now() - session.listenStart > 1000) { cancelListening(); setMsg(t("practiceNoHear")); }   // ese intento no contó
+      return;
+    }
+    if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }
     stopSpeech();
     var mine = session, heard = "", got = false, err = null;
     mine.listenStart = Date.now();
@@ -5640,22 +5658,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
         if (session !== mine || mine.rec !== rec) return;
         mine.rec = null;
         if (mic) mic.classList.remove("listening");
-        if (err === "not-allowed") { setMsg(t("practiceDenied")); setHidden("#practice-adult", false); return; }
-        if (got && heard.trim()) mine.misses = 0;
-        else if (Practice.needsAdultHelp(err, ++mine.misses)) setHidden("#practice-adult", false);
-        if (!got && err === "other") {          // en el modelado, la palabra sigue a la vista
-          var m = mine.modeling;
-          setMsg(t("practiceMicError") + (m ? '<div class="practice-big">' + m.words[m.i] + '</div>' : ''));
-          return;
-        }
-        if (mine.modeling) onModelResult(got ? heard : "");
-        else onPracticeResult(got ? heard : "");
+        if (err === "not-allowed") { setMsg(t("practiceDenied")); showChoices(); return; }
+        if (!got && err === "other") { setMsg(t("practiceMicError")); showChoices(); return; }
+        onPracticeResult(got ? heard : "");
       }
     });
     mine.rec = rec;
     rec.start();
   }
 
+  function showChoices() { setHidden("#practice-go", false); setHidden("#practice-adult", false); }
+  // Las palabras marcadas se pueden tocar para oírlas.
   function markWords(r) {
     var spans = document.querySelectorAll("#practice-sentence .pw");
     r.words.forEach(function (w, i) {
@@ -5663,84 +5676,59 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       spans[i].classList.remove("lit");
       spans[i].classList.toggle("ok", w.ok);
       spans[i].classList.toggle("doubt", !w.ok);
+      spans[i].disabled = w.ok;
+      if (w.ok) spans[i].removeAttribute("data-act"); else spans[i].setAttribute("data-act", "practice-word");
     });
   }
-  function clearMarks() {
+  function unlight() {
     var spans = document.querySelectorAll("#practice-sentence .pw");
-    for (var i = 0; i < spans.length; i++) spans[i].className = "pw";
+    for (var i = 0; i < spans.length; i++) spans[i].classList.remove("lit");
   }
 
   function onPracticeResult(heardText) {
-    var sent = session.sents[session.sn];
-    var r = Practice.alignReading(sent, heardText);
-    var act = Practice.decideNext(session.attempt + 1, r);
-    if (act === "again") { clearMarks(); setMsg(t("practiceNoHear")); return; }
+    var r = Practice.alignReading(session.sents[session.sn], heardText);
+    var act = Practice.decideNext(r);
+    if (act === "again") { unlight(); setMsg(t("practiceNoHear")); showChoices(); return; }
     session.sentMs += Date.now() - session.listenStart;
     session.track.n++;
+    if (session.track.n > 1) session.rereads++;
     markWords(r);
-    if (act === "accept") { completeSentence(true); return; }
-    if (act === "reread") {
-      session.attempt++; session.rereads++;
-      setMsg(t("practiceReread"));
-      keepPractice();                       // cerrar la app no debe borrar que hubo relectura
-      return;
-    }
-    startModeling(r);
+    if (act === "accept") { completeSentence("app"); return; }
+    setMsg(t("practiceDoubt"));
+    var mic = $("#practice-mic"); if (mic) mic.textContent = t("practiceAgain");
+    showChoices();
+    keepPractice();                         // cerrar la app no debe borrar el intento
   }
 
-  function completeSentence(heard) {
+  function askWord(text) {
+    var word = Practice.cleanWord(text);
+    hearAloud(word);
+    if (session.sentClosed) return;
+    ReadingLog.askWord(session.track, word);
+    keepPractice();
+  }
+
+  // by: "app" la aceptó, "adult" se confirmó con ✓, "next" se siguió sin más.
+  function completeSentence(by) {
+    if (session.sentClosed) return;
     var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
+    var heard = by !== "next";                 // lo seguido con duda no cuenta como leído
     recordUnit(ReadingLog.sentenceUnit(session.track,
-      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, by: by }));
+    session.helped = session.helped.concat(session.track.miss);
     session.track = ReadingLog.newTrack();
     Practice.tallySentence(session, count, heard);
     session.sentDone++;
     session.sentClosed = true;
-    session.modeling = null;
     setMsg('🌟 ' + randomPraise());
-    setHidden("#practice-mic", true); setHidden("#practice-adult", true);
+    setHidden("#practice-mic", true); setHidden("#practice-go", true); setHidden("#practice-adult", true);
     setHidden("#practice-next", false);
     ding(true);
     keepPractice();                         // cada frase cerrada queda guardada
   }
 
-  function startModeling(r) {
-    var words = [];
-    r.words.forEach(function (w) {
-      var c = Practice.cleanWord(w.text);
-      if (!w.ok && c && words.indexOf(c) < 0) words.push(c);
-    });
-    session.modeling = { words: words, i: 0, tries: 0 };
-    session.track.miss = words.slice();
-    ReadingLog.mark(session.track, "model");
-    keepPractice();
-    renderPracticeModel(words, 0);
-  }
-  function renderPracticeModel(words, i) {
-    session.modeling.i = i; session.modeling.tries = 0;
-    cancelListening();
-    setMsg(t("practiceModel") + '<div class="practice-big">' + words[i] + '</div>');
-    setHidden("#practice-adult", false);
-    speak(words[i]);
-  }
-  function onModelResult(heardText) {
-    var m = session.modeling, word = m.words[m.i];
-    if (!heardText.trim()) { setMsg(t("practiceNoHear")); return; }
-    m.tries++;
-    var ok = Practice.alignReading(word, heardText).allOk;
-    if (ok || m.tries >= 2) { modelAdvance(); return; }
-    setMsg(t("practiceModel") + '<div class="practice-big">' + word + '</div>');
-    speak(word);
-  }
-  function modelAdvance() {
-    var m = session.modeling;
-    if (m.i + 1 < m.words.length) { renderPracticeModel(m.words, m.i + 1); return; }
-    session.helped = session.helped.concat(m.words);
-    completeSentence(true);                 // al modelado solo se llega tras escuchar la frase
-  }
-
   function practiceNext() {
-    session.sn++; session.attempt = 0; session.modeling = null; session.sentClosed = false;
+    session.sn++; session.sentClosed = false;
     var lastSection = session.si === session.story.sections.length - 1;
     if (!session.pauseOffered && Practice.shouldOfferPause(Date.now() - session.startedAt) &&
         !(lastSection && session.sn >= session.sents.length)) {
@@ -5779,8 +5767,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     });
     p.sessions = p.sessions.slice(0, 60);
     p.difficult = Practice.mergeDifficult(p.difficult, session.helped);
-    if (Practice.isFluent(session.helped.length, session.words, session.unverified) && p.fluentDone.indexOf(session.story.id) < 0)
-      p.fluentDone.push(session.story.id);
+    if (p.fluentDone.indexOf(session.story.id) < 0) p.fluentDone.push(session.story.id);   // terminar desbloquea
     delete p.resumes[session.story.id];          // las pausas de otras historias se conservan
     session.done = true;
   }
@@ -6152,9 +6139,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
   function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
   function sentenceLines(x) {
-    return readLine(t("aloneSentences"), ofText(x.independent, x.observed)) +
-      readLine(t("firstTry"), ofText(x.firstTry, x.observed)) +
-      (x.undetermined ? readLine(t("undetermined"), x.undetermined) : "");
+    function byHelp(g) { return t("withoutHelp") + " " + g.alone + " \u00b7 " + t("withHelp") + " " + g.supported; }
+    return readLine(t("sentTotal"), x.total) +
+      readLine(t("sentAccepted"), byHelp(x.accepted)) +
+      readLine(t("sentAdult"), byHelp(x.adult)) +
+      readLine(t("sentDoubt"), x.doubt) +
+      readLine(t("undetermined"), x.undetermined) +
+      readLine(t("firstTry"), ofText(x.firstTry, x.accepted.alone));
   }
   function metricLines(m) {
     var html = m.sentences.total ? sentenceLines(m.sentences) : "";
@@ -6290,7 +6281,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       html += '<div class="spacer"></div><h3>\uD83D\uDDE3\uFE0F ' + t("parentPractice") + '</h3>';
       if (!ps.length) html += '<p class="muted">' + t("noData") + '</p>';
       else {
-        html += '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentHelped") + '</strong></div>';
+        html += '<p class="muted">' + t("parentPracticeNote") + '</p>' +
+          '<div class="row"><span>' + t("parentLastSessions") + '</span><strong>' + t("parentHelped") + '</strong></div>';
         ps.slice(0, 8).forEach(function (p) {
           html += '<div class="row"><span>' + p.date + '</span><strong>' + p.helped + '</strong></div>';
         });
@@ -6501,6 +6493,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
      EVENT-DELEGATION (ein Listener fuer Touch/Click)
      ============================================================ */
   document.addEventListener("click", function (e) {
+    if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
     var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset]");
     if (!tg) return;
 
@@ -6575,13 +6568,20 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       case "practice-listen": practiceListen(); break;
       case "practice-hear":
         if (session && session.mode === "practice") {
-          hearAloud(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
-          if (!session.sentClosed && !session.modeling) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
+          hearAloud(session.sents[session.sn]);
+          if (!session.sentClosed) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
         }
         break;
+      case "practice-word": if (session && session.mode === "practice") askWord(tg.textContent); break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
+      case "practice-go":
+        if (session && session.mode === "practice" && !session.sentClosed) {
+          cancelListening(); completeSentence("next");
+          if (Recognizer.isSupported()) { practiceNext(); ignoreTapsUntil = Date.now() + 400; }   // sin reconocedor, «Siguiente» como antes
+        }
+        break;
       case "practice-adult-next":
-        if (session && session.mode === "practice") { cancelListening(); if (session.modeling) modelAdvance(); else completeSentence(false); }
+        if (session && session.mode === "practice") { cancelListening(); completeSentence("adult"); }
         break;
       case "practice-pause-save": savePracticePause(); break;
       case "practice-pause-go": renderPracticeSentence(); break;

@@ -160,3 +160,5 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 `docs/09-events-and-metrics.md` (2.1) está aprobado. Sigue la 2.2: `docs/superpowers/plans/2026-12-22-eventos-de-lectura.md`.
 
 **Cambio de dispositivo (2026-12-22):** la prueba se hará en la tableta Fire HD 10 Kids, no en el iPad. Silk no reconoce voz, así que se prueba Vosk dentro de la página (`spike/vosk`, publicada en `/prueba-voz/`; desechable).
+
+En rama, sin publicar: **práctica sin bloqueos**, entrega 1 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`.

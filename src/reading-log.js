@@ -49,10 +49,11 @@ var ReadingLog = (function () {
     return ("0000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
-  function sentenceOutcome(r) {
-    if (r.modeled) return "modeled";
-    if (r.src === "button") return "unknown";
-    return r.attempts <= 1 ? "first" : "reread";
+  // Quién cerró la frase: la app la aceptó, un adulto la confirmó o se siguió sin más.
+  function sentenceOutcome(by, attempts) {
+    if (by === "adult") return { src: "adult", out: "adult" };
+    if (by === "app") return { src: "asr", out: attempts <= 1 ? "first" : "reread" };
+    return attempts > 0 ? { src: "asr", out: "doubt" } : { src: "button", out: "unknown" };
   }
 
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
@@ -118,7 +119,8 @@ var ReadingLog = (function () {
   function metrics(log, opts) {
     function pair() { return { alone: { ok: 0, n: 0 }, supported: { ok: 0, n: 0 } }; }
     var out = {
-      sentences: { total: 0, observed: 0, undetermined: 0, independent: 0, firstTry: 0 },
+      sentences: { total: 0, accepted: { alone: 0, supported: 0 }, adult: { alone: 0, supported: 0 },
+        doubt: 0, undetermined: 0, firstTry: 0 },
       miss: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
@@ -131,11 +133,13 @@ var ReadingLog = (function () {
         if (u.k === "s") {
           var t = out.sentences;
           t.total++;
-          if (u.src === "asr") t.observed++; else t.undetermined++;
-          if (u.src === "asr" && alone && (u.out === "first" || u.out === "reread")) {
-            t.independent++;
-            if (u.out === "first") t.firstTry++;
-          }
+          var help = alone ? "alone" : "supported";
+          if (u.src === "adult") t.adult[help]++;
+          else if (u.src === "asr" && (u.out === "first" || u.out === "reread")) {
+            t.accepted[help]++;
+            if (alone && u.out === "first") t.firstTry++;
+          } else if (u.src === "asr" && (u.out === "doubt" || u.out === "modeled")) t.doubt++;
+          else t.undetermined++;
           (Array.isArray(u.miss) ? u.miss : []).forEach(function (w) {
             out.miss[w] = (Object.prototype.hasOwnProperty.call(out.miss, w) ? out.miss[w] : 0) + 1;
           });
@@ -185,11 +189,15 @@ var ReadingLog = (function () {
   function newTrack() { return { sup: [], n: 0, miss: [] }; }
   function mark(track, name) { if (track.sup.indexOf(name) < 0) track.sup.push(name); }
 
+  function askWord(track, word) {
+    if (track.miss.indexOf(word) < 0) track.miss.push(word);
+    mark(track, "model");
+  }
+
   function sentenceUnit(track, info) {
-    var src = info.heard ? "asr" : "button";
+    var how = sentenceOutcome(info.by, track.n);
     return { k: "s", sec: info.sec, i: info.i, h: hashText(info.text), w: info.w, n: track.n,
-      out: sentenceOutcome({ src: src, attempts: track.n, modeled: track.miss.length > 0 }),
-      src: src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
+      out: how.out, src: how.src, sup: track.sup.slice(), miss: track.miss.slice(), ms: info.ms };
   }
 
   function questionUnit(track, info) {
@@ -249,7 +257,7 @@ var ReadingLog = (function () {
   return {
     summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
-    newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
+    newTrack: newTrack, mark: mark, askWord: askWord, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
     sentenceOutcome: sentenceOutcome, putUnit: putUnit,

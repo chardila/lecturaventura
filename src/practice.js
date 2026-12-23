@@ -87,15 +87,11 @@ var Practice = (function () {
     return { words: words, allOk: !unheard && words.every(function (w) { return w.ok; }), unheard: unheard };
   }
 
-  function decideNext(attempt, result) {
+  // La app sugiere y quien lee decide: nunca obliga a releer.
+  function decideNext(result) {
     if (result.unheard) return "again";
-    if (result.allOk) return "accept";
-    return attempt <= 1 ? "reread" : "model";
+    return result.allOk ? "accept" : "doubt";
   }
-
-  // Que nadie se quede atascado: un fallo del micrófono ofrece la ayuda del adulto enseguida;
-  // un silencio, al segundo intento seguido.
-  function needsAdultHelp(err, misses) { return err === "other" || misses >= 2; }
 
   // Antes había una sola pausa (`resume`); ahora hay una por historia.
   function migratePauses(p) {
@@ -145,12 +141,6 @@ var Practice = (function () {
     return Object.keys(store).sort(function (a, b) {
       return (store[b] - store[a]) || (b.length - a.length);
     }).slice(0, n);
-  }
-
-  // `unverified`: palabras avanzadas con un adulto, sin escucharlas; pesan como las que necesitaron ayuda.
-  function isFluent(helped, words, unverified) {
-    var skipped = unverified || 0, total = words + skipped;
-    return total > 0 && (helped + skipped) / total <= 0.2;
   }
 
   // Cierra una frase: solo la que se escuchó (`heard`) suma palabras y tiempo de lectura.
@@ -237,7 +227,6 @@ var Practice = (function () {
     phoneticKey: phoneticKey,
     alignReading: alignReading,
     decideNext: decideNext,
-    needsAdultHelp: needsAdultHelp,
     migratePauses: migratePauses,
     snapshot: snapshot,
     syllabify: syllabify,
@@ -246,7 +235,6 @@ var Practice = (function () {
     wordsPerMinute: wordsPerMinute,
     mergeDifficult: mergeDifficult,
     topDifficult: topDifficult,
-    isFluent: isFluent,
     tallySentence: tallySentence,
     orderStoriesByWords: orderStoriesByWords,
     unlockedStoryIds: unlockedStoryIds,

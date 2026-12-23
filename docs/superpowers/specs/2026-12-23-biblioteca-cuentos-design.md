@@ -46,7 +46,7 @@ Ofrecer cuentos escritos e ilustrados por personas, con licencia abierta, en vez
 - Imágenes: https://github.com/global-asp/asp-imagebank (`medium/<id>/NN.jpg`, 546×546).
 - Solo **CC BY**, en el texto y en las imágenes. CC BY-NC queda fuera por simplicidad.
 - CC BY permite traducir y adaptar con crédito, enlace a la licencia, indicación del cambio y sin sugerir que los autores avalan la app.
-- Cada cuento guarda y muestra: título original, autoría, ilustración, enlace a la fuente, licencia y «Traducido y adaptado al español de Colombia».
+- Cada cuento guarda y muestra: título original, **todas las líneas de crédito del archivo fuente** (autoría, ilustración y, si las hay, adaptación o traducción), African Storybook como origen, enlace, licencia y «Traducido y adaptado al español de Colombia». La versión de la licencia se toma de la fuente: el archivo solo dice «CC-BY».
 - El README debe decir que la licencia MIT no cubre estos textos ni imágenes.
 
 ## Primeros 12 cuentos
@@ -58,24 +58,24 @@ Todos CC BY según el archivo del cuento y la tabla de `asp-imagebank`. Leídos 
 | 0350 | A house for mouse | 98 | 11 | un ratón busca casa | sí |
 | 0095 | Zama is great! | 127 | 12 | rutina de la mañana | sí |
 | 0004 | Goat, Dog, and Cow | 148 | 8 | por qué el perro persigue carros | sí |
-| 0089 | Khalai talks to plants | 163 | 8 | una niña y las plantas | sí |
+| 0089 | Khalai talks to plants | 163 | 8 | una niña y las plantas | |
 | 0027 | Decision | 185 | 16 | un pueblo resuelve sus problemas | |
 | 0115 | Elephant and Chameleon | 187 | 8 | fábula: el pequeño gana | |
 | 0111 | Why hippos have no hair | 206 | 8 | por qué el hipopótamo no tiene pelo | |
 | 0141 | Chicken and Millipede | 268 | 12 | competencia y mal perder | |
 | 0074 | The clever little bird | 318 | 12 | elegir un rey de las aves | |
-| 0256 | My first pair of shoes | 318 | 12 | los primeros zapatos | |
+| 0256 | My first pair of shoes | 318 | 12 | los primeros zapatos | sí |
 | 0158 | Hen and Eagle | 390 | 10 | por qué la gallina escarba | |
 | 0110 | A tiny seed (Wangari Maathai) | 412 | 12 | biografía | |
 
-En 0141 la gallina se traga al ciempiés (que sale bien) y en 0158 el águila se lleva un pollito; en 0115 el premio es casarse con la princesa. Quien revisa puede vetarlos.
+En 0111 un conejo manda quemar al hipopótamo por un pisotón y termina contento; en 0141 la gallina se traga al ciempiés (que sale bien) y en 0158 el águila se lleva un pollito; en 0115 el premio es casarse con la princesa. Quien revisa puede vetarlos.
 
 ## Traducción y preguntas
 
 - Se traduce desde el inglés. Se adaptan vocabulario y giros; **se conservan nombres, lugares y cultura**, que las ilustraciones muestran. Frases cortas.
 - 3 preguntas por cuento, de opción múltiple como las actuales, en `es` y `en`: una literal, una de secuencia o causa y una de inferir o vocabulario. Deben responderse con el texto, no con solo mirar las imágenes.
 - Sin versión fácil ni preguntas entre páginas.
-- **Primero 3 cuentos completos (0350, 0004, 0111)** para aprobar el tono; después los otros 9. Nada se publica sin revisión.
+- **Primero 3 cuentos completos (0350, 0004, 0074)** para aprobar el tono; después los otros 9. Nada se publica sin revisión.
 
 ## Pantallas
 
@@ -114,7 +114,6 @@ Tableta acostada                         Parada
 
 ### Lectura
 - Portada, páginas, 3 preguntas, final. Se puede volver a la página anterior.
-- Las palabras de vocabulario se comportan como en las historias actuales.
 - En las preguntas, «volver al texto» deja hojear **todo** el cuento.
 - Sin cronómetro ni comodines, aunque el perfil los tenga activados.
 - Si la imagen no carga, la página se lee igual.
@@ -129,11 +128,11 @@ Tableta acostada                         Parada
 ### Desbloqueo
 - Al empezar hay 4 cuentos abiertos.
 - La **primera vez** que se termina cualquier historia o cuento (sendero, larga, práctica en voz alta o biblioteca), se ofrecen 3 portadas cerradas al azar y se escoge 1. Releer no abre nada.
-- La elección pendiente y sus 3 portadas se guardan: si se cierra la app, sigue esperando en la biblioteca. Si termina otra historia antes de escoger, se acumula otra elección.
+- Se guardan cuántas elecciones hay pendientes y **una sola oferta** de 3 portadas: si se cierra la app, sigue esperando en la biblioteca. La oferta siguiente se sortea al mostrarla.
 - Con menos de 3 cerrados se ofrecen los que queden; con ninguno, no aparece nada.
 - Perfiles que ya tienen historias terminadas empiezan con 4, sin premios retroactivos.
 - Las portadas cerradas se ven en la biblioteca con candado; al tocarlas: «Se abre al terminar una historia».
-- Zona de padres, por perfil: **Abrir todos los cuentos** (apagado). Al apagarlo vuelve a lo ganado, sin cerrar lo que ya se terminó.
+- Zona de padres, por perfil: **Abrir todos los cuentos** (apagado). Encendido, no se acumulan elecciones. Al apagarlo vuelve a lo ganado, sin cerrar lo que ya se terminó.
 - «Borrar progreso» vuelve a los 4 iniciales.
 
 ## Restricciones técnicas
@@ -142,7 +141,7 @@ Tableta acostada                         Parada
 - Los cuentos van **fuera de `CONTENT.worlds`**: dentro aparecerían en el sendero y la práctica en voz alta, y no tienen insignia. Hay que incluirlos a propósito donde se cuentan historias terminadas y donde se generan las voces.
 - Las imágenes son archivos aparte (~5 MB para 12 cuentos), no van dentro de `index.html`. `.github/workflows/pages.yml` debe copiar su carpeta.
 - La imagen de cada página se indica **explícitamente** en los datos: el número de archivos no siempre coincide con el de páginas (suele sobrar uno o dos). Cada cuento se revisa con una hoja de contactos.
-- Voces: un audio por página en `es` y `en`, sin frases ni palabras sueltas.
+- Voces: un audio por página en `es` y `en`, sin frases ni palabras sueltas, salvo la palabra de una pregunta de vocabulario.
 - Sin internet: la descarga de la zona de padres incluye las imágenes junto con las voces, y muestra el peso total.
 - Guardado: campos nuevos en `game` (abiertos, elecciones pendientes) y un ajuste nuevo por perfil. Sin cambiar la versión del formato; exportar e importar siguen igual.
 

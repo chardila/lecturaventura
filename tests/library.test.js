@@ -94,3 +94,12 @@ test("cuentos: el manejador de toques reconoce las portadas", function () {
   var sel = app.match(/var tg = e\.target\.closest\("([^"]+)"\)/)[1];
   ["[data-book]", "[data-locked-book]", "[data-book-pick]"].forEach(function (a) { assert.ok(sel.indexOf(a) >= 0, a); });
 });
+
+test("cuentos: «primera vez» se lee antes de marcar la historia, y el ajuste se guarda", function () {
+  var app = require("fs").readFileSync(require("path").join(__dirname, "../src/app.js"), "utf8");
+  var was = app.indexOf("var wasFinished = !!state.finished[session.story.id];");
+  var mark = app.indexOf("state.finished[session.story.id] = true;");
+  assert.ok(was >= 0 && was < mark);
+  assert.ok(app.indexOf("Shelf.earn(BOOKS, state, state.finished, wasFinished, state.allBooks)") > mark);
+  assert.match(app, /var settings = \{[^}]*allBooks: d\.allBooks/);
+});

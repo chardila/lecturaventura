@@ -712,7 +712,9 @@
     if (book) session.words = storyWordCount(session.story);    // una vez, aunque se haya vuelto atrás
     var opened = Library.openedBy(allWorlds(), state.finished, session.story.id, state.stars);
     var newBadge = !book && !state.badges[session.world.id];
+    var wasFinished = !!state.finished[session.story.id];
     state.finished[session.story.id] = true;
+    Shelf.earn(BOOKS, state, state.finished, wasFinished, state.allBooks);    // releer no abre nada
     ReadingLog.finish(state, session.logId);
     state.stats.sessions++; state.stats.words += session.words;
     state.stats.seconds = (state.stats.seconds || 0) + (session.elapsed || 0);
@@ -728,6 +730,7 @@
 
     if (session.mode === "practice") finishPracticeBookkeeping();
     var newWorlds = opened.filter(findWorld);                 // solo los que este perfil ve
+    var picks = bookOffer();
     save();
 
     // Ergebnis-Screen
@@ -746,10 +749,13 @@
     if (session.mode === "practice") {
       if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
     }
+    html += offerHtml(picks);
     if (book) html += creditsHtml(book);
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
     html += '</div>';
     w.innerHTML = html;
+    loadImages(w);
+    if (picks.length) ignoreTapsUntil = Date.now() + 400;
     show("screen-result");
     confetti();
   }
@@ -788,6 +794,16 @@
       '<h2>' + t("credits") + '</h2>' + creditsHtml(book));
   }
 
+  function bookOffer() { return Shelf.offer(BOOKS, state, state.finished, state.allBooks); }
+  function offerHtml(picks) {
+    if (!picks.length) return "";
+    return '<section class="book-offer"><h2 class="plate">' + t("chooseNext") + '</h2><div class="grid book-picks">' +
+      picks.map(findBook).map(function (b) {
+        return '<button class="card book-card" data-book-pick="' + b.id + '"><img class="cover" alt="" data-src="' + b.cover + '">' +
+          '<h3>' + loc(b.title) + '</h3></button>';
+      }).join("") + '</div></section>';
+  }
+
   function bookCardHtml(book, open) {
     return '<div class="book-item"><button class="card book-card' + (open ? "" : " locked") + '" ' +
       (open ? 'data-book="' + book.id + '"' : 'data-locked-book="1"') + '>' +
@@ -798,10 +814,11 @@
       '</div>';
   }
   function renderBooks() {
-    var open = openBooks();
+    var picks = bookOffer(), open = openBooks();
+    if (picks.length) save();                                  // la oferta se conserva
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">\u2190 ' + t("map") + '</button></div><div class="spacer"></div>' +
-      '<section><h1 class="plate">' + Icons.svg("book") + ' ' + t("books") + '</h1><div class="grid cards">';
+      '<section><h1 class="plate">' + Icons.svg("book") + ' ' + t("books") + '</h1>' + offerHtml(picks) + '<div class="grid cards">';
     BOOKS.forEach(function (b) { html += bookCardHtml(b, open[b.id]); });
     html += '</div></section>';
     $("#screen-world").innerHTML = html;
@@ -1468,7 +1485,7 @@
 
   function newDraft() {
     return { id: null, name: "", lang: state.lang === "en" ? "en" : "es",
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all" };
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false };
   }
   function readDraftName() { var i = $("#profile-name"); if (i && parentDraft) parentDraft.name = i.value; }
 
@@ -1488,6 +1505,7 @@
       '<div class="row"><span>' + t("sound") + '</span>' + seg("sound", [{ v: "on", l: t("on") }, { v: "off", l: t("off") }], d.sound ? "on" : "off") + '</div>' +
       '<div class="row"><span>' + t("timersLabel") + '</span>' + seg("timers", [{ v: "on", l: t("on") }, { v: "off", l: t("off") }], d.timers ? "on" : "off") + '</div>' +
       '<div class="row"><span>' + t("storiesLabel") + '</span>' + seg("stories", [{ v: "all", l: t("storiesAll") }, { v: "short", l: t("storiesShort") }, { v: "long", l: t("storiesLong") }], d.stories) + '</div>' +
+      '<div class="row"><span>' + t("allBooksLabel") + '</span>' + seg("allBooks", [{ v: "on", l: t("on") }, { v: "off", l: t("off") }], d.allBooks ? "on" : "off") + '</div>' +
       '<div class="practice-msg" id="parents-msg" role="status">' + (msg || "") + '</div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="profile-save">' + t("profileSave") + '</button>' +
       '<button class="btn ghost" data-act="profile-cancel">' + t("profileCancel") + '</button></div></div>');
@@ -1496,7 +1514,7 @@
   function saveProfileDraft() {
     readDraftName();
     var d = parentDraft, res;
-    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories };
+    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories, allBooks: d.allBooks };
     if (d.id) res = Profiles.updateProfile(store, d.id, settings);
     else {
       res = Profiles.addProfile(store, { name: d.name, lang: d.lang });
@@ -1533,7 +1551,7 @@
       var p = Profiles.findProfile(store, tg.dataset.id);
       if (!p) return true;
       parentDraft = { id: p.id, name: p.name, lang: p.lang, theme: p.theme,
-        readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories };
+        readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories, allBooks: p.allBooks };
       renderProfileForm(); return true;
     }
     if (act === "parents-report") {
@@ -1953,7 +1971,7 @@
     if (tg.dataset.pset) {
       if (!parentUnlocked || !parentDraft) return;
       readDraftName();
-      parentDraft[tg.dataset.pset] = (tg.dataset.pset === "sound" || tg.dataset.pset === "timers") ? tg.dataset.val === "on" : tg.dataset.val;
+      parentDraft[tg.dataset.pset] = (["sound", "timers", "allBooks"].indexOf(tg.dataset.pset) >= 0) ? tg.dataset.val === "on" : tg.dataset.val;
       renderProfileForm();
       return;
     }
@@ -1975,6 +1993,10 @@
     if (tg.dataset.locked) { toast(fmt(t("locked"), tg.dataset.locked), "lock"); return; }
     if (tg.dataset.lockedStory) { toast(t("seriesLocked"), "lock"); return; }
     if (tg.dataset.lockedBook) { toast(t("bookLocked"), "lock"); return; }
+    if (tg.dataset.bookPick) {
+      if (Shelf.choose(state, tg.dataset.bookPick)) { save(); renderBooks(); show("screen-world"); }
+      return;
+    }
     if (tg.dataset.book) { startSession(tg.dataset.book, "standard"); return; }
     if (tg.dataset.world && !tg.dataset.act) { renderWorld(tg.dataset.world); show("screen-world"); return; }
     if (tg.dataset.story) { closeSheet(); startSession(tg.dataset.story, "standard"); return; }

@@ -184,6 +184,11 @@ section > h2.plate { margin-bottom: 14px; }
 
 /* 4. Komponenten ------------------------------------------ */
 
+.ui-ic { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ic-star, .ic-coin { fill: var(--c-gold); }
+.btn .ui-ic { margin-right: .25em; }
+.big-ic .ui-ic { width: 1em; height: 1em; }
+
 /* Nunito: controles y títulos; lo que se lee conserva su letra */
 .btn, h1, .sheet > h2, section > h2, .sec-head h2, .plate, .chip, .eyebrow, .hud .who, .seg button, .toast {
   font-family: var(--font-ui);
@@ -494,7 +499,7 @@ const UI = {
     map: "Mapa de aventuras",
     chooseWorld: "Elige tu mundo",
     locked: "Aún bloqueado",
-    unlockAt: "Se abre con {n} ⭐",
+    unlockAt: "Se abre con {n}",
     longStories: "Historias largas",
     seriesLocked: "Termina la historia anterior para abrir esta",
     stories: "Historias",
@@ -615,7 +620,7 @@ const UI = {
     hint: "Pista",
     easierText: "Texto más fácil",
     normalText: "Texto normal",
-    easyOn: "🪶 Versión más fácil",
+    easyOn: "Versión más fácil",
     timeUp: "¡Casi se acaba el tiempo! Termina de leer y sigue.",
     correct: [
       "¡Muy bien hecho! 🌟",
@@ -733,7 +738,7 @@ const UI = {
     map: "Adventure map",
     chooseWorld: "Choose your world",
     locked: "Still locked",
-    unlockAt: "Unlocks at {n} ⭐",
+    unlockAt: "Unlocks at {n}",
     longStories: "Long stories",
     seriesLocked: "Finish the previous story to open this one",
     stories: "Stories",
@@ -821,7 +826,7 @@ const UI = {
     hint: "Hint",
     easierText: "Easier text",
     normalText: "Normal text",
-    easyOn: "🪶 Easier version",
+    easyOn: "Easier version",
     timeUp: "Almost out of time! Finish reading and tap on.",
     correct: [
       "Great job! 🌟",
@@ -5225,6 +5230,65 @@ var ReadingLog = (function () {
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog;
+// Iconos propios de la interfaz como texto SVG (sin DOM; se prueba en Node).
+var Icons = (function () {
+  function p(d) { return '<path d="' + d + '"/>'; }
+  function c(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+  function box(x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/>'; }
+  var STAR = "M12 3l2.7 5.6 6 .8-4.4 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.3 9.4l6-.8z";
+  var PATHS = {
+    close: p("M6 6l12 12M18 6L6 18"),
+    lock: box(5, 11, 14, 9, 2) + p("M8 11V8a4 4 0 018 0v3"),
+    unlock: box(5, 11, 14, 9, 2) + p("M8 11V8a4 4 0 017.5-2"),
+    warning: p("M12 3L2.5 20h19zM12 10v4M12 17v.5"),
+    plus: p("M12 5v14M5 12h14"),
+    users: c(9, 8, 3) + p("M3 20c0-4 2.500-6 6-6s6 2 6 6") + p("M16 5a3 3 0 010 6M18 14c2 .800 3 2.800 3 6"),
+    "user-report": c(9, 8, 3) + p("M3 20c0-4 2.500-6 6-6 1 0 2 .200 3 .600") + p("M15 20v-3M18 20v-6M21 20v-4"),
+    star: p(STAR),
+    "star-empty": p(STAR),
+    coin: c(12, 12, 9) + c(12, 12, 4),
+    flame: p("M12 3c1 4 6 5 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 1 1 2 1 3 2-2 2-5 2-8z"),
+    target: c(12, 12, 9) + c(12, 12, 5) + c(12, 12, 1),
+    book: p("M12 6c-2-2-5-2-9-1v13c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zv13"),
+    check: p("M5 13l4 4L19 7"),
+    trophy: p("M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 1.500 4 4 4M16 6h4c0 3-1.500 4-4 4M12 13v4M8 20h8M9 20c0-2 1-3 3-3s3 1 3 3"),
+    calendar: box(4, 5, 16, 15, 2) + p("M4 10h16M8 3v4M16 3v4"),
+    map: p("M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"),
+    compass: c(12, 12, 9) + p("M15.500 8.500l-2 5-5 2 2-5z"),
+    album: box(5, 3, 14, 18, 2) + p("M9 3v8l2.500-2 2.500 2V3"),
+    mic: box(9, 3, 6, 11, 3) + p("M5 11a7 7 0 0014 0M12 18v3M9 21h6"),
+    voice: c(8, 8, 3) + p("M3 20c0-4 2-6 5-6s5 2 5 6") + p("M15 7a5 5 0 010 6M18 5a8 8 0 010 10"),
+    speaker: p("M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"),
+    feather: p("M5 19c0-9 6-15 15-15-1 9-6 13-12 13M5 19l8-8"),
+    hourglass: p("M7 3h10M7 21h10M8 3c0 5 4 6 4 9s-4 4-4 9M16 3c0 5-4 6-4 9s4 4 4 9"),
+    stopwatch: c(12, 13, 8) + p("M12 13V9M10 2h4M18 6l1.500-1.500"),
+    bulb: p("M9 17h6M10 21h4M12 3a6 6 0 00-3 11c.500.500 1 1 1 2h4c0-1 .500-1.500 1-2a6 6 0 00-3-11z"),
+    question: p("M9 9a3 3 0 115 2c-1.500 1-2 1.500-2 3M12 18v.5"),
+    crystal: c(12, 10, 7) + p("M7 20h10M9 17l-2 3M15 17l2 3"),
+    chat: p("M4 5h16v11h-9l-5 4v-4H4z"),
+    letters: p("M3 17l4-10 4 10M4.500 13.500h5M14 7v10h3a2.500 2.500 0 000-5h-3h2.500a2.500 2.500 0 000-5z"),
+    puzzle: p("M5 8h4a2.500 2.500 0 115 0h4v4a2.500 2.500 0 110 5v3H5z"),
+    image: box(3, 5, 18, 14, 2) + c(9, 10, 1.5) + p("M4 18l5-5 4 4 3-3 4 4"),
+    link: p("M10 14a4 4 0 005.500 0l3-3a4 4 0 00-5.500-5.500l-1 1M14 10a4 4 0 00-5.500 0l-3 3A4 4 0 0011 18.500l1-1"),
+    search: c(10.5, 10.5, 6.5) + p("M15.500 15.500L21 21"),
+    detector: p("M6 3l5 12M4 4l4-1.500") + '<ellipse cx="13" cy="18" rx="6" ry="3"/>' + p("M19 9a4 4 0 012 4M16 11a2 2 0 011 2"),
+    chart: p("M4 4v16h16M8 16v-4M12 16V8M16 16v-6"),
+    ear: p("M7 9a5 5 0 0110 0c0 4-4 4-4 8a3 3 0 01-5 2M10 9a2 2 0 014 0"),
+    refresh: p("M20 11a8 8 0 00-14-5L4 8M4 3v5h5M4 13a8 8 0 0014 5l2-2M20 21v-5h-5"),
+    party: p("M4 20l5-12 7 7zM14 4v3M19 6l-2 2M20 12h-3"),
+    note: box(5, 3, 14, 18, 2) + p("M8 8h8M8 12h8M8 16h5")
+  };
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; });
+  }
+  function svg(name, label) {
+    if (!Object.prototype.hasOwnProperty.call(PATHS, name)) throw new Error("icono desconocido: " + name);
+    return '<svg class="ui-ic ic-' + name + '" viewBox="0 0 24 24" ' +
+      (label ? 'role="img" aria-label="' + esc(label) + '"' : 'aria-hidden="true"') + '>' + PATHS[name] + '</svg>';
+  }
+  return { NAMES: Object.keys(PATHS), svg: svg };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Icons;
 /* ============================================================
    LecturAventura – Lógica de la app
    ------------------------------------------------------------
@@ -5387,10 +5451,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       '<div class="avatar">' + (state.avatar || "\uD83E\uDDD2") + '</div>' +
       '<div class="who">' + (state.name ? esc(state.name) : t("hello")) +
         '<small>' + t("level") + " " + state.level + '</small></div>' +
-      '<span class="chip gold"><span class="ic">\u2b50</span>' + state.stars + '</span>' +
-      '<span class="chip"><span class="ic">\uD83E\uDE99</span>' + state.coins + '</span>' +
-      '<span class="chip" title="' + t("streak") + '"><span class="ic">\uD83D\uDD25</span>' + state.streak + '</span>' +
-      '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">\uD83D\uDC65</button>' +
+      '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
+      '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
+      '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span>' +
+      '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button>' +
       '</div>';
   }
 
@@ -5399,7 +5463,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
      ============================================================ */
   function renderProfiles() {
     var html = '<div class="center-col" style="padding-top:5vh;text-align:center">' +
-      '<div style="font-size:4rem">\uD83D\uDCDA\u2728</div><h1 class="plate">' + t("whoPlays") + '</h1>';
+      '<div class="plate" style="font-size:3.4rem">' + Icons.svg("book") + '</div><br><h1 class="plate">' + t("whoPlays") + '</h1>';
     if (!store.profiles.length) html += '<p class="muted plate">' + t("noProfiles") + '</p>';
     else {
       html += '<div class="grid cards profile-grid">';
@@ -5409,8 +5473,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       });
       html += '</div>';
     }
-    if (dataWarnings().length) html += '<p class="data-warning" role="alert">⚠️ ' + t("dataAskAdult") + '</p>';
-    html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">\uD83D\uDD12 ' + t("parentZone") + '</button>' +
+    if (dataWarnings().length) html += '<p class="data-warning" role="alert">' + Icons.svg("warning") + ' ' + t("dataAskAdult") + '</p>';
+    html += '<div class="spacer"></div><button class="btn ghost" data-act="parents">' + Icons.svg("lock") + ' ' + t("parentZone") + '</button>' +
       '<div><p class="muted plate" style="font-size:.85rem;margin-top:14px">' + t("storageNote") + '</p></div></div>';
     $("#screen-profiles").innerHTML = html;
   }
@@ -5441,47 +5505,47 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var html = hudHtml() + '<div class="spacer"></div>';
 
     // Missions-Box
-    html += '<section><h2 class="plate">' + t("missions") + ' \uD83C\uDFAF</h2>';
-    html += mission("\uD83D\uDCD6", t("missionRead"), state.mission.read ? 1 : 0, 1);
-    html += mission("\u2705", t("missionCorrect"), Math.min(state.mission.correct,3), 3);
-    html += mission("\uD83C\uDFC6", t("missionFinish"), state.mission.finished ? 1 : 0, 1);
+    html += '<section><h2 class="plate">' + t("missions") + ' ' + Icons.svg("target") + '</h2>';
+    html += mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1);
+    html += mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct,3), 3);
+    html += mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1);
     var wk = Math.min(state.week.count, WEEK_GOAL);
-    html += '<div class="mission"><span class="big-ic">\uD83D\uDCC5</span><div style="flex:1">' +
+    html += '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
       '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
       '<div class="bar"><span style="width:' + (wk/WEEK_GOAL*100) + '%"></span></div></div></div>';
     html += '</section><div class="spacer"></div>';
 
     // Welten-Karte
-    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' \uD83D\uDDFA\ufe0f</h2>' +
-      '<button class="btn ghost" data-act="discover">\uD83D\uDD2D ' + t("discover") + '</button>' +
-      '<button class="btn ghost" data-act="collection">\uD83D\uDCD5 ' + t("collection") + '</button>' +
-      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">\uD83D\uDDE3\uFE0F ' + t("practiceTitle") + '</button>' : '') + '</div>';
+    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
+      '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
+      '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
     function worldCard(world) {
       var unlocked = state.stars >= world.unlockStars;
       var done = world.stories.filter(function (s) { return state.finished[s.id]; }).length;
       return '<button class="card' + (unlocked ? "" : " locked") + '" ' +
         (unlocked ? 'data-world="' + world.id + '"' : 'data-locked="1"') + '>' +
-        (unlocked ? "" : '<span class="lock">\uD83D\uDD12</span>') +
+        (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + world.emoji + '</span>' +
         '<h3>' + loc(world.name) + '</h3>' +
         '<p class="meta">' + loc(world.desc) + '</p>' +
         '<p class="meta">' + (unlocked
-          ? ('\u2b50 ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
-          : fmt(t("unlockAt"), world.unlockStars)) + '</p>' +
+          ? (Icons.svg("star", t("stars")) + ' ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
+          : fmt(t("unlockAt"), world.unlockStars) + ' ' + Icons.svg("star", t("stars"))) + '</p>' +
         '</button>';
     }
     var shortWorlds = worlds().filter(function (x) { return !x.long; });
     var longWorlds = worlds().filter(function (x) { return x.long; });
     html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
     if (longWorlds.length)
-      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' \uD83D\uDCD6</h2>' +
+      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' ' + Icons.svg("book") + '</h2>' +
         '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
     html += '</div></section>';
     w.innerHTML = html;
   }
   function mission(ic, label, val, max) {
     var done = val >= max;
-    return '<div class="mission' + (done ? " done" : "") + '"><span class="big-ic">' + (done ? "\u2705" : ic) + '</span>' +
+    return '<div class="mission' + (done ? " done" : "") + '"><span class="big-ic">' + (done ? Icons.svg("check") : ic) + '</span>' +
       '<div style="flex:1"><strong>' + label + '</strong>' +
       '<div class="bar"><span style="width:' + (val/max*100) + '%"></span></div></div></div>';
   }
@@ -5502,11 +5566,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       var open = Library.isStoryOpen(world, idx, state.finished);
       html += '<button class="card' + (open ? "" : " locked") + '" ' +
         (open ? 'data-story="' + story.id + '"' : 'data-locked-story="1"') + '>' +
-        (open ? "" : '<span class="lock">\uD83D\uDD12</span>') +
+        (open ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
         '<span class="emoji">' + world.emoji + '</span>' +
-        '<h3>' + loc(story.title) + (fin ? ' \u2b50' : '') + '</h3>' +
+        '<h3>' + loc(story.title) + (fin ? ' ' + Icons.svg("star", t("stars")) : '') + '</h3>' +
         '<p class="meta">' + loc(story.intro) + '</p>' +
-        '<p class="meta">\u23f1\ufe0f ' + t("readTime") + ': ~' + mins + ' ' + t("minutes") +
+        '<p class="meta">' + Icons.svg("stopwatch") + ' ' + t("readTime") + ': ~' + mins + ' ' + t("minutes") +
         ' \u00b7 ' + difficultyDots(story.level) + '</p></button>';
     });
     html += '</div></section>';
@@ -5581,7 +5645,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
   function timerHtml() {                    // en la práctica en voz alta no hay cronómetro visible
     return session && (session.mode === "practice" || state.timers === false) ? "" :
-      '<div class="timer" id="timer"><span>\u23f1\ufe0f</span><span class="ring">0:00</span></div>';
+      '<div class="timer" id="timer"><span>' + Icons.svg("stopwatch") + '</span><span class="ring">0:00</span></div>';
   }
 
   function startTimer() {
@@ -5615,7 +5679,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
       timerHtml() +
       '</div>';
@@ -5623,16 +5687,16 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     // Lese-Karte mit anklickbaren Vokabeln
     html += '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
       ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
-      (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + t("easyOn") + '</span></div>' : '') +
+      (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + Icons.svg("feather") + ' ' + t("easyOn") + '</span></div>' : '') +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div>';
 
     // Aktionsleiste: Vorlesen (nur Helfer-Modus dauerhaft sichtbar), Zeitjoker, Weiter
     html += '<div class="btn-row" style="margin-top:18px">';
-    html += '<button class="btn ghost" data-act="speak">\uD83D\uDD0A ' + t("readAloud") + '</button>';
+    html += '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
     if (sec.easy)
-      html += '<button class="btn ghost" data-act="toggleEasy">\uD83E\uDEB6 ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
+      html += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
     if (state.timers !== false)
-      html += '<button class="btn ghost" data-act="joker">\u23f3 ' + t("timeJoker") +
+      html += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
         (jokerLabel ? ' (' + jokerLabel + ')' : '') + '</button>';
     html += '<button class="btn primary" style="margin-left:auto" data-act="toTasks">' + t("next") + ' \u2192</button>';
     html += '</div></div>';
@@ -5654,7 +5718,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
-    return '<details class="text-peek" data-sup="text"><summary>\uD83D\uDCD6 ' + t("backToText") + '</summary>' +
+    return '<details class="text-peek" data-sup="text"><summary>' + Icons.svg("book") + ' ' + t("backToText") + '</summary>' +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
   }
 
@@ -5671,14 +5735,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar"><span style="width:' + (((session.si + (session.ti+1)/(tasks.length+1)) / total) * 100) + '%"></span></div>' +
       timerHtml() +
       '</div>';
 
     html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>\uD83D\uDCA1 ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
@@ -5698,18 +5762,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
   function taskBadge(type) {
     var map = {
-      quiz: "\u2753 " + (state.lang==="en"?"Understand":"Comprender"),
-      predict: "\uD83D\uDD2E " + (state.lang==="en"?"Predict":"Adivinar"),
-      vocab: "\uD83D\uDCAC " + (state.lang==="en"?"Word":"Vocabulario"),
-      missing: "\uD83D\uDD24 " + (state.lang==="en"?"Missing letter":"Letra que falta"),
-      syllable: "\uD83E\uDDE9 " + (state.lang==="en"?"Syllables":"Sílabas"),
-      wordimage: "\uD83D\uDDBC\ufe0f " + (state.lang==="en"?"Word & picture":"Palabra e imagen"),
-      sentence: "\uD83D\uDD17 " + (state.lang==="en"?"Sentence":"Ordenar"),
-      spellfix: "\uD83D\uDD0E " + (state.lang==="en"?"Find mistake":"Encuentra el error"),
-      retell: "\uD83D\uDDE3\ufe0f " + (state.lang==="en"?"Retell":"Cuéntalo"),
-      detector: "\uD83D\uDD0D " + (state.lang==="en"?"Metal detector":"Detector de metales")
+      quiz: Icons.svg("question") + " " + (state.lang==="en"?"Understand":"Comprender"),
+      predict: Icons.svg("crystal") + " " + (state.lang==="en"?"Predict":"Adivinar"),
+      vocab: Icons.svg("chat") + " " + (state.lang==="en"?"Word":"Vocabulario"),
+      missing: Icons.svg("letters") + " " + (state.lang==="en"?"Missing letter":"Letra que falta"),
+      syllable: Icons.svg("puzzle") + " " + (state.lang==="en"?"Syllables":"Sílabas"),
+      wordimage: Icons.svg("image") + " " + (state.lang==="en"?"Word & picture":"Palabra e imagen"),
+      sentence: Icons.svg("link") + " " + (state.lang==="en"?"Sentence":"Ordenar"),
+      spellfix: Icons.svg("search") + " " + (state.lang==="en"?"Find mistake":"Encuentra el error"),
+      retell: Icons.svg("voice") + " " + (state.lang==="en"?"Retell":"Cuéntalo"),
+      detector: Icons.svg("detector") + " " + (state.lang==="en"?"Metal detector":"Detector de metales")
     };
-    return map[type] || "\u2753";
+    return map[type] || Icons.svg("question");
   }
 
   /* ---------- Metalldetektor-Suche (Touch, mit Signal-Feedback) ---------- */
@@ -5719,7 +5783,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
     var w = $("#screen-session");
     var total = session.story.sections.length;
     var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit">\u2715</button>' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar"><span style="width:' + (((session.si + (session.ti + 1) / (tasks.length + 1)) / total) * 100) + '%"></span></div>' +
       timerHtml() +
       '</div>';
@@ -5886,29 +5950,29 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
 
     // Ergebnis-Screen
     var w = $("#screen-result");
-    var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? "\u2b50" : "\u2606";
+    var starRow = ""; for (var i=1;i<=3;i++) starRow += i <= (rate>=0.9?3:rate>=0.6?2:1) ? Icons.svg("star") : Icons.svg("star-empty");
     var html = '<div class="center-col panel" style="text-align:center;margin-top:4vh">' +
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       '<h1>' + t("sessionDone") + '</h1>' +
-      '<div class="stars">' + starRow + '</div>' +
+      '<div class="stars" role="img" aria-label="' + (rate>=0.9?3:rate>=0.6?2:1) + '/3 ' + t("stars") + '">' + starRow + '</div>' +
       '<p class="muted">' + t("earned") + ':</p>' +
       '<div class="btn-row" style="justify-content:center">' +
-        '<span class="chip gold">\u2b50 +' + earnedStars + '</span>' +
-        '<span class="chip">\uD83E\uDE99 +' + session.coins + '</span>' +
-        '<span class="chip">\u2705 ' + session.correct + '/' + session.answered + '</span>' +
+        '<span class="chip gold">' + Icons.svg("star", t("stars")) + ' +' + earnedStars + '</span>' +
+        '<span class="chip">' + Icons.svg("coin", t("coins")) + ' +' + session.coins + '</span>' +
+        '<span class="chip">' + Icons.svg("check") + ' ' + session.correct + '/' + session.answered + '</span>' +
       '</div>';
     if (firstTime) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
-    if (leveledUp) html += '<p class="eyebrow pulse">\uD83C\uDF89 ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
+    if (leveledUp) html += '<p class="eyebrow pulse">' + Icons.svg("party") + ' ' + t("newLevel") + ' \u2013 ' + t("level") + ' ' + state.level + '</p>';
     newWorlds.forEach(function (id) {
       var nw = findWorld(id);
-      html += '<p class="eyebrow pulse">\uD83D\uDDFA\ufe0f ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
+      html += '<p class="eyebrow pulse">' + Icons.svg("map") + ' ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
     if (session.mode === "practice") {
-      if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">\uD83D\uDD0A ' + t("practiceReviewBtn") + '</button>';
+      if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
     }
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
-    html += '<p class="muted" style="margin-top:14px">\uD83D\uDD25 ' + t("streak") + ': ' + state.streak + '</p>';
+    html += '<p class="muted" style="margin-top:14px">' + Icons.svg("flame") + ' ' + t("streak") + ': ' + state.streak + '</p>';
     html += '</div>';
     w.innerHTML = html;
     show("screen-result");

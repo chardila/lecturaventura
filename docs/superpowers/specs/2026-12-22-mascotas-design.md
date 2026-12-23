@@ -1,6 +1,6 @@
 # Mascotas en lugar de los avatares
 
-**Estado:** BORRADOR, pendiente de aprobación · **Fecha:** 2026-12-22 · **Etiqueta:** `diseño`
+**Estado:** APROBADO (2026-12-22) · **Fecha:** 2026-12-22 · **Etiqueta:** `diseño`
 
 ## Intención
 

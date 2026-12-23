@@ -204,7 +204,7 @@ var VoskModel = (function () {
           if (!m.result) { fail("load"); return; }
           clearTimeout(timer); job.fail = null; resolve(model);
         });
-        model.on("error", function () { fail("error"); });
+        model.on("error", function () { if (job.fail) fail("error"); });   // tras cargar, los errores son del reconocedor
       });
     });
   }

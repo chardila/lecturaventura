@@ -35,6 +35,7 @@ function fakeBrowser() {
     this.terminate = function () { self.terminated++; };
     this.on = function (ev, fn) { on[ev] = fn; };
     this.loaded = function () { on.load({ result: true }); };
+    this.errors = function () { on.error({ error: "recognizer" }); };
     w.models.push(this);
   }
   global.window = { WebAssembly: {}, indexedDB: idb, Vosk: { Model: Model } };
@@ -79,4 +80,12 @@ test("isInstalled no se queda esperando si la base está bloqueada", async funct
   t.mock.timers.tick(3000);
   await new Promise(function (r) { setImmediate(r); });
   assert.equal(result, false);
+});
+
+test("un error posterior a la carga no mata el modelo en uso", async function () {
+  var w = fakeBrowser();
+  var first = VoskModel.load(); await until(function () { return w.models.length === 1; }); w.models[0].loaded(); await first;
+  w.models[0].errors();
+  assert.equal(w.models[0].discarded, 0);
+  await VoskModel.remove();
 });

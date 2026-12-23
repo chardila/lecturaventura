@@ -161,4 +161,4 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 
 **Cambio de dispositivo (2026-12-22):** el dispositivo objetivo es la tableta Fire HD 10 Kids, no el iPad. Silk no reconoce voz, así que se usa Vosk dentro de la página (`docs/10-adr-reconocimiento.md`).
 
-Publicada: **práctica sin bloqueos**, entrega 1 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`. En rama, sin publicar: entrega 2, reconocimiento en la tableta. Falta probarla en la tableta.
+Publicada: **práctica sin bloqueos**, entrega 1 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`. Entrega 2, reconocimiento en la tableta: falta probarla en la tableta.

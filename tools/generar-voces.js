@@ -59,13 +59,16 @@ function readRecord() {
   catch (e) { if (e.code === "ENOENT") return {}; throw e; }
 }
 
+var MUSIC = require("./generar-musica.js").OUT;
+
 function writeManifest() {
   var books = require("../src/books.js"), record = readRecord();
   var manifest = buildManifest(allClips(books), sizeOf, bookImages(books), {
     versionOf: function (c) {                 // solo si el archivo sigue siendo el narrado
       var sha = record[c.key] && shaOf(Voice.clipUrl(c.lang, c.key));
       return sha && sha === record[c.key].sha ? sha : undefined;
-    }
+    },
+    music: [MUSIC + "?v=" + shaOf(MUSIC)]
   });
   fs.writeFileSync(abs("audio/manifest.json"), JSON.stringify(manifest));
   return manifest;

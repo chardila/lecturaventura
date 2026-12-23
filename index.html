@@ -398,6 +398,31 @@ section > h2.plate { margin-bottom: 14px; }
   .lesson-actions .btn.primary { margin-left: 0; }
 }
 
+/* Cuentos ilustrados. Teléfono: la página se desplaza; tableta: todo a la vista. */
+.book-item { display: flex; flex-direction: column; gap: 8px; }
+.book-card { flex: 1; }
+.book-card .cover { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 12px; display: block; margin-bottom: 8px; }
+.credits { font-size: .85rem; color: var(--c-ink-soft); overflow-wrap: anywhere; margin-top: 14px; }
+.credits p { margin: 4px 0; }
+.book { display: flex; flex-direction: column; gap: 14px; }
+.book-head { display: flex; align-items: center; gap: 12px; }
+.book-head .bar { flex: 1; }
+.book-count { font-weight: 800; }
+.book-art img { width: 100%; height: 100%; max-height: 50vh; object-fit: contain; display: block; }
+.book .lesson-body { position: relative; padding: 0; }
+.book-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.book-actions .btn.primary { margin-left: auto; }
+@media (min-width: 600px) and (min-height: 520px) {
+  .in-lesson .book { height: calc(100vh - 28px); height: calc(100dvh - 28px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr) auto; }
+  .book-art { min-height: 0; }
+  .book-art img { max-height: none; }
+  .book .lesson-body { min-height: 0; display: flex; flex-direction: column; }
+}
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
+  .in-lesson .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .book-head, .book-actions { grid-column: 1 / -1; }
+}
+
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }
 .bar > span { display: block; height: 100%; background: var(--c-primary); width: 0; transition: width .4s ease; }
@@ -726,6 +751,10 @@ const UI = {
     confirmDelete: "¿Eliminar a {name} y todo su progreso?",
     confirmResetProgress: "¿Borrar el progreso de {name}? Se conservan sus ajustes.",
     confirmResetAll: "¿Borrar todos los jugadores y todo el progreso? No se puede deshacer.",
+    books: "Cuentos",
+    bookLocked: "Se abre al terminar una historia",
+    pageBack: "Atrás",
+    credits: "Créditos",
     practiceTitle: "Práctica en voz alta",
     practiceIntro: "Lee en voz alta, frase por frase. ¡Yo te escucho!",
     practiceRead: "Leer",
@@ -897,6 +926,10 @@ const UI = {
     longStories: "Long stories",
     seriesLocked: "Finish the previous story to open this one",
     stories: "Stories",
+    books: "Storybooks",
+    bookLocked: "Opens when you finish a story",
+    pageBack: "Back",
+    credits: "Credits",
     whoPlays: "Who is playing?",
     parentZone: "Parents' area",
     noProfiles: "There are no players yet. A grown-up needs to create the first one in the parents' area.",
@@ -6147,6 +6180,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function worlds() {
     return Library.visibleWorlds(CONTENT.worlds, state.lang || "es", state.stories);
   }
+  var booksWorld = Shelf.world(BOOKS);       // fuera del sendero y de la práctica en voz alta
+  function allWorlds() { return CONTENT.worlds.concat([booksWorld]); }
+  function hasClock() { return state.timers !== false && !(session && session.story.book); }
   function fmt(str, n) { return String(str).replace("{n}", n); }
 
   /* ---------- Skill-Kategorie je Aufgabentyp (fuer Eltern-Report) ---------- */
@@ -6387,6 +6423,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       (next ? '<button class="btn primary follow" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') +
       '<div class="home-actions">' +
         '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
+        '<button class="btn ghost" data-act="books">' + Icons.svg("book") + ' ' + t("books") + '</button>' +
         '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
         (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') +
         '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
@@ -6471,6 +6508,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
       toast(t("seriesLocked"), "lock"); return;
     }
+    if (info && info.story.book && !openBooks()[storyId]) { toast(t("bookLocked"), "lock"); return; }
     var totalSecs = 0;
     info.story.sections.forEach(function (s) { totalSecs += sectionSeconds(s, info.story.level, info.story.wpm); });
     totalSecs = Math.round(totalSecs * 1.15);   // ein einziger, kindgerechter Standard-Modus
@@ -6489,13 +6527,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     session.track = ReadingLog.newTrack();
     session.sectionEasy = false;
     session.startedAt = Date.now();
-    if (state.timers !== false) startTimer();
+    if (hasClock()) startTimer();
     renderSection();
     show("screen-session");
   }
 
   function timerHtml() {                    // en la práctica en voz alta no hay cronómetro visible
-    return session && (session.mode === "practice" || state.timers === false) ? "" :
+    return session && (session.mode === "practice" || !hasClock()) ? "" :
       '<div class="timer" id="timer"><span>' + Icons.svg("stopwatch") + '</span><span class="ring">0:00</span></div>';
   }
 
@@ -6569,6 +6607,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
 
   function renderSection() {
+    if (session.story.book) { renderPage(); return; }
     var sec = session.story.sections[session.si];
     var total = session.story.sections.length;
     if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
@@ -6605,8 +6644,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   // El texto de la sección, a mano durante la pregunta. En ortografía no: daría la respuesta.
   function textPeekHtml(sec, task) {
     if (taskCategory(task.type) === "spelling") return "";
+    var text = session.story.book
+      ? session.story.sections.map(function (s) { return '<p>' + loc(s.text) + '</p>'; }).join("")
+      : Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc);
     return '<details class="text-peek" data-sup="text"><summary>' + Icons.svg("book") + ' ' + t("backToText") + '</summary>' +
-      '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div></details>';
+      '<div class="story-text">' + text + '</div></details>';
   }
 
   function renderTask() {
@@ -6767,7 +6809,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
 
   function nextSection() {
-    if (session.mode !== "practice") session.words += countWords(loc(session.story.sections[session.si].text));
+    if (session.mode !== "practice" && !session.story.book) session.words += countWords(loc(session.story.sections[session.si].text));
     session.si++;
     if (session.si >= session.story.sections.length) { finishSession(); return; }
     session.ti = 0; session.phase = "read";
@@ -6779,11 +6821,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function finishSession() {
     stopTimer();
     if (session.mode === "practice") session.elapsed = Math.round(session.readMs / 1000);
-    else if (state.timers === false) session.elapsed = Math.round((Date.now() - session.startedAt) / 1000);
+    else if (!hasClock()) session.elapsed = Math.round((Date.now() - session.startedAt) / 1000);
     // Spielstand aktualisieren
     // Antes de marcar nada: qué se abre y si la insignia es nueva.
-    var opened = Library.openedBy(CONTENT.worlds, state.finished, session.story.id, state.stars);
-    var newBadge = !state.badges[session.world.id];
+    var book = session.story.book;
+    if (book) session.words = storyWordCount(session.story);    // una vez, aunque se haya vuelto atrás
+    var opened = Library.openedBy(allWorlds(), state.finished, session.story.id, state.stars);
+    var newBadge = !book && !state.badges[session.world.id];
     state.finished[session.story.id] = true;
     ReadingLog.finish(state, session.logId);
     state.stats.sessions++; state.stats.words += session.words;
@@ -6792,7 +6836,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     state.history.unshift({ date: todayKey(), world: session.world.id, title: loc(session.story.title),
       correct: session.correct, answered: session.answered, stars: 0, seconds: session.elapsed, mode: session.mode });
     state.history = state.history.slice(0, 12);
-    state.badges[session.world.id] = true;
+    if (!book) state.badges[session.world.id] = true;
 
     // Semana
     state.lastPlayed = todayKey();
@@ -6818,6 +6862,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (session.mode === "practice") {
       if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
     }
+    if (book) html += creditsHtml(book);
     html += '<div class="spacer"></div><button class="btn primary big" data-act="home">' + t("backMap") + '</button>';
     html += '</div>';
     w.innerHTML = html;
@@ -6826,7 +6871,74 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
 
   function worldOpen(world) {
-    return Library.isWorldOpen(world, Library.finishedCount(CONTENT.worlds, state.finished), state.stars);
+    return Library.isWorldOpen(world, Library.finishedCount(allWorlds(), state.finished), state.stars);
+  }
+
+  /* ============================================================
+     CUENTOS ILUSTRADOS (ver docs/superpowers/specs/2026-12-23-biblioteca-cuentos-design.md)
+     ============================================================ */
+  function openBooks() { return Shelf.openIds(BOOKS, state, state.finished, state.allBooks); }
+  function findBook(id) { return BOOKS.filter(function (b) { return b.id === id; })[0]; }
+
+  // Por el mismo caché que las voces: lo visto o descargado se ve sin internet.
+  function loadImage(img, url) {
+    function done() { if (img.src.indexOf("blob:") === 0) URL.revokeObjectURL(img.src); }
+    img.onload = done;
+    img.onerror = function () { done(); img.style.visibility = "hidden"; };    // sin icono roto
+    fetchClip(url).then(function (src) { img.src = src; }).catch(function () { img.src = url; });
+  }
+  function loadImages(root) {
+    Array.prototype.forEach.call(root.querySelectorAll("img[data-src]"), function (img) { loadImage(img, img.dataset.src); });
+  }
+
+  function creditsHtml(book) {
+    var c = book.credits;
+    return '<div class="credits"><p><strong>' + esc(c.original) + '</strong> \u00b7 ' + esc(c.source) + '</p>' +
+      c.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join("") +
+      '<p>' + esc(loc(c.changes)) + '</p>' +
+      '<p>' + esc(c.url) + '</p><p>' + esc(c.license) + ' \u00b7 ' + esc(c.licenseUrl) + '</p></div>';
+  }
+  function creditsSheet(id) {
+    var book = findBook(id);
+    if (book) openSheet('<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
+      '<h2>' + t("credits") + '</h2>' + creditsHtml(book));
+  }
+
+  function bookCardHtml(book, open) {
+    return '<div class="book-item"><button class="card book-card' + (open ? "" : " locked") + '" ' +
+      (open ? 'data-book="' + book.id + '"' : 'data-locked-book="1"') + '>' +
+      (open ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
+      '<img class="cover" alt="" data-src="' + book.cover + '">' +
+      '<h3>' + loc(book.title) + (state.finished[book.id] ? ' ' + Icons.svg("check", t("doneMark")) : '') + '</h3></button>' +
+      (open ? '<button class="btn ghost" data-act="book-credits" data-id="' + book.id + '">' + t("credits") + '</button>' : '') +
+      '</div>';
+  }
+  function renderBooks() {
+    var open = openBooks();
+    var html = hudHtml() +
+      '<div class="btn-row"><button class="btn ghost" data-act="home">\u2190 ' + t("map") + '</button></div><div class="spacer"></div>' +
+      '<section><h1 class="plate">' + Icons.svg("book") + ' ' + t("books") + '</h1><div class="grid cards">';
+    BOOKS.forEach(function (b) { html += bookCardHtml(b, open[b.id]); });
+    html += '</div></section>';
+    $("#screen-world").innerHTML = html;
+    loadImages($("#screen-world"));
+  }
+
+  function renderPage() {
+    var sec = session.story.sections[session.si], total = session.story.sections.length;
+    stopSpeech();
+    paintSession('<div class="book"><div class="book-head">' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
+      '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
+      '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
+      '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
+      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text">' + loc(sec.text) + '</div></div></div>' +
+      '<div class="book-actions">' +
+        (session.si ? '<button class="btn ghost" data-act="page-back">\u2190 ' + t("pageBack") + '</button>' : '') +
+        '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' +
+        '<button class="btn primary" data-act="toTasks">' + t("next") + ' \u2192</button></div></div>', true);
+    loadImages($(".book"));
+    updateMore();
   }
 
   /* ============================================================
@@ -7634,8 +7746,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
   // En todo el contenido: un ajuste como «solo cortas» no puede borrar el título de lo ya leído.
   function anyStory(id) {
-    for (var i = 0; i < CONTENT.worlds.length; i++) {
-      var found = CONTENT.worlds[i].stories.filter(function (x) { return x.id === id; })[0];
+    var list = allWorlds();
+    for (var i = 0; i < list.length; i++) {
+      var found = list[i].stories.filter(function (x) { return x.id === id; })[0];
       if (found) return found;
     }
     return null;
@@ -7949,7 +8062,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
      ============================================================ */
   document.addEventListener("click", function (e) {
     if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
-    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset],[data-mascot-id]");
+    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset],[data-mascot-id],[data-book],[data-locked-book],[data-book-pick]");
     if (!tg) return;
 
     // Formulario de perfil (zona de padres)
@@ -7977,6 +8090,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     // Welt / Geschichte / Modus
     if (tg.dataset.locked) { toast(fmt(t("locked"), tg.dataset.locked), "lock"); return; }
     if (tg.dataset.lockedStory) { toast(t("seriesLocked"), "lock"); return; }
+    if (tg.dataset.lockedBook) { toast(t("bookLocked"), "lock"); return; }
+    if (tg.dataset.book) { startSession(tg.dataset.book, "standard"); return; }
     if (tg.dataset.world && !tg.dataset.act) { renderWorld(tg.dataset.world); show("screen-world"); return; }
     if (tg.dataset.story) { closeSheet(); startSession(tg.dataset.story, "standard"); return; }
     // Antwort-Option
@@ -7997,7 +8112,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       case "discover": discoverSheet(); ignoreTapsUntil = Date.now() + 400; break;
       case "home": closeSheet(); renderHome(); show("screen-home"); break;
       case "world": renderWorld(tg.dataset.world); show("screen-world"); break;
+      case "books": renderBooks(); show("screen-world"); break;
+      case "book-credits": creditsSheet(tg.dataset.id); ignoreTapsUntil = Date.now() + 400; break;
+      case "page-back":
+        if (session && session.story.book && session.si > 0) {
+          session.si--; session.track = ReadingLog.newTrack();
+          ignoreTapsUntil = Date.now() + 400;
+          renderPage();
+        }
+        break;
       case "toTasks":
+        if (session.story.book) stopSpeech();
         if (session.mode !== "practice") {
           recordUnit({ k: "r", sec: session.si, sup: session.track.sup.slice() });
           session.sectionEasy = session.track.sup.indexOf("easy") >= 0;
@@ -8069,8 +8194,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   /* ---------- Lookups ---------- */
   function findWorld(id) { return worlds().filter(function (w) { return w.id === id; })[0]; }
   function findStory(id) {
-    for (var i = 0; i < worlds().length; i++) {
-      var w = worlds()[i];
+    var list = worlds().concat([booksWorld]);
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
       for (var j = 0; j < w.stories.length; j++) if (w.stories[j].id === id) return { world: w, story: w.stories[j] };
     }
     return null;

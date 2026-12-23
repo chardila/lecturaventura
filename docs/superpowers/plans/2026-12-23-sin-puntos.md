@@ -91,6 +91,16 @@ test("cambiar idioma o «solo cortas» no cierra mundos: cuenta todo el contenid
 });
 ```
 
+```js
+// tests/trail.test.js (usa body())
+test("lo nuevo se calcula antes de marcar la historia y la insignia", function () {
+  var b = body("finishSession");
+  function before(a, z) { var i = b.indexOf(a), j = b.indexOf(z); assert.ok(i >= 0 && j >= 0 && i < j, a + " < " + z); }
+  before("Library.openedBy(", "state.finished[session.story.id] = true");
+  before("!state.badges[session.world.id]", "state.badges[session.world.id] = true");
+});
+```
+
 `tests/trail.test.js`: cada llamada pasa `open(stars)` en vez del número, con `function open(n) { return function (w) { return n >= w.unlockStars; }; }`; las aserciones de estado no cambian. En «las paradas abren lo de siempre», `/data-locked="1"/` pasa a `/data-locked="/`.
 
 - [ ] **Step 2: Ver que fallan**
@@ -137,6 +147,16 @@ test("ninguna pantalla premia con estrellas, monedas, nivel ni racha", function 
   assert.doesNotMatch(app, /state\.(coins|level|streak|mission)\b/);
   assert.doesNotMatch(app, /session\.(coins|stars)\b|maybeSurprise/);
   assert.equal(app.split("state.stars").length - 1, 2);      // abrir mundos y anunciarlos
+  assert.doesNotMatch(app, /updateHudLive|addCoins|addStars|checkLevel|levelThreshold|checkWorldUnlock|unlockedWorldIds|COINS_/);
+});
+test("cada texto que pide app.js existe en los dos idiomas", function () {
+  var UI = new Function(read("src/content.js") + "; return UI")();
+  var missing = [];
+  (read("src/app.js").match(/\bt\("[A-Za-z0-9_]+"\)/g) || []).forEach(function (m) {
+    var k = m.slice(3, -2);
+    ["es", "en"].forEach(function (l) { if (UI[l][k] === undefined) missing.push(l + "." + k); });
+  });
+  assert.deepEqual(missing, []);
 });
 test("los textos de la economía ya no existen", function () {
   var UI = new Function(read("src/content.js") + "; return UI")();
@@ -157,12 +177,12 @@ test("los textos de la economía ya no existen", function () {
 - [ ] **Step 2: Ver que fallan**
 
 Run: `node --test tests/*.test.js`
-Expected: FAIL en las tres pruebas cambiadas
+Expected: FAIL en las dos pruebas nuevas de «premia» y «textos de la economía», en «el panel trae todo» y en la de `snapshot`. La de «cada texto existe» pasa desde el principio; si falla, es una clave que ya faltaba: anotarla aparte.
 
 - [ ] **Step 3: Implementar**
 
 - Se borran: `COINS_*`, `addCoins`, `addStars`, `checkLevel`, `levelThreshold`, `checkWorldUnlock`, `maybeSurprise`, `updateHudLive`, `mission()`, los campos `coins`/`stars`/`surpriseUsed` de `session` y la puesta a cero de `streak` y `mission` en `ensureDailyState` (queda la semana).
-- Barra superior e inicio: mascota, nombre y cambiar de jugador; sin «Nivel», sin fichas. El panel deja solo la meta semanal en `.home-missions`, sin el título de misiones; en `styles.css` el área `chips` sale de las tres rejillas y se borran `.home-chips`, `.stars` y `.chip.gold` si quedan sin uso.
+- Barra superior e inicio: mascota, nombre y cambiar de jugador; sin «Nivel», sin fichas. El panel deja solo la meta semanal en `.home-missions`, sin el título de misiones; en `styles.css` el área `chips` sale de las tres rejillas (en la base, `grid-template-rows` pasa a `auto auto 1fr`) y se borran `.home-chips`, `.stars` y `.chip.gold` si quedan sin uso.
 - Listas de historias y de práctica: terminada = `Icons.svg("check", t("doneMark"))`.
 - Final: emoji del mundo, mascota, título, `answersLine` si `session.answered > 0`, insignia, mundos nuevos, botón de repaso y «Volver al mapa».
 - Zona de padres: sin estrellas en la lista de perfiles; sin la fila de fichas del informe; en «Últimas aventuras» solo aciertos.
@@ -191,7 +211,7 @@ git commit -m "feat: sin estrellas, monedas, nivel, racha ni misiones del día"
 
 - Perfil nuevo: la segunda parada dice «Con 2 historias»; al tocarla sale el aviso con 2.
 - Terminar la segunda historia distinta anuncia el mundo nuevo y la parada se abre; releer no anuncia nada ni repite la insignia.
-- Inicio sin cortes ni solapes; `document.documentElement.scrollHeight <= innerHeight` con letra normal.
+- Inicio sin cortes, solapes ni huecos grandes en el panel (mirar la captura a 1280×800, con `align-content: space-between`); `document.documentElement.scrollHeight <= innerHeight` con letra normal.
 - Las entradas 1, 3, 4 y 5 de Review Focus. Para la 1, sembrar en `practice.resumes` una práctica a medias con `coins`, `stars` y `surpriseUsed`, retomarla y terminarla.
 - Capturas de inicio, final de historia y zona de padres.
 

@@ -318,7 +318,10 @@
   }
   document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
     var d = e.target;
-    if (session && d && d.open && d.dataset && d.dataset.sup) ReadingLog.mark(session.track, d.dataset.sup);
+    if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
+    if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
+    ReadingLog.mark(session.track, d.dataset.sup);
+    keepPractice();                              // cerrar la app no debe borrar el apoyo
   }, true);
 
   function startSession(storyId, mode) {

@@ -192,6 +192,7 @@ section > h2.plate { margin-bottom: 14px; }
   display: grid; place-items: center; font-size: 26px;
   background: var(--c-surface-2); flex: none;
 }
+.hud + .btn-row { margin-top: 16px; }
 .hud .who { font-weight: 700; margin-right: auto; }
 .hud .who small { display: block; font-weight: 600; color: var(--c-ink-soft); font-size: .72rem; }
 .chip {
@@ -334,6 +335,7 @@ section > h2.plate { margin-bottom: 14px; }
 @media (min-width: 700px){ .overlay{ align-items:center; } .sheet{ border-radius:26px; } }
 .sheet h2 { display:flex; align-items:center; gap:10px; }
 .sheet .close { float: right; }
+.sheet .read-card { clear: both; }
 .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--c-line); }
 .row:last-child { border-bottom:none; }
 .seg { display:flex; gap:6px; background:var(--c-surface-2); padding:5px; border-radius:14px; }

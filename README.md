@@ -41,7 +41,10 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - Pruebas de la lógica pura: `node --test tests/*.test.js` (`src/practice.js`, `src/recognizer.js`, `src/profiles.js`, `src/library.js`, `src/voice.js` y el contenido de las historias largas).
 - `tools/generar-voces.js`: genera los audios de `audio/`; `tests/voice*.test.js` y `tests/generar-voces.test.js` prueban claves, cobertura y generador.
 - `src/content.js`: textos de la interfaz e historias (es/en).
-- `src/app.js`: lógica. `src/styles.css`, `src/shell.html`: diseño y estructura.
+- `src/app.js`: lógica. `src/styles.css`, `src/shell.html`: diseño y estructura (el escenario de campamento está en `shell.html`).
+- Colores: todos son tokens de `styles.css`, con un bloque para día y otro para noche; `tests/skin.test.js` vigila que no haya colores sueltos y que se lean.
+- `src/icons.js`: iconos propios (`Icons.svg("nombre")`); los controles no usan emojis (`tests/icons.test.js`).
+- `src/fonts/`: Nunito (licencia OFL); `build.sh` la incrusta en `index.html`.
 - Después de editar `src/`: `bash build.sh` regenera `index.html`.
 - Un mundo aparece en un idioma solo si sus historias tienen texto en ese idioma. Hoy ambos idiomas tienen los 5 mundos (15 historias) más las 6 historias largas.
 

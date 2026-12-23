@@ -1,6 +1,6 @@
 # Pistas graduadas para palabras (roadmap 4.4)
 
-**Estado:** pendiente de aprobación. **«Propuesta»** señala lo que decidí al redactar.
+**Estado:** aprobado el 22 de diciembre de 2026. **«Propuesta»** señala lo que decidí al redactar.
 
 ## Para qué
 

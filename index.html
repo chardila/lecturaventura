@@ -56,6 +56,8 @@
   --c-doubt-ink: #2a2118;
   --c-warm-bg: #fff0c9;
   --c-hot-bg: #ffdcc4;
+  --c-warm-line: #8a6100;
+  --c-hot-line: #b4361b;
   --c-scrim: rgba(28, 43, 36, 0.6);
   --c-scene-hill-1: #a9d98b;
   --c-scene-hill-2: #86c474;
@@ -107,6 +109,8 @@
   --c-toast-ink: #14293a;
   --c-warm-bg: #4a3d17;
   --c-hot-bg: #5a301c;
+  --c-warm-line: #ffc53d;
+  --c-hot-line: #ff9c8a;
   --c-scrim: rgba(3, 8, 14, 0.7);
   --c-scene-hill-1: #2c5a4e;
   --c-scene-hill-2: #1f443d;
@@ -160,8 +164,9 @@ p { margin: 0 0 .8em; }
 /* Escenario de campamento: fijo a la ventana, detrás del contenido */
 .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .scene svg { position: absolute; display: block; }
-.scene-stars { inset: 0; width: 100%; height: 100%; fill: var(--c-scene-star); display: none; }
-[data-theme="dark"] .scene-stars { display: block; }
+.scene-stars { inset: 0; width: 100%; height: 100%; fill: var(--c-scene-star); }
+.scene .scene-stars { display: none; }
+[data-theme="dark"] .scene .scene-stars { display: block; }
 .scene-sky { top: 6vh; right: 4vw; width: 80px; height: 80px; fill: var(--c-scene-sky); }
 .scene-hills { left: 0; bottom: 0; width: 100%; height: 24vh; }
 .scene-pines-left { left: 0; bottom: 3vh; width: clamp(96px, 18vw, 240px); }
@@ -190,7 +195,7 @@ section > h2.plate { margin-bottom: 14px; }
 .big-ic .ui-ic { width: 1em; height: 1em; }
 
 /* Nunito: controles y títulos; lo que se lee conserva su letra */
-.btn, h1, .sheet > h2, section > h2, .sec-head h2, .plate, .chip, .eyebrow, .hud .who, .seg button, .toast {
+.btn, h1, .sheet > h2, section > h2, .sec-head h2, .chip, .eyebrow, .hud .who, .seg button, .toast {
   font-family: var(--font-ui);
 }
 
@@ -289,7 +294,7 @@ section > h2.plate { margin-bottom: 14px; }
 }
 .mc .key {
   width: 40px; height: 40px; flex: none; border-radius: 12px;
-  background: var(--c-surface-2); display: grid; place-items: center;
+  background: var(--c-surface); border: 2px solid var(--c-locked-line); display: grid; place-items: center;
   font-weight: 900; color: var(--c-ink-soft);
 }
 .mc[disabled] { background: var(--c-locked-bg); color: var(--c-locked-ink); box-shadow: none; }
@@ -402,8 +407,8 @@ section > h2.plate { margin-bottom: 14px; }
 
 /* ---------- Metalldetektor: Signal-Feedback ---------- */
 .mc-list.detector .mc { justify-content: center; font-size: 1.1rem; }
-.mc.warm { background: var(--c-warm-bg); }
-.mc.hot  { background: var(--c-hot-bg); border-width: 5px; animation: detbeep .4s ease; }
+.mc.warm { background: var(--c-warm-bg); border: 4px dashed var(--c-warm-line); }
+.mc.hot  { background: var(--c-hot-bg); border: 6px solid var(--c-hot-line); animation: detbeep .4s ease; }
 @keyframes detbeep { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .mc.hot { animation: none; } }
 
@@ -448,7 +453,7 @@ section > h2.plate { margin-bottom: 14px; }
   <svg class="scene-pines-left" viewBox="-20 440 250 260"><path class="s-pine" transform="translate(70 610) scale(1.1)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="61" y="678" width="19" height="33"/><path class="s-pine" transform="translate(175 640) scale(0.6)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="170" y="677" width="10" height="18"/></svg>
   <svg class="scene-pines-right" viewBox="1030 410 270 290"><path class="s-pine" transform="translate(1200 590) scale(1.2)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="1190" y="664" width="21" height="36"/><path class="s-pine" transform="translate(1100 645) scale(0.6)" d="M0-150L48-70H26L64 0H40L76 62H-76L-40 0H-64L-26-70H-48Z"/><rect class="s-trunk" x="1095" y="682" width="10" height="18"/></svg>
   <svg class="scene-camp" viewBox="300 645 140 120"><path class="s-tent" d="M300 760L370 650L440 760Z"/><path class="s-tent-door" d="M370 690L345 760H395Z"/></svg>
-  <svg class="scene-fire" viewBox="888 682 60 90"><path class="s-fire" d="M905 765q-22-30 8-58q2 22 18 26q-4-30 16-44q28 40 4 76Z"/></svg>
+  <svg class="scene-fire" viewBox="888 682 76 90"><path class="s-fire" d="M905 765q-22-30 8-58q2 22 18 26q-4-30 16-44q28 40 4 76Z"/></svg>
 </div>
 <div class="app">
   <!-- Screens: jeweils nur einer aktiv -->

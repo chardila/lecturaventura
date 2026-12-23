@@ -124,3 +124,33 @@ test("escenario quieto", function () {
     assert.doesNotMatch(r.body, /animation/);
   });
 });
+
+test("las estrellas no se ven de día: la regla que las oculta gana a la de los svg del escenario", function () {
+  function weight(sel) { return (sel.match(/\.[\w-]+|\[[^\]]+\]/g) || []).length * 10 + (sel.match(/(^|\s)[a-z]+/g) || []).length; }
+  var hide = rules.filter(function (r) { return /\.scene-stars$/.test(r.sel) && /display:\s*none/.test(r.body); })[0];
+  var show = rules.filter(function (r) { return /\.scene-stars$/.test(r.sel) && /display:\s*block/.test(r.body); })[0];
+  assert.ok(weight(hide.sel) > weight(".scene svg"));
+  assert.ok(weight(show.sel) > weight(hide.sel));
+});
+
+test("el detector distingue tibio y caliente por el borde", function () {
+  checkPairs([["warm-line", "surface-2"], ["hot-line", "surface-2"]], 3);
+  assert.match(bodyOf(".mc.warm"), /border:[^;]*var\(--c-warm-line\)/);
+  assert.match(bodyOf(".mc.hot"), /border:[^;]*var\(--c-hot-line\)/);
+});
+
+test("la fogata cabe entera en su dibujo", function () {
+  var v = shell.match(/class="scene-fire" viewBox="([\d ]+)"/)[1].split(" ").map(Number);
+  assert.ok(v[0] + v[2] >= 962, "el trazo llega a x=962");
+});
+
+test("la letra de la respuesta tiene su recuadro", function () {
+  function bg(sel) { return (bodyOf(sel).match(/background:\s*([^;]+);/) || [])[1]; }
+  assert.notEqual(bg(".mc .key"), bg(".mc"));
+});
+
+test("las notas sueltas conservan la letra del texto", function () {
+  rules.filter(function (r) { return r.body.indexOf("var(--font-ui)") >= 0; }).forEach(function (r) {
+    r.sel.split(",").forEach(function (s) { assert.notEqual(s.trim(), ".plate"); });
+  });
+});

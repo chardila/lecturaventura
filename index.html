@@ -421,6 +421,7 @@ section > h2.plate { margin-bottom: 14px; }
   .book .lesson-body { min-height: 0; display: flex; flex-direction: column; }
   .book .lesson-scroll { display: flex; flex-direction: column; }
   .book .story-text { margin: auto 0; font-size: calc(1.8rem * var(--read-scale)); }   /* centrado; si no cabe, desplaza desde arriba */
+  .book .story-text.long { font-size: calc(1.45rem * var(--read-scale)); line-height: 1.55; }
 }
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
   .in-lesson .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -8337,7 +8338,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
       '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
       '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
-      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text">' + loc(sec.text) + '</div></div></div>' +
+      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
       '<div class="book-actions">' +
         (session.si ? '<button class="btn ghost" data-act="page-back">\u2190 ' + t("pageBack") + '</button>' : '') +
         '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' +

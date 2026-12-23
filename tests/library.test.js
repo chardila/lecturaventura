@@ -103,3 +103,11 @@ test("cuentos: «primera vez» se lee antes de marcar la historia, y el ajuste s
   assert.ok(app.indexOf("Shelf.earn(BOOKS, state, state.finished, wasFinished, state.allBooks)") > mark);
   assert.match(app, /var settings = \{[^}]*allBooks: d\.allBooks/);
 });
+
+test("cuentos: las páginas largas usan letra un poco menor, para no desplazar", function () {
+  var fs = require("fs"), path = require("path");
+  var app = fs.readFileSync(path.join(__dirname, "../src/app.js"), "utf8");
+  var css = fs.readFileSync(path.join(__dirname, "../src/styles.css"), "utf8");
+  assert.ok(app.indexOf('loc(sec.text).length > 160 ? " long" : ""') >= 0);
+  assert.match(css, /\.book \.story-text\.long \{ font-size/);
+});

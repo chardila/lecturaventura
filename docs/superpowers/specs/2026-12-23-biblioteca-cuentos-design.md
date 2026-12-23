@@ -177,3 +177,10 @@ El diseño «sin puntos» dice «no se añaden premios nuevos». Aquí se añade
 ## Queda a quien construya
 
 Organización del código, formato de los datos, herramienta de importación y estilo de las pantallas.
+
+## Adenda: segunda fuente, StoryWeaver
+
+- Tres cuentos de Pratham Books, texto e ilustraciones bajo CC BY 4.0: «Too Much Noise», «Annual Haircut Day» y «Ammachi's Incredible Investigation». Los audios «Read-Along» del sitio (CC BY-NC-ND) no se usan.
+- Identificadores `sw<número>` para no chocar con los de African Storybook. Entran cerrados; los cuatro iniciales no cambian.
+- Se unen páginas cortas y se omiten ilustraciones repetidas, para que haya más texto por imagen. La traducción se hizo desde el inglés.
+- Descartados en la revisión de 10: violencia o amenazas («Mission Cycle», «Paplu»), tema sensible o demasiado denso («How Old is Muttajji?», «Tok Tok»), sin cadena causal para preguntar («A Pebble in My Shoe»), y dudosos que el adulto puede rescatar («The Night the Moon Went Missing»: la niña sale sola de noche al mar; «The Weightlifting Princess»: la trama gira en alcanzar un peso y un matrimonio planeado).

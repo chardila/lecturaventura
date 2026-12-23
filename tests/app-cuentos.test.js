@@ -113,7 +113,7 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
         await tap('[data-pset="allBooks"][data-val="on"]'); await tap('[data-act="profile-save"]');
         await tap('[data-act="parents-exit"]'); await tap("[data-profile]"); await tap('[data-act="books"]');
         return { locked: document.querySelectorAll("[data-locked-book]").length, open: document.querySelectorAll("[data-book]").length };`);
-      assert.deepEqual(r, { locked: 0, open: 12 });
+      assert.deepEqual(r, { locked: 0, open: 15 });
     });
 
     await t.test("con letra grande ninguna página obliga a desplazar", async function () {

@@ -31,7 +31,7 @@ function buildManifest(clips, sizeOf, images) {
 // Cada ruta de imagen lleva la huella de su contenido (?v=…): una imagen corregida es una dirección nueva
 // y la tableta la vuelve a bajar aunque tenga guardada la anterior.
 function stampImages(source, read) {
-  return source.replace(/(cuentos\/\d{4}\/\d{2}\.jpg)(\?v=[0-9a-f]+)?/g, function (all, file) {
+  return source.replace(/(cuentos\/(?:\d{4}|sw\d+)\/\d{2}\.jpg)(\?v=[0-9a-f]+)?/g, function (all, file) {
     return file + "?v=" + require("crypto").createHash("sha1").update(read(file)).digest("hex").slice(0, 8);
   });
 }
@@ -134,7 +134,7 @@ function main(argv) {
 
 module.exports = {
   VOICES: VOICES, RATE: RATE, planMissing: planMissing, synthesize: synthesize,
-  buildManifest: buildManifest
+  buildManifest: buildManifest, stampImages: stampImages
 };
 
 if (require.main === module) {

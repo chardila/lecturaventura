@@ -10,12 +10,12 @@ function onDisk(rel) { assert.ok(fs.existsSync(path.join(__dirname, "..", rel.sp
 
 test("ids únicos", function () {
   assert.ok(BOOKS.length > 0);
-  BOOKS.forEach(function (b) { assert.match(b.id, /^c\d{4}$/); });
+  BOOKS.forEach(function (b) { assert.match(b.id, /^(c\d{4}|sw\d+)$/); });   // c: African Storybook; sw: StoryWeaver
   assert.equal(new Set(BOOKS.map(function (b) { return b.id; })).size, BOOKS.length);
 });
 
-test("son doce y cuatro vienen abiertos", function () {
-  assert.equal(BOOKS.length, 12);
+test("son quince y cuatro vienen abiertos", function () {
+  assert.equal(BOOKS.length, 15);
   assert.deepEqual(BOOKS.filter(function (b) { return b.initial; }).map(function (b) { return b.id; }).sort(),
     ["c0004", "c0095", "c0256", "c0350"]);
 });
@@ -50,7 +50,11 @@ BOOKS.forEach(function (b) {
     assert.match(c.license, /^CC BY \d\.\d$/);
     assert.ok(c.lines.length && c.lines.every(text));
     assert.ok(text(c.original) && text(c.source));
-    assert.match(c.url, /africanstorybook\.org\/stories\//);
+    var from = b.id.indexOf("sw") === 0
+      ? { name: "StoryWeaver", url: /^https:\/\/storyweaver\.org\.in\/en\/stories\// }
+      : { name: "African Storybook", url: /africanstorybook\.org\/stories\// };
+    assert.equal(c.source, from.name);
+    assert.match(c.url, from.url);
     assert.match(c.licenseUrl, /creativecommons\.org\/licenses\/by\//);
     both(c.changes, "cambios");
   });
@@ -84,4 +88,9 @@ test("cada imagen lleva la huella de su contenido: si se corrige, la tableta la 
       assert.equal(m[2], hash.slice(0, 8), "huella vieja: " + img + ". Ejecuta: node tools/generar-voces.js");
     });
   });
+});
+
+test("la huella también se pone en las imágenes de StoryWeaver", function () {
+  var out = require("../tools/generar-voces.js").stampImages('"cuentos/sw946/02.jpg"', function () { return Buffer.from("x"); });
+  assert.match(out, /^"cuentos\/sw946\/02\.jpg\?v=[0-9a-f]{8}"$/);
 });

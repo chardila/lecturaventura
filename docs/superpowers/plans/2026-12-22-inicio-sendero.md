@@ -29,6 +29,7 @@
 3. Letra grande y para dislexia con nombre de 20 caracteres: ni el panel ni las etiquetas se pisan (Task 3).
 4. Girar la tableta con el inicio abierto: cambia de disposición sin recargar (Task 3).
 5. Historias terminadas que ya no existen (copia antigua o importada): la cuenta nunca pasa del total (Task 1).
+6. Doble toque en «¿Quién juega?», en una parada o en «Seguir»: el segundo no abre un mundo ni empieza una historia (Task 2).
 
 ---
 
@@ -127,14 +128,21 @@ div.home
   - `el inicio usa las reglas y ya no la barra`: `renderHome` casa `/Trail\.view\(/`, `/homeMapHtml\(/`, `/homePanelHtml\(/` y no casa `/hudHtml\(/`.
   - `el panel trae todo`: `homePanelHtml` contiene `data-act="poke"`, `data-act="switch"`, `data-act="discover"`, `data-act="collection"`, `data-act="practice"`, `data-act="mascots"`, `mission(` (tres veces o más), `weekGoal` y `follow`.
   - `las paradas abren lo de siempre`: `homeMapHtml` contiene `data-world`, `data-locked="1"` y `aria-label`.
+  - `un doble toque no atraviesa pantallas`: `show` casa `/ignoreTapsUntil/`, con `screen-home` y `screen-world`.
+  - `el nombre va escapado`: `homePanelHtml` contiene `esc(state.name)`.
   - `el ancho completo solo en el inicio`: `show` casa `/classList\.toggle\("on-home"/`.
   - `sin animación`: ninguna regla de `styles.css` cuyo selector mencione `.stop`, `.cabin` o `.trail` tiene `animation`.
 - [ ] **Step 2:** `node --test tests/trail.test.js` → FAIL.
 - [ ] **Step 3: Implementar.**
+  - `show`: si el destino es `screen-home` o `screen-world`, `ignoreTapsUntil = Math.max(ignoreTapsUntil, Date.now() + 400)`. Se conservan las protecciones que ya hay. Los guiones de Playwright esperan 450 ms tras cada cambio de pantalla.
+  - Las posiciones de la maqueta son un punto de partida: los nombres reales son largos («Submarino de las Profundidades», «Camino del Desierto») y van también en «Seguir». La mascota va a la izquierda o a la derecha según la parada, sin salirse del mapa; las etiquetas pueden ocupar dos líneas.
   - Posiciones: cada parada y cabaña lleva `--x`, `--y` (acostada) y `--px`, `--py` (parada) en porcentaje, tomadas de la maqueta; las dos rutas SVG pasan por los mismos puntos. Las paradas se asignan en orden; con menos de cinco se usan las primeras. Con `.no-trail`, sin SVG y las cabañas centradas.
-  - `.home`: con `(orientation: landscape) and (min-width: 900px)`, mapa y panel de 440 px lado a lado y alto de la ventana (mínimo 640 px); si no, mapa arriba (mínimo 640 px) y panel debajo en dos columnas.
+  - `.home`: con `(orientation: landscape) and (min-width: 900px)`, mapa y panel de 440 px lado a lado y alto de la ventana menos el relleno de `.app` (`100dvh`, con `100vh` de respaldo; mínimo 640 px; en `.on-home` se puede reducir ese relleno); si no, mapa arriba (mínimo 640 px) y panel debajo en dos columnas.
   - Por debajo de 600 px de ancho: paradas y cabañas en columna, sin SVG ni mascota del mapa, y el panel en una columna.
   - `.on-home .app { max-width: none; }`.
+  - Versión compacta de las misiones en `.home-panel .mission` (hoy miden unos 72 px y las cuatro no caben).
+  - `vector-effect` no se hereda: va en cada `path`.
+  - `tests/skin.test.js`: la expresión de «los estados no usan opacity» también debe casar `.is-locked`.
   - Estados: hecho con `--c-ok-bg` y «✓» (`Icons.svg("check")`); cerrado con `--c-locked-*`, borde discontinuo y candado, sin `opacity` ni `filter` (lo prohíbe `tests/skin.test.js`: el emoji se distingue por el fondo y el candado); destino con `--c-gold`.
   - Borrar de `renderHome` las tarjetas de mundos y la fila de botones antigua, y los estilos que queden sin uso (`.map`).
 - [ ] **Step 4:** `bash build.sh && node --test tests/*.test.js` → PASS.
@@ -146,8 +154,8 @@ div.home
 - Modify: `README.md` (describir el inicio; `src/trail.js` en Desarrollo), `docs/08-roadmap.md` (fila en «Ya hecho»), y lo que la revisión obligue a corregir.
 
 - [ ] **Step 1: Capturas** con un script desechable fuera del repo: sin empezar, a medias, esperando estrellas, todo terminado, solo largas, solo cortas, inglés, letra grande con dislexia y nombre de 20 caracteres; a 1280×800 y 800×1280, de día y de noche. Además, a 1280×700, 800×1180 y 390×844.
-- [ ] **Step 2: Comprobar en el navegador,** en cada tamaño: ninguna pareja de `.stop`, `.cabin`, `.map-mascot` y `.home-panel` se solapa (salvo la mascota con su parada); no hay desplazamiento horizontal; a 1280×800 y 800×1280 con letra normal tampoco vertical; ningún botón mide menos de 64 px. Girar (cambiar el tamaño sin recargar) recoloca todo. Cada parada, cabaña, «Seguir» y botón del panel abre lo suyo, sin errores de consola.
-- [ ] **Step 3:** Mirar cada captura. Corregir, reconstruir y repetir.
+- [ ] **Step 2: Comprobar en el navegador,** en cada tamaño: ninguna pareja de `.stop`, `.cabin`, `.map-mascot` y `.home-panel` se solapa (salvo la mascota con su parada); no hay desplazamiento horizontal; a 1280×800 y 800×1280 con letra normal tampoco vertical; ningún botón mide menos de 64 px. Girar (cambiar el tamaño sin recargar) recoloca todo. La mascota se prueba junto a **cada** parada y cabaña, en ambas orientaciones, y con «Seguir: Submarino de las Profundidades». Un doble toque real en «¿Quién juega?», en una parada y en «Seguir» no atraviesa. Cada parada, cabaña, «Seguir» y botón del panel abre lo suyo, sin errores de consola.
+- [ ] **Step 3:** Mirar cada captura, incluido que la carpa, la fogata y los pinos del escenario real no estorben al camino ni a las etiquetas. Corregir, reconstruir y repetir.
 - [ ] **Step 4:** `node --test tests/*.test.js` → PASS.
 - [ ] **Step 5:** `git add README.md docs/08-roadmap.md src tests index.html && git commit -m "docs: inicio con sendero en README y hoja de ruta"`
 

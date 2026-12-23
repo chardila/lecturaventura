@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<script>function toggleSelect(e){e.classList.toggle("selected")}</script>
+<h2>¿Cómo acomodamos lectura y preguntas en la tableta?</h2>
+<p class="subtitle">Tableta acostada, a escala. Hoy, con letra grande, «Siguiente» queda fuera de la pantalla al leer; y en una pregunta ya respondida queda al borde aun con letra normal.</p>
+<style>
+.t{width:520px;height:325px;background:#d4ecd9;border:8px solid #222;border-radius:18px;padding:8px;box-sizing:content-box;display:flex;gap:8px;color:#1c2b24;font:13px/1.45 system-ui,sans-serif;text-align:left}
+.col{flex-direction:column}
+.box{background:#fdf6e6;border:2px solid #1c2b24;border-radius:12px;padding:10px;overflow:hidden}
+.grow{flex:1;min-height:0;min-width:0}
+.side{width:128px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.b{border:2px solid #1c2b24;border-radius:10px;background:#fdf6e6;padding:8px 10px;font-weight:800;text-align:center;box-shadow:0 2px 0 #1c2b24}
+.p{background:#ffc53d}
+.head{display:flex;gap:6px;align-items:center}
+.x{width:26px;height:26px;border:2px solid #1c2b24;border-radius:8px;background:#fdf6e6;display:grid;place-items:center}
+.bar{flex:1;height:8px;border:2px solid #1c2b24;border-radius:9px;background:linear-gradient(90deg,#2f7d4f 30%,#fff 30%)}
+.o{display:flex;gap:8px;align-items:center;border:2px solid #1c2b24;border-radius:10px;background:#fff;padding:5px 8px;margin-top:6px;font-weight:700}
+.k{width:22px;height:22px;border-radius:6px;border:2px solid #6b776f;display:grid;place-items:center;font-weight:900}
+.ok{border-color:#1f7a45;background:#d6f2df}.ok .k{background:#1f7a45;color:#fff}
+.no{border-color:#b4361b;background:#fbe0db}.no .k{background:#b4361b;color:#fff}
+.fb{background:#fbe0db;color:#9c2a17;border-radius:10px;padding:8px;font-weight:800}
+.mas{font-size:34px;text-align:center}
+.row{display:flex;gap:20px;flex-wrap:wrap;margin:8px 0 6px}
+.scroll{border-right:5px solid #b9b09a}
+.pick{cursor:pointer;border:3px solid transparent;border-radius:14px;padding:12px;margin-bottom:18px}
+.pick.selected{border-color:#2f7d4f}
+</style>
+
+<div class="pick" data-choice="panel" onclick="toggleSelect(this)">
+<h3>A · Panel al lado (mi recomendación)</h3>
+<p>Como el inicio: el texto o la pregunta a la izquierda; a la derecha, siempre quietos, la mascota, los avisos y los botones.</p>
+<div class="row">
+ <div class="t">
+  <div class="box grow scroll">Cuaderno de Dani. Sábado. Hoy hice una promesa muy grande. Le dije a Beto: «Esta noche haremos el mejor campamento de la historia». Será en el patio de mi casa, porque el bosque queda lejos. Mamá dijo que sí con tres condiciones. Uno: nada de fuego. Dos: todos con pijama abrigada. Tres: si alguien se asusta, entramos a la casa. Papá me prestó su vieja carpa inflable. Es verde, enorme y huele a viaje. Hice una lista en mi cuaderno: carpa, linterna, bolsas de dormir…</div>
+  <div class="side"><div class="head"><div class="x">✕</div><div class="bar"></div></div><div style="flex:1"></div><div class="b">🔊 Escuchar</div><div class="b p">Siguiente →</div></div>
+ </div>
+ <div class="t">
+  <div class="box grow"><b>▸ Volver al texto</b><h3 style="margin:8px 0 2px;font-size:15px;color:#1c2b24">¿Dónde será el campamento?</h3>
+   <div class="o no"><span class="k">✕</span>En la playa</div><div class="o"><span class="k">B</span>En el colegio</div><div class="o ok"><span class="k">✓</span>En el patio de la casa de Dani</div><div class="o"><span class="k">D</span>En un bosque lejano</div></div>
+  <div class="side"><div class="head"><div class="x">✕</div><div class="bar"></div></div><div class="mas">🦊</div><div class="fb">¡Casi! Mira otra vez con calma.</div><div style="flex:1"></div><div class="b p">Siguiente →</div></div>
+ </div>
+</div>
+</div>
+
+<div class="pick" data-choice="barra" onclick="toggleSelect(this)">
+<h3>B · Barra fija abajo</h3>
+<p>Se parece a hoy: una sola columna ancha y los botones pegados al borde de abajo. Cambia menos, pero queda menos alto para el texto y el aviso tapa parte de las opciones si no caben.</p>
+<div class="row">
+ <div class="t col">
+  <div class="head"><div class="x">✕</div><div class="bar"></div></div>
+  <div class="box grow scroll">Cuaderno de Dani. Sábado. Hoy hice una promesa muy grande. Le dije a Beto: «Esta noche haremos el mejor campamento de la historia». Será en el patio de mi casa, porque el bosque queda lejos. Mamá dijo que sí con tres condiciones. Uno: nada de fuego. Dos: todos con pijama abrigada. Tres: si alguien se asusta, entramos a la casa. Papá me prestó su vieja carpa inflable. Es verde, enorme y huele a viaje. Hice una lista en mi cuaderno: carpa, linterna, bolsas de dormir, sándwiches y malvaviscos.</div>
+  <div style="display:flex;justify-content:space-between"><div class="b">🔊 Escuchar</div><div class="b p">Siguiente →</div></div>
+ </div>
+ <div class="t col">
+  <div class="head"><div class="x">✕</div><div class="bar"></div></div>
+  <div class="box grow scroll"><b>▸ Volver al texto</b><h3 style="margin:6px 0 0;font-size:15px;color:#1c2b24">¿Dónde será el campamento?</h3>
+   <div class="o no"><span class="k">✕</span>En la playa</div><div class="o"><span class="k">B</span>En el colegio</div><div class="o ok"><span class="k">✓</span>En el patio de la casa de Dani</div><div class="o"><span class="k">D</span>En un bosque lejano</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><span style="font-size:28px">🦊</span><div class="fb" style="flex:1">¡Casi! Mira otra vez con calma.</div><div class="b p">Siguiente →</div></div>
+ </div>
+</div>
+</div>
+
+<p class="subtitle">Con la tableta parada, las dos quedan como B. La mascota sigue sin aparecer mientras se lee. «Volver al texto» sigue cerrado hasta que se toca, como hoy.</p>

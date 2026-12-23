@@ -14,6 +14,12 @@ test("ids únicos", function () {
   assert.equal(new Set(BOOKS.map(function (b) { return b.id; })).size, BOOKS.length);
 });
 
+test("son doce y cuatro vienen abiertos", function () {
+  assert.equal(BOOKS.length, 12);
+  assert.deepEqual(BOOKS.filter(function (b) { return b.initial; }).map(function (b) { return b.id; }).sort(),
+    ["c0004", "c0095", "c0256", "c0350"]);
+});
+
 BOOKS.forEach(function (b) {
   test(b.id + ": textos, imágenes, preguntas y créditos", function () {
     both(b.title, "título");

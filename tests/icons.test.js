@@ -25,7 +25,7 @@ test("app.js no dibuja emojis en controles", function () {
   fs.readFileSync(path.join(__dirname, "../src/app.js"), "utf8").split("\n").forEach(function (line, i) {
     if (/^\s*(\/\/|\/\*|\*)/.test(line)) return;
     var code = line.replace(/\s\/\/.*$/, "");
-    if (/fb\.innerHTML|randomPraise\(\)|state\.avatar/.test(code)) return;
+    if (/fb\.innerHTML|randomPraise\(\)/.test(code)) return;
     code = code.replace(/\\u([0-9a-fA-F]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); });
     if (EMOJI.test(code)) bad.push((i + 1) + ": " + code.trim().slice(0, 80));
   });

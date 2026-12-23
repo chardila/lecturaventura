@@ -180,6 +180,11 @@ section > h2.plate { margin-bottom: 14px; }
 .btn .ui-ic { margin-right: .25em; }
 .big-ic .ui-ic { width: 1em; height: 1em; }
 
+/* Mascota: una fila de cinco caras; la cara es la posición del fondo */
+.mascot { display: inline-block; width: 64px; height: 64px; flex: none; background-repeat: no-repeat; background-size: 500% 100%; }
+.mascot.pop { animation: mascot-pop .4s ease; }
+@keyframes mascot-pop { 50% { transform: translateY(-6px) scale(1.08); } }
+
 /* Nunito: controles y títulos; lo que se lee conserva su letra */
 .btn, h1, .sheet > h2, section > h2, .sec-head h2, .chip, .eyebrow, .hud .who, .seg button, .toast {
   font-family: var(--font-ui);
@@ -192,11 +197,7 @@ section > h2.plate { margin-bottom: 14px; }
   padding: 10px 14px; border: var(--edge); box-shadow: var(--shadow);
   position: sticky; top: 6px; z-index: 20; flex-wrap: wrap;
 }
-.hud .avatar {
-  width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 26px;
-  background: var(--c-surface-2); flex: none;
-}
+.mascot-btn { width: var(--tap); height: var(--tap); min-width: 64px; min-height: 64px; padding: 0; border: 0; border-radius: 50%; background: var(--c-surface-2); display: grid; place-items: center; flex: none; cursor: pointer; touch-action: manipulation; }
 .hud + .btn-row { margin-top: 16px; }
 .hud .who { font-weight: 700; margin-right: auto; }
 .hud .who small { display: block; font-weight: 600; color: var(--c-ink-soft); font-size: .72rem; }
@@ -297,6 +298,11 @@ section > h2.plate { margin-bottom: 14px; }
 .feedback.show { display: block; animation: pop .3s ease both; }
 .feedback.ok  { background: var(--c-ok-bg); color: var(--c-ok-ink); }
 .feedback.no  { background: var(--c-bad-bg); color: var(--c-bad-ink); }
+.feedback.show.with-mascot { display: flex; align-items: center; gap: 12px; }
+.feedback.with-mascot > div { min-width: 0; }
+.peeking .feedback .mascot { display: none; }
+.mission .mascot { width: 48px; height: 48px; }
+#screen-result .mascot { display: block; width: 128px; height: 128px; margin: 0 auto; }
 
 /* Fortschritt / Timer */
 .bar { height: 18px; background: var(--c-surface-2); border-radius: 999px; overflow: hidden; border: var(--edge); }
@@ -417,11 +423,11 @@ section > h2.plate { margin-bottom: 14px; }
 /* 7. Perfiles ------------------------------------------------ */
 .profile-grid { justify-content: center; margin-top: 18px; }
 .profile-tile { text-align: center; }
-.profile-avatar { display: inline-block; font-size: 3.2rem; width: 96px; height: 96px; line-height: 96px; border-radius: 50%; background: var(--c-surface-2); }
+.profile-tile .mascot, .mascot-card .mascot { display: block; width: 96px; height: 96px; margin: 0 auto; }
+.mascot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; width: 100%; }
+.mascot-card { text-align: center; font-weight: 800; }
+.mascot-card[aria-pressed="true"] { border-color: var(--c-focus); box-shadow: 0 0 0 4px var(--c-focus); }
 .text-input { font: inherit; font-size: 1.3rem; padding: 12px 14px; border-radius: var(--radius-sm); border: 2px solid var(--c-line); background: var(--c-surface); color: var(--c-ink); min-height: var(--tap); max-width: 100%; text-align: center; }
-.avatar-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.avatar-opt { font-size: 2rem; width: var(--tap); height: var(--tap); border-radius: 50%; border: 3px solid transparent; background: var(--c-surface-2); }
-.avatar-opt.on { border-color: var(--c-focus); }
 .text-peek { margin-bottom: 12px; }
 .text-peek summary { cursor: pointer; min-height: var(--tap); padding: 20px 0; font-weight: 700; touch-action: manipulation; }
 .reading-week, .reading-session { margin-bottom: 18px; }

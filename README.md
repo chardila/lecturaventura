@@ -11,6 +11,7 @@ Abrir `index.html` en el navegador.
 Al abrir la app aparece **¿Quién juega?**, con un perfil por niño. Cada perfil guarda su propio progreso y sus ajustes (idioma, tamaño y tipo de letra, tema, sonido y **cronómetro y comodines**, apagados por defecto; sin ellos el niño no ve ninguna presión de tiempo); el niño no cambia ajustes por su cuenta.
 - Los perfiles se crean en la **🔒 Zona de padres** (se entra resolviendo una multiplicación; es una barrera para niños pequeños, no seguridad real). Allí también se editan, se ve el informe de cada niño, se **borra el progreso** de un perfil (conserva sus ajustes), se **elimina** un perfil y se **borra todo**. Cada borrado pide confirmación.
 - El idioma es del perfil: un niño puede jugar en inglés y otro en español. La práctica en voz alta solo aparece en perfiles en español.
+- Cada jugador se identifica con una **mascota** que elige al entrar por primera vez y puede cambiar en el inicio. Celebra al acertar, anima al fallar y responde al tocarla; no aparece mientras se lee, antes de responder ni en la práctica en voz alta.
 - Máximo 8 perfiles. Los datos viven **solo en el dispositivo**: si se borran los datos del navegador, se pierden todos los perfiles.
 
 ## Historias largas
@@ -38,13 +39,14 @@ Los botones "Escuchar" y "Oír la frase" usan audios pregenerados con voces neur
 - Diseño: `docs/superpowers/specs/2026-11-02-voces-pregeneradas-design.md`.
 
 ## Desarrollo
-- Pruebas de la lógica pura: `node --test tests/*.test.js` (`src/practice.js`, `src/recognizer.js`, `src/profiles.js`, `src/library.js`, `src/voice.js` y el contenido de las historias largas).
+- Pruebas de la lógica pura: `node --test tests/*.test.js` (`src/practice.js`, `src/recognizer.js`, `src/profiles.js`, `src/mascots.js`, `src/library.js`, `src/voice.js` y el contenido de las historias largas).
 - `tools/generar-voces.js`: genera los audios de `audio/`; `tests/voice*.test.js` y `tests/generar-voces.test.js` prueban claves, cobertura y generador.
 - `src/content.js`: textos de la interfaz e historias (es/en).
 - `src/app.js`: lógica. `src/styles.css`, `src/shell.html`: diseño y estructura (el escenario de campamento está en `shell.html`).
 - Colores: todos son tokens de `styles.css`, con un bloque para día y otro para noche; `tests/skin.test.js` vigila que no haya colores sueltos y que se lean.
 - `src/icons.js`: iconos propios (`Icons.svg("nombre")`); los controles no usan emojis (`tests/icons.test.js`).
 - `src/fonts/`: Nunito (licencia OFL); `build.sh` la incrusta en `index.html`.
+- `src/mascots.js` y `src/mascots/`: las 21 mascotas (arte de [page-mascot](https://github.com/nilbuild/page-mascot), licencia MIT); `build.sh` las incrusta en `index.html` y `tools/recortar-mascotas.sh` regenera las hojas.
 - Después de editar `src/`: `bash build.sh` regenera `index.html`.
 - Un mundo aparece en un idioma solo si sus historias tienen texto en ese idioma. Hoy ambos idiomas tienen los 5 mundos (15 historias) más las 6 historias largas.
 

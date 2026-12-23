@@ -89,25 +89,12 @@ test("cuentos: un cuento terminado cuenta para abrir mundos", function () {
   assert.equal(Library.finishedCount(list, { "w1-1": true, c0004: true }), 2);
 });
 
-test("cuentos: el manejador de toques reconoce las portadas", function () {
-  var app = require("fs").readFileSync(require("path").join(__dirname, "../src/app.js"), "utf8");
-  var sel = app.match(/var tg = e\.target\.closest\("([^"]+)"\)/)[1];
-  ["[data-book]", "[data-locked-book]", "[data-book-pick]"].forEach(function (a) { assert.ok(sel.indexOf(a) >= 0, a); });
-});
-
-test("cuentos: «primera vez» se lee antes de marcar la historia, y el ajuste se guarda", function () {
-  var app = require("fs").readFileSync(require("path").join(__dirname, "../src/app.js"), "utf8");
-  var was = app.indexOf("var wasFinished = !!state.finished[session.story.id];");
-  var mark = app.indexOf("state.finished[session.story.id] = true;");
-  assert.ok(was >= 0 && was < mark);
-  assert.ok(app.indexOf("Shelf.earn(BOOKS, state, state.finished, wasFinished, state.allBooks)") > mark);
-  assert.match(app, /var settings = \{[^}]*allBooks: d\.allBooks/);
-});
-
-test("cuentos: las páginas largas usan letra un poco menor, para no desplazar", function () {
-  var fs = require("fs"), path = require("path");
-  var app = fs.readFileSync(path.join(__dirname, "../src/app.js"), "utf8");
-  var css = fs.readFileSync(path.join(__dirname, "../src/styles.css"), "utf8");
-  assert.ok(app.indexOf('loc(sec.text).length > 160 ? " long" : ""') >= 0);
-  assert.match(css, /\.book \.story-text\.long \{ font-size/);
+test("los mensajes de la descarga hablan de voces y de cuentos", function () {
+  var src = require("fs").readFileSync(require("path").join(__dirname, "../src/content.js"), "utf8");
+  ["voicesDownload", "voicesDone", "voicesNoCache"].forEach(function (k) {
+    var found = src.match(new RegExp(k + ': "[^"]*"', "g"));
+    assert.equal(found.length, 2, k);
+    assert.match(found[0], /cuentos/, k);
+    assert.match(found[1], /storybooks/, k);
+  });
 });

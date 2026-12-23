@@ -28,6 +28,14 @@ function buildManifest(clips, sizeOf, images) {
   return out;
 }
 
+// Cada ruta de imagen lleva la huella de su contenido (?v=…): una imagen corregida es una dirección nueva
+// y la tableta la vuelve a bajar aunque tenga guardada la anterior.
+function stampImages(source, read) {
+  return source.replace(/(cuentos\/\d{4}\/\d{2}\.jpg)(\?v=[0-9a-f]+)?/g, function (all, file) {
+    return file + "?v=" + require("crypto").createHash("sha1").update(read(file)).digest("hex").slice(0, 8);
+  });
+}
+
 function bookImages(books) {
   return books.reduce(function (all, b) {
     return all.concat([b.cover], b.pages.map(function (p) { return p.img; }));
@@ -76,7 +84,7 @@ function withRetries(clip, outPath, tries) {
 
 function abs(rel) { return path.join(ROOT, rel); }
 function existsNonEmpty(rel) { try { return fs.statSync(abs(rel)).size > 0; } catch (e) { return false; } }
-function sizeOf(rel) { try { return fs.statSync(abs(rel)).size; } catch (e) { return 0; } }
+function sizeOf(rel) { try { return fs.statSync(abs(rel.split("?")[0])).size; } catch (e) { return 0; } }
 
 function main(argv) {
   var dry = argv.indexOf("--dry-run") !== -1;
@@ -84,6 +92,12 @@ function main(argv) {
   var concurrency = ci !== -1 ? parseInt(argv[ci + 1], 10) : 4;
   if (!(concurrency > 0)) concurrency = 4;
 
+  var booksFile = abs("src/books.js");
+  if (!dry) {
+    var source = fs.readFileSync(booksFile, "utf8");
+    var stamped = stampImages(source, function (file) { return fs.readFileSync(abs(file)); });
+    if (stamped !== source) fs.writeFileSync(booksFile, stamped);
+  }
   var books = require("../src/books.js");
   var clips = Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
   var missing = planMissing(clips, existsNonEmpty);

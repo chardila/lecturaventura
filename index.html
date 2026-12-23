@@ -400,9 +400,11 @@ section > h2.plate { margin-bottom: 14px; }
 
 /* Cuentos ilustrados. Teléfono: la página se desplaza; tableta: todo a la vista. */
 .book-item { display: flex; flex-direction: column; gap: 8px; }
-.book-card { flex: 1; }
+.book-card { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-start; }   /* sin esto el botón centra y la cerrada, sin «Créditos», queda más abajo */
+.book-card .lock { position: absolute; top: 8px; right: 8px; float: none; padding: 4px 8px; border-radius: 10px; background: var(--c-locked-bg); }
 .book-offer { margin: 18px 0; text-align: center; }
-.book-picks { grid-template-columns: repeat(auto-fit, minmax(140px, 240px)); justify-content: center; }
+.book-picks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 240px); justify-content: center; }
+.book-picks .card { min-width: 0; padding: 10px; overflow-wrap: break-word; }
 .book-card .cover { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 12px; display: block; margin-bottom: 8px; }
 .credits { font-size: .85rem; color: var(--c-ink-soft); overflow-wrap: anywhere; margin-top: 14px; }
 .credits p { margin: 4px 0; }
@@ -422,6 +424,7 @@ section > h2.plate { margin-bottom: 14px; }
   .book .lesson-scroll { display: flex; flex-direction: column; }
   .book .story-text { margin: auto 0; font-size: calc(1.8rem * var(--read-scale)); }   /* centrado; si no cabe, desplaza desde arriba */
   .book .story-text.long { font-size: calc(1.45rem * var(--read-scale)); line-height: 1.55; }
+  .book .story-text.longer { font-size: calc(1.3rem * var(--read-scale)); line-height: 1.5; }
 }
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 520px) {
   .in-lesson .book { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -903,13 +906,13 @@ const UI = {
     minShort: "min",
     noData: "Todavía no hay datos. ¡Jueguen primero una aventura!",
     voicesTitle: "Voces y cuentos para usar sin internet",
-    voicesDownload: "Descargar voces ({lang})",
+    voicesDownload: "Descargar voces y cuentos ({lang})",
     voicesSize: "Se descargarán unos {mb} MB. Mejor con wifi. ¿Continuar?",
-    voicesProgress: "Descargando voces: {done} de {total}",
-    voicesDone: "Listo: las voces ya están en este dispositivo.",
+    voicesProgress: "Descargando: {done} de {total}",
+    voicesDone: "Listo: las voces y los cuentos ya están en este dispositivo.",
     voicesCancel: "Cancelar",
-    voicesNoCache: "Este navegador no puede guardar las voces para usarlas sin internet.",
-    voicesError: "No se pudo obtener la lista de voces. Abre la app desde internet (no desde un archivo) y vuelve a intentar.",
+    voicesNoCache: "Este navegador no puede guardar las voces ni los cuentos para usarlos sin internet.",
+    voicesError: "No se pudo obtener la lista de descargas. Abre la app desde internet (no desde un archivo) y vuelve a intentar.",
     voicesPartial: "Se guardaron {done} de {total}. Vuelve a intentar para bajar el resto.",
     noVoice: "Este navegador no tiene voz para leer en voz alta. Prueba con otro navegador o instala una voz.",
     abc: "A B C"
@@ -1115,13 +1118,13 @@ const UI = {
     noData: "No data yet – play an adventure first!",
     abc: "A B C",
     voicesTitle: "Voices and storybooks for offline use",
-    voicesDownload: "Download voices ({lang})",
+    voicesDownload: "Download voices and storybooks ({lang})",
     voicesSize: "About {mb} MB will be downloaded. Better on wifi. Continue?",
-    voicesProgress: "Downloading voices: {done} of {total}",
-    voicesDone: "Done: the voices are now stored on this device.",
+    voicesProgress: "Downloading: {done} of {total}",
+    voicesDone: "Done: the voices and storybooks are now stored on this device.",
     voicesCancel: "Cancel",
-    voicesNoCache: "This browser cannot store the voices for offline use.",
-    voicesError: "Could not get the voice list. Open the app online (not from a file) and try again.",
+    voicesNoCache: "This browser cannot store the voices or storybooks for offline use.",
+    voicesError: "Could not get the download list. Open the app online (not from a file) and try again.",
     voicesPartial: "Saved {done} of {total}. Try again to download the rest.",
     noVoice: "This browser has no voice for reading aloud. Try another browser or install a voice."
   }
@@ -4763,60 +4766,60 @@ var BOOKS = [
       "es": "Una casa para Ratón",
       "en": "A house for Mouse"
     },
-    "cover": "cuentos/0350/01.jpg",
+    "cover": "cuentos/0350/01.jpg?v=163a0b2f",
     "pages": [
       {
-        "img": "cuentos/0350/02.jpg",
+        "img": "cuentos/0350/02.jpg?v=03f5686d",
         "es": "Ratón estaba buscando una casa nueva.",
         "en": "Mouse was looking for a new house."
       },
       {
-        "img": "cuentos/0350/03.jpg",
+        "img": "cuentos/0350/03.jpg?v=9853ced3",
         "es": "Esta parece una casa bonita.",
         "en": "This looks like a nice house."
       },
       {
-        "img": "cuentos/0350/04.jpg",
+        "img": "cuentos/0350/04.jpg?v=3f0782a2",
         "es": "«Puedes venir a dormir conmigo», dijo Perrito. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Puppy. \"Thank you,\" said Mouse."
       },
       {
-        "img": "cuentos/0350/05.jpg",
+        "img": "cuentos/0350/05.jpg?v=90eae3fe",
         "es": "Esa noche, Ratón tuvo sueños llenos de saltos y de barro.",
         "en": "That night, Mouse's dreams were bouncy and muddy."
       },
       {
-        "img": "cuentos/0350/06.jpg",
+        "img": "cuentos/0350/06.jpg?v=8a9b2218",
         "es": "«Puedes venir a dormir conmigo», dijo Loro. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Parrot. \"Thank you,\" said Mouse."
       },
       {
-        "img": "cuentos/0350/07.jpg",
+        "img": "cuentos/0350/07.jpg?v=3e97eadd",
         "es": "Esa noche, Ratón tuvo sueños ruidosos y alborotados.",
         "en": "That night, Mouse's dreams were noisy and wild."
       },
       {
-        "img": "cuentos/0350/08.jpg",
+        "img": "cuentos/0350/08.jpg?v=72bc035b",
         "es": "«Puedes venir a dormir conmigo», dijo Pez. «Gracias», dijo Ratón.",
         "en": "\"You can come and sleep with me,\" said Fish. \"Thank you,\" said Mouse."
       },
       {
-        "img": "cuentos/0350/09.jpg",
+        "img": "cuentos/0350/09.jpg?v=5da24085",
         "es": "Esa noche, Ratón tuvo sueños fríos y mojados.",
         "en": "That night, Mouse's dreams were cold and wet."
       },
       {
-        "img": "cuentos/0350/11.jpg",
+        "img": "cuentos/0350/11.jpg?v=8ec2bfd6",
         "es": "Ratón necesitaba un lugar calientico y seco.",
         "en": "Mouse needed somewhere warm and dry."
       },
       {
-        "img": "cuentos/0350/12.jpg",
-        "es": "Ratón encontró una biblioteca cerca.",
+        "img": "cuentos/0350/12.jpg?v=7ed7e1a6",
+        "es": "Ratón encontró un estante con libros cerca.",
         "en": "Mouse found a bookshelf nearby."
       },
       {
-        "img": "cuentos/0350/13.jpg",
+        "img": "cuentos/0350/13.jpg?v=cc2f784a",
         "es": "Esa noche, Ratón tuvo sueños cálidos y acogedores. Buenas noches, Ratón.",
         "en": "That night, Mouse had warm and cosy dreams. Good night Mouse."
       }
@@ -4915,65 +4918,65 @@ var BOOKS = [
       "es": "¡Zama es genial!",
       "en": "Zama is great!"
     },
-    "cover": "cuentos/0095/01.jpg",
+    "cover": "cuentos/0095/01.jpg?v=13eb488c",
     "pages": [
       {
-        "img": "cuentos/0095/02.jpg",
+        "img": "cuentos/0095/02.jpg?v=de660c73",
         "es": "Mi hermanito duerme hasta muy tarde. Yo me despierto temprano, ¡porque soy genial!",
         "en": "My little brother sleeps very late. I wake early, because I am great!"
       },
       {
-        "img": "cuentos/0095/03.jpg",
+        "img": "cuentos/0095/03.jpg?v=13eb488c",
         "es": "Yo soy quien deja entrar el sol.",
         "en": "I am the one who lets in the sun."
       },
       {
-        "img": "cuentos/0095/04.jpg",
+        "img": "cuentos/0095/04.jpg?v=4a83c4f5",
         "es": "«Eres mi lucero de la mañana», dice mamá.",
         "en": "\"You're my morning star,\" says Ma."
       },
       {
-        "img": "cuentos/0095/05.jpg",
+        "img": "cuentos/0095/05.jpg?v=99f35f5e",
         "es": "Me baño sola, no necesito ayuda.",
         "en": "I wash myself, I don't need any help."
       },
       {
-        "img": "cuentos/0095/06.jpg",
+        "img": "cuentos/0095/06.jpg?v=272cee5e",
         "es": "Puedo con el agua fría y con el jabón azul que huele feo.",
         "en": "I can cope with cold water and blue smelly soap."
       },
       {
-        "img": "cuentos/0095/07.jpg",
+        "img": "cuentos/0095/07.jpg?v=b50498db",
         "es": "Mamá me recuerda: «No te olvides de los dientes». Yo contesto: «¡Yo nunca me olvido!».",
         "en": "Ma reminds, \"Don't forget teeth.\" I reply, \"Never, not me!\""
       },
       {
-        "img": "cuentos/0095/08.jpg",
+        "img": "cuentos/0095/08.jpg?v=18c871b9",
         "es": "Después de bañarme, saludo al abuelo y a la tía, y les deseo un buen día.",
         "en": "After washing, I greet Grandpa and Auntie, and wish them a good day."
       },
       {
-        "img": "cuentos/0095/09.jpg",
+        "img": "cuentos/0095/09.jpg?v=6c33e6a9",
         "es": "Luego me visto solita. «Ya estoy grande, mamá», le digo.",
         "en": "Then I dress myself, \"I'm big now Ma,\" I say."
       },
       {
-        "img": "cuentos/0095/10.jpg",
+        "img": "cuentos/0095/10.jpg?v=67e28c5c",
         "es": "Sé abrocharme los botones y las hebillas de los zapatos.",
         "en": "I can close my buttons and buckle my shoes."
       },
       {
-        "img": "cuentos/0095/11.jpg",
+        "img": "cuentos/0095/11.jpg?v=09f8ecac",
         "es": "Y me encargo de que mi hermanito sepa todas las noticias del colegio.",
         "en": "And I make sure little brother knows all the school news."
       },
       {
-        "img": "cuentos/0095/12.jpg",
+        "img": "cuentos/0095/12.jpg?v=f8711eb0",
         "es": "En clase hago todo lo mejor que puedo.",
         "en": "In class I do my best in every way."
       },
       {
-        "img": "cuentos/0095/13.jpg",
+        "img": "cuentos/0095/13.jpg?v=38016626",
         "es": "Hago todas estas cosas buenas cada día. Pero lo que más me gusta es ¡jugar y jugar!",
         "en": "I do all these good things every day. But the thing I like most, is to play and play!"
       }
@@ -5067,45 +5070,45 @@ var BOOKS = [
       "es": "Cabra, Perro y Vaca",
       "en": "Goat, Dog, and Cow"
     },
-    "cover": "cuentos/0004/01.jpg",
+    "cover": "cuentos/0004/01.jpg?v=beaf9804",
     "pages": [
       {
-        "img": "cuentos/0004/02.jpg",
+        "img": "cuentos/0004/02.jpg?v=beaf9804",
         "es": "Cabra, Perro y Vaca eran muy buenos amigos. Un día salieron de viaje en un taxi.",
         "en": "Goat, Dog, and Cow were great friends. One day they went on a journey in a taxi."
       },
       {
-        "img": "cuentos/0004/03.jpg",
+        "img": "cuentos/0004/03.jpg?v=946d8989",
         "es": "Cuando llegaron, el conductor les pidió que pagaran el pasaje. Vaca pagó lo suyo.",
         "en": "When they reached the end of their journey, the driver asked them to pay their fares. Cow paid her fare."
       },
       {
-        "img": "cuentos/0004/04.jpg",
+        "img": "cuentos/0004/04.jpg?v=364a3617",
         "es": "Perro pagó un poco de más, porque no tenía el dinero exacto.",
         "en": "Dog paid a bit extra, because he did not have the correct money."
       },
       {
-        "img": "cuentos/0004/05.jpg",
+        "img": "cuentos/0004/05.jpg?v=e5a91899",
         "es": "El conductor iba a darle las vueltas a Perro cuando Cabra salió corriendo sin pagar nada.",
         "en": "The driver was about to give Dog his change when Goat ran away without paying anything."
       },
       {
-        "img": "cuentos/0004/06.jpg",
+        "img": "cuentos/0004/06.jpg?v=72d2be81",
         "es": "El conductor se puso muy bravo. Arrancó sin darle las vueltas a Perro.",
         "en": "The driver was very annoyed. He drove away without giving Dog his change."
       },
       {
-        "img": "cuentos/0004/07.jpg",
+        "img": "cuentos/0004/07.jpg?v=f25e9e85",
         "es": "Por eso, todavía hoy, Perro corre hacia los carros para mirar adentro y encontrar al conductor que le debe las vueltas.",
         "en": "That is why, even today, Dog runs towards a car to peep inside and find the driver who owes him his change."
       },
       {
-        "img": "cuentos/0004/08.jpg",
+        "img": "cuentos/0004/08.jpg?v=c2c9a542",
         "es": "Cabra huye cuando oye un carro. Tiene miedo de que la detengan por no haber pagado su pasaje.",
         "en": "Goat runs away from the sound of a car. She is afraid she will be arrested for not paying her fare."
       },
       {
-        "img": "cuentos/0004/09.jpg",
+        "img": "cuentos/0004/09.jpg?v=db1148f6",
         "es": "Y Vaca no se preocupa cuando viene un carro. Cruza la carretera despacio, porque sabe que pagó todo su pasaje.",
         "en": "And Cow is not bothered when a car is coming. Cow takes her time crossing the road because she knows she paid her fare in full."
       }
@@ -5200,45 +5203,45 @@ var BOOKS = [
       "es": "Khalai les habla a las plantas",
       "en": "Khalai talks to plants"
     },
-    "cover": "cuentos/0089/01.jpg",
+    "cover": "cuentos/0089/01.jpg?v=9f9e98f5",
     "pages": [
       {
-        "img": "cuentos/0089/02.jpg",
+        "img": "cuentos/0089/02.jpg?v=508cd4af",
         "es": "Ella es Khalai. Tiene siete años. En su idioma, el lubukusu, su nombre quiere decir «la buena».",
         "en": "This is Khalai. She is seven years old. Her name means 'the good one' in her language, Lubukusu."
       },
       {
-        "img": "cuentos/0089/03.jpg",
+        "img": "cuentos/0089/03.jpg?v=043260df",
         "es": "Khalai se despierta y le habla al naranjo. «Por favor, naranjo, crece mucho y danos muchas naranjas maduras».",
         "en": "Khalai wakes up and talks to the orange tree. \"Please orange tree, grow big and give us lots of ripe oranges.\""
       },
       {
-        "img": "cuentos/0089/04.jpg",
+        "img": "cuentos/0089/04.jpg?v=aa13d83b",
         "es": "Khalai camina hacia la escuela. Por el camino le habla al pasto. «Por favor, pasto, ponte más verde y no te seques».",
         "en": "Khalai walks to school. On the way she talks to the grass. \"Please grass, grow greener and don't dry up.\""
       },
       {
-        "img": "cuentos/0089/05.jpg",
+        "img": "cuentos/0089/05.jpg?v=4518c3e0",
         "es": "Khalai pasa junto a unas flores silvestres. «Por favor, flores, sigan floreciendo para que pueda ponérmelas en el pelo».",
         "en": "Khalai passes wild flowers. \"Please flowers, keep blooming so I can put you in my hair.\""
       },
       {
-        "img": "cuentos/0089/06.jpg",
+        "img": "cuentos/0089/06.jpg?v=15311efc",
         "es": "En la escuela, Khalai le habla al árbol que está en medio del patio. «Por favor, árbol, saca ramas grandes para que podamos leer bajo tu sombra».",
         "en": "At school, Khalai talks to the tree in the middle of the compound. \"Please tree, put out big branches so we can read under your shade.\""
       },
       {
-        "img": "cuentos/0089/07.jpg",
+        "img": "cuentos/0089/07.jpg?v=ef87c2b9",
         "es": "Khalai le habla a la cerca de matas que rodea su escuela. «Por favor, crece fuerte y no dejes entrar a la gente mala».",
         "en": "Khalai talks to the hedge around her school. \"Please grow strong and stop bad people from coming in.\""
       },
       {
-        "img": "cuentos/0089/08.jpg",
+        "img": "cuentos/0089/08.jpg?v=b927d72d",
         "es": "Cuando Khalai vuelve de la escuela, visita al naranjo. «¿Ya están maduras tus naranjas?», pregunta Khalai.",
         "en": "When Khalai returns home from school, she visits the orange tree. \"Are your oranges ripe yet?\" asks Khalai."
       },
       {
-        "img": "cuentos/0089/09.jpg",
+        "img": "cuentos/0089/09.jpg?v=9f9e98f5",
         "es": "«Las naranjas todavía están verdes», suspira Khalai. «Nos vemos mañana, naranjo», dice Khalai. «¡A lo mejor entonces tendrás una naranja madura para mí!».",
         "en": "\"The oranges are still green,\" sighs Khalai. \"I will see you tomorrow orange tree,\" says Khalai. \"Perhaps then you will have a ripe orange for me!\""
       }
@@ -5331,85 +5334,85 @@ var BOOKS = [
       "es": "La decisión",
       "en": "Decision"
     },
-    "cover": "cuentos/0027/01.jpg",
+    "cover": "cuentos/0027/01.jpg?v=8ecdd5db",
     "pages": [
       {
-        "img": "cuentos/0027/02.jpg",
+        "img": "cuentos/0027/02.jpg?v=3abef2fe",
         "es": "Mi pueblo tenía muchos problemas. Hacíamos una fila larga para sacar agua de una sola llave.",
         "en": "My village had many problems. We made a long line to fetch water from one tap."
       },
       {
-        "img": "cuentos/0027/03.jpg",
+        "img": "cuentos/0027/03.jpg?v=4c04ebb4",
         "es": "Esperábamos la comida que otros nos regalaban.",
         "en": "We waited for food donated by others."
       },
       {
-        "img": "cuentos/0027/04.jpg",
+        "img": "cuentos/0027/04.jpg?v=a6a61311",
         "es": "Cerrábamos las casas temprano por miedo a los ladrones.",
         "en": "We locked our houses early because of thieves."
       },
       {
-        "img": "cuentos/0027/05.jpg",
+        "img": "cuentos/0027/05.jpg?v=19803350",
         "es": "Muchos niños dejaron de ir a la escuela.",
         "en": "Many children dropped out of school."
       },
       {
-        "img": "cuentos/0027/06.jpg",
+        "img": "cuentos/0027/06.jpg?v=4080f71a",
         "es": "Las muchachas trabajaban como empleadas en otros pueblos.",
         "en": "Young girls worked as maids in other villages."
       },
       {
-        "img": "cuentos/0027/07.jpg",
+        "img": "cuentos/0027/07.jpg?v=27181ef2",
         "es": "Los muchachos andaban por el pueblo sin qué hacer, mientras otros trabajaban en fincas ajenas.",
         "en": "Young boys roamed around the village while others worked on people's farms."
       },
       {
-        "img": "cuentos/0027/08.jpg",
+        "img": "cuentos/0027/08.jpg?v=d391d67b",
         "es": "Cuando hacía viento, los papeles de la basura quedaban colgando de los árboles y las cercas.",
         "en": "When the wind blew, waste paper hung on trees and fences."
       },
       {
-        "img": "cuentos/0027/09.jpg",
+        "img": "cuentos/0027/09.jpg?v=ab87f27d",
         "es": "La gente se cortaba con los vidrios rotos que otros botaban sin cuidado.",
         "en": "People were cut by broken glass that was thrown carelessly."
       },
       {
-        "img": "cuentos/0027/10.jpg",
+        "img": "cuentos/0027/10.jpg?v=59386450",
         "es": "Hasta que un día la llave se secó y nuestros baldes quedaron vacíos.",
         "en": "Then one day, the tap dried up and our containers were empty."
       },
       {
-        "img": "cuentos/0027/11.jpg",
+        "img": "cuentos/0027/11.jpg?v=af4b3449",
         "es": "Mi papá fue de casa en casa pidiéndole a la gente que fuera a una reunión del pueblo.",
         "en": "My father walked from house to house asking people to attend a village meeting."
       },
       {
-        "img": "cuentos/0027/12.jpg",
+        "img": "cuentos/0027/12.jpg?v=a2259ce9",
         "es": "La gente se reunió bajo un árbol grande y escuchó.",
         "en": "People gathered under a big tree and listened."
       },
       {
-        "img": "cuentos/0027/13.jpg",
+        "img": "cuentos/0027/13.jpg?v=07db77dd",
         "es": "Mi papá se puso de pie y dijo: «Tenemos que trabajar juntos para resolver nuestros problemas».",
         "en": "My father stood up and said, \"We need to work together to solve our problems.\""
       },
       {
-        "img": "cuentos/0027/14.jpg",
+        "img": "cuentos/0027/14.jpg?v=04d91545",
         "es": "Juma, de ocho años, sentado en un tronco, gritó: «Yo puedo ayudar a limpiar».",
         "en": "Eight-year-old Juma, sitting on a tree trunk shouted, \"I can help with cleaning up.\""
       },
       {
-        "img": "cuentos/0027/15.jpg",
+        "img": "cuentos/0027/15.jpg?v=6475ee63",
         "es": "Una mujer dijo: «Las mujeres pueden sembrar comida conmigo».",
         "en": "One woman said, \"The women can join me to grow food.\""
       },
       {
-        "img": "cuentos/0027/16.jpg",
+        "img": "cuentos/0027/16.jpg?v=ace74586",
         "es": "Un hombre se levantó y dijo: «Los hombres vamos a cavar un pozo».",
         "en": "Another man stood up and said, \"The men will dig a well.\""
       },
       {
-        "img": "cuentos/0027/17.jpg",
+        "img": "cuentos/0027/17.jpg?v=8ecdd5db",
         "es": "Todos gritamos a una sola voz: «Tenemos que cambiar nuestra vida». Desde ese día trabajamos juntos para resolver nuestros problemas.",
         "en": "We all shouted with one voice, \"We must change our lives.\" From that day we worked together to solve our problems."
       }
@@ -5502,65 +5505,65 @@ var BOOKS = [
       "es": "El pajarito astuto",
       "en": "The Clever Little Bird"
     },
-    "cover": "cuentos/0074/01.jpg",
+    "cover": "cuentos/0074/01.jpg?v=54b11491",
     "pages": [
       {
-        "img": "cuentos/0074/02.jpg",
+        "img": "cuentos/0074/02.jpg?v=17942ecd",
         "es": "Hace mucho tiempo, los pájaros hicieron una reunión. Querían tener un rey.",
         "en": "Once long ago, the birds had a meeting. They wanted a king."
       },
       {
-        "img": "cuentos/0074/03.jpg",
+        "img": "cuentos/0074/03.jpg?v=e1c0506d",
         "es": "El águila quería ser el rey. Los otros pájaros dijeron: «Tu canto es demasiado triste para ser rey». El avestruz quería ser el rey. Los otros dijeron: «Tú no puedes volar».",
         "en": "The Eagle wanted to be king. The other birds said, \"Your call is too sad to be king\". The Ostrich wanted to be king. The other birds said, \"You can't fly\"."
       },
       {
-        "img": "cuentos/0074/04.jpg",
+        "img": "cuentos/0074/04.jpg?v=726ebd85",
         "es": "El pavo real quería ser el rey. Los otros dijeron: «Eres muy creído. No puedes ser rey». El búho quería ser el rey. Los otros dijeron: «Tú duermes de día. No puedes ser rey».",
-        "en": "Peacock wanted to be king. The other birds said, \"You are too proud. You cannot be king\". Owl wanted to be king. The other birds said, \"You sleep during the day.You cannot be king\"."
+        "en": "Peacock wanted to be king. The other birds said, \"You are too proud. You cannot be king\". Owl wanted to be king. The other birds said, \"You sleep during the day. You cannot be king\"."
       },
       {
-        "img": "cuentos/0074/05.jpg",
+        "img": "cuentos/0074/05.jpg?v=54b11491",
         "es": "Y así no llegaban a ninguna parte. Entonces un pájaro dijo: «¿Quién puede volar más alto? Ese debe ser el rey». Todos los pájaros volaron arriba, arriba, arriba, hacia el cielo.",
         "en": "And so they did not get too far. Then one bird said, \"Who can fly the highest? That bird should be king\". All the birds flew up up up into the sky."
       },
       {
-        "img": "cuentos/0074/06.jpg",
+        "img": "cuentos/0074/06.jpg?v=6f4d27c3",
         "es": "El ganso voló sobre las montañas más altas del mundo. El águila voló hasta el azul, más arriba de las montañas. Pero el buitre voló sin parar, hacia el sol.",
         "en": "Goose flew over the highest mountains in the world. Eagle flew into the blue above the mountains. But Vulture flew without stopping, up towards the sun."
       },
       {
-        "img": "cuentos/0074/07.jpg",
+        "img": "cuentos/0074/07.jpg?v=36b543f5",
         "es": "Muy por encima de todos, los pájaros oyeron gritar al buitre: «¡Soy el más alto, soy el rey!».",
         "en": "High above them, the birds heard Vulture cry, \"I am the highest, I am king!\""
       },
       {
-        "img": "cuentos/0074/08.jpg",
+        "img": "cuentos/0074/08.jpg?v=1980721f",
         "es": "El buitre oyó una vocecita: «¡Tin, tin, tin! Yo soy el más alto, yo soy el rey». ¡Era Ncede, el pájaro más pequeño de todos! ¡Se había agarrado de las plumas del buitre mientras este subía al cielo!",
         "en": "Vulture heard a tiny voice, \"Tink, tink, tink! I am the highest, I am king.\" It was Ncede, the Neddicky, the smallest bird of all! He had held onto the feathers of Vulture as he flew up into the sky!"
       },
       {
-        "img": "cuentos/0074/09.jpg",
+        "img": "cuentos/0074/09.jpg?v=83c7d112",
         "es": "Entonces el buitre bajó con el pajarito todavía bajo su ala. Los otros pájaros estaban bravos con Ncede. Lo esperaban, listos para arrancarle todas las plumas.",
-        "en": "So Vulture flew down with the little bird still under his wing. The other birds were cross with Ncede. They waited for him, ready to pluck out all his feathers"
+        "en": "So Vulture flew down with the little bird still under his wing. The other birds were cross with Ncede. They waited for him, ready to pluck out all his feathers."
       },
       {
-        "img": "cuentos/0074/10.jpg",
+        "img": "cuentos/0074/10.jpg?v=556c6bbf",
         "es": "Pero el pajarito, que era muy rápido, vio lo bravos que estaban y se metió volando en una cueva de culebra que estaba vacía.",
         "en": "But the quick little bird saw how angry they were, and flew into an empty snake hole."
       },
       {
-        "img": "cuentos/0074/11.jpg",
+        "img": "cuentos/0074/11.jpg?v=c1004748",
         "es": "Los pájaros le pidieron al búho que esperara junto a la cueva y lo atrapara cuando saliera. Así que el búho se sentó frente a la cueva.",
         "en": "The birds told Owl to wait near the hole and catch him when he comes out. So Owl sat in front of the hole."
       },
       {
-        "img": "cuentos/0074/12.jpg",
+        "img": "cuentos/0074/12.jpg?v=17758351",
         "es": "Pero el sol calentaba y pronto el búho se quedó dormido. El pajarito se asomó, vio que el búho dormía y, ¡zas!, salió volando.",
         "en": "But the sun was warm and soon Owl was fast asleep. The little bird peeped out, saw that Owl was asleep, and z-zip, away he went."
       },
       {
-        "img": "cuentos/0074/13.jpg",
+        "img": "cuentos/0074/13.jpg?v=3a6674bf",
         "es": "Al búho le dio mucha pena haber dejado escapar al pajarito. Ahora solo caza de noche. De día duerme, lejos de la vista de los otros pájaros.",
         "en": "Owl was very ashamed that he had let the little bird escape. Now he only hunts at night. In the day, he sleeps, away from the sight of the other birds."
       }
@@ -5654,65 +5657,65 @@ var BOOKS = [
       "es": "Mi primer par de zapatos",
       "en": "My first pair of shoes"
     },
-    "cover": "cuentos/0256/01.jpg",
+    "cover": "cuentos/0256/01.jpg?v=07797f82",
     "pages": [
       {
-        "img": "cuentos/0256/02.jpg",
+        "img": "cuentos/0256/02.jpg?v=d7c35782",
         "es": "Yo nunca había usado zapatos. Cuando veía niños con zapatos bonitos, los miraba con ganas de tener unos.",
         "en": "I had never worn shoes before. When I saw children wearing nice shoes, I would look at them with longing."
       },
       {
-        "img": "cuentos/0256/03.jpg",
+        "img": "cuentos/0256/03.jpg?v=17060ab9",
         "es": "Mi mamá me decía: «En el futuro vas a tener muchos pares, ¡solo espera!». A veces yo no le creía. «¿Cuándo es el futuro?», le pregunté un día.",
         "en": "My mother would say, \"You will have many pairs in the future, just wait!\" Sometimes I did not believe her. \"When is the future?\" I asked her one day."
       },
       {
-        "img": "cuentos/0256/04.jpg",
+        "img": "cuentos/0256/04.jpg?v=b4b90c9e",
         "es": "Pasó el tiempo y ya casi era Navidad. Todos andaban ocupados yendo a la plaza de mercado y volviendo con bolsas llenas de cosas nuevas. «Mamá, ¿vamos a ir a la plaza?», le pregunté.",
         "en": "Time passed and it was nearly Christmas. Everybody was busy going to the market and coming back with bags of new things. \"Mother, are we going to the market?\" I asked her."
       },
       {
-        "img": "cuentos/0256/05.jpg",
+        "img": "cuentos/0256/05.jpg?v=556a4f8d",
         "es": "El día antes de Navidad, mi mamá me despertó más temprano que de costumbre. Me pidió que trajera la canasta grande de mercado que ella siempre llevaba a la plaza.",
         "en": "The day before Christmas, my mother woke me up earlier than usual. She asked me to fetch the big shopping basket she always carried to the market."
       },
       {
-        "img": "cuentos/0256/06.jpg",
+        "img": "cuentos/0256/06.jpg?v=7aa7af00",
         "es": "En la plaza de mercado había muchos papás y mamás con sus hijos. Estaban comprando ropa nueva y haciendo mercado.",
         "en": "At the open-air market there were many parents with their children. They were buying new clothes and stocking up on food."
       },
       {
-        "img": "cuentos/0256/07.jpg",
+        "img": "cuentos/0256/07.jpg?v=85eb5b6a",
         "es": "Fuimos derecho a donde había muchos tipos de zapatos. Abrí los ojos de asombro. Me quedé con la boca abierta mirando filas y filas de zapatos bien ordenados.",
         "en": "We went straight to where there were many different types of shoes. My eyes were wide with amazement. I gaped at row after row of neatly arranged shoes."
       },
       {
-        "img": "cuentos/0256/08.jpg",
+        "img": "cuentos/0256/08.jpg?v=7d449cdb",
         "es": "Después de medirme muchos pares, me quedé con unos zapatos negros de cordones. Esa noche, en la casa, no podía dormir. Estaba feliz pensando en cómo estrenaría mis zapatos y se los mostraría a todos los niños del pueblo.",
         "en": "After trying on many pairs, I settled for black lace-up shoes. At home that night, I couldn't sleep. I was so excited thinking of how I would wear my new shoes and show off to every child in the village."
       },
       {
-        "img": "cuentos/0256/09.jpg",
+        "img": "cuentos/0256/09.jpg?v=e0606973",
         "es": "Al rato me levanté y me puse los zapatos. Caminé despacio por el cuarto y después los guardé otra vez en la caja. Me volví a acostar, pero no podía dormir.",
         "en": "After a while, I got out of bed and put on the shoes. I walked slowly around the room and then put the shoes back into the box. I lay down again, but I couldn't sleep."
       },
       {
-        "img": "cuentos/0256/10.jpg",
+        "img": "cuentos/0256/10.jpg?v=f9511a39",
         "es": "Me levanté y me medí los zapatos por segunda vez. Desfilé un rato por el cuarto y los volví a guardar.",
         "en": "I got up and tried on the shoes a second time. I strutted around the room for a while and then put them back."
       },
       {
-        "img": "cuentos/0256/11.jpg",
+        "img": "cuentos/0256/11.jpg?v=e09e2b2d",
         "es": "Me acosté una vez más y traté de dormir. Pero me levanté por tercera vez. Me puse los zapatos y salté por todo el cuarto. Entonces me sentí cansada. Decidí volver a la cama.",
         "en": "I lay down once more and tried to sleep. But I got up a third time. I put on the shoes and jumped around the room. Then I felt tired. I decided to get back into bed."
       },
       {
-        "img": "cuentos/0256/12.jpg",
+        "img": "cuentos/0256/12.jpg?v=0b137562",
         "es": "A la mañana siguiente, mi mamá me despertó. «¿Qué es esto que estoy viendo?», preguntó.",
         "en": "The following morning, I was woken by my mother. \"What is this I see?\" she asked."
       },
       {
-        "img": "cuentos/0256/13.jpg",
+        "img": "cuentos/0256/13.jpg?v=07797f82",
         "es": "¡Yo tenía puestos mis zapatos nuevos en la cama!",
         "en": "I was wearing my new shoes in bed!"
       }
@@ -5806,65 +5809,65 @@ var BOOKS = [
       "es": "Una semillita: la historia de Wangari Maathai",
       "en": "A Tiny Seed: The Story of Wangari Maathai"
     },
-    "cover": "cuentos/0110/01.jpg",
+    "cover": "cuentos/0110/01.jpg?v=173fec05",
     "pages": [
       {
-        "img": "cuentos/0110/02.jpg",
+        "img": "cuentos/0110/02.jpg?v=173fec05",
         "es": "En un pueblo en las faldas del monte Kenia, en el oriente de África, una niña trabajaba en el campo con su mamá. Se llamaba Wangari.",
         "en": "In a village on the slopes of Mount Kenya in East Africa, a little girl worked in the fields with her mother. Her name was Wangari."
       },
       {
-        "img": "cuentos/0110/03.jpg",
+        "img": "cuentos/0110/03.jpg?v=9191604e",
         "es": "A Wangari le encantaba estar al aire libre. En la huerta de su familia rompía la tierra con su machete. Metía semillas diminutas en la tierra tibia.",
         "en": "Wangari loved being outside. In her family's food garden she broke up the soil with her machete. She pressed tiny seeds into the warm earth."
       },
       {
-        "img": "cuentos/0110/04.jpg",
+        "img": "cuentos/0110/04.jpg?v=48d14360",
         "es": "Su hora favorita era justo después de que se ocultaba el sol. Cuando estaba tan oscuro que no veía las plantas, Wangari sabía que era hora de volver a casa. Seguía los caminitos entre los cultivos y cruzaba ríos.",
         "en": "Her favourite time of day was just after sunset. When it got too dark to see the plants, Wangari knew it was time to go home. She would follow the narrow paths through the fields, crossing rivers as she went."
       },
       {
-        "img": "cuentos/0110/05.jpg",
+        "img": "cuentos/0110/05.jpg?v=ef448861",
         "es": "Wangari era una niña muy lista y se moría de ganas de ir a la escuela. Pero sus papás querían que se quedara ayudando en la casa. Cuando tenía siete años, su hermano mayor los convenció de que la dejaran ir.",
         "en": "Wangari was a clever child and couldn't wait to go to school. But her mother and father wanted her to stay and help them at home. When she was seven years old, her big brother persuaded her parents to let her go to school."
       },
       {
-        "img": "cuentos/0110/06.jpg",
+        "img": "cuentos/0110/06.jpg?v=c4d25a08",
         "es": "¡Le gustaba aprender! Con cada libro que leía, Wangari aprendía más y más. Le fue tan bien que la invitaron a estudiar en Estados Unidos. ¡Wangari estaba emocionada! Quería saber más sobre el mundo.",
         "en": "She liked to learn! Wangari learnt more and more with every book she read. She did so well at school that she was invited to study in the United States of America. Wangari was excited! She wanted to know more about the world."
       },
       {
-        "img": "cuentos/0110/07.jpg",
+        "img": "cuentos/0110/07.jpg?v=492d2a98",
         "es": "En la universidad, Wangari aprendió muchas cosas nuevas. Estudió las plantas y cómo crecen. Y recordó cómo creció ella: jugando con sus hermanos a la sombra de los árboles en los hermosos bosques de Kenia.",
         "en": "At the American university Wangari learnt many new things. She studied plants and how they grow. And she remembered how she grew: playing games with her brothers in the shade of the trees in the beautiful Kenyan forests."
       },
       {
-        "img": "cuentos/0110/08.jpg",
+        "img": "cuentos/0110/08.jpg?v=700c2d88",
         "es": "Entre más aprendía, más se daba cuenta de cuánto quería a la gente de Kenia. Quería que fueran felices y libres. Entre más aprendía, más recordaba su hogar en África.",
         "en": "The more she learnt, the more she realised that she loved the people of Kenya. She wanted them to be happy and free. The more she learnt, the more she remembered her African home."
       },
       {
-        "img": "cuentos/0110/09.jpg",
+        "img": "cuentos/0110/09.jpg?v=708eaf20",
         "es": "Cuando terminó sus estudios, regresó a Kenia. Pero su país había cambiado. Había fincas enormes por todas partes. Las mujeres no tenían leña para cocinar. La gente era pobre y los niños tenían hambre.",
         "en": "When she had finished her studies, she returned to Kenya. But her country had changed. Huge farms stretched across the land. Women had no wood to make cooking fires. The people were poor and the children were hungry."
       },
       {
-        "img": "cuentos/0110/10.jpg",
+        "img": "cuentos/0110/10.jpg?v=2b61661c",
         "es": "Wangari sabía qué hacer. Les enseñó a las mujeres a sembrar árboles a partir de semillas. Las mujeres vendían los árboles y con la plata cuidaban a sus familias. Estaban muy felices. Wangari las había ayudado a sentirse poderosas y fuertes.",
         "en": "Wangari knew what to do. She taught the women how to plant trees from seeds. The women sold the trees and used the money to look after their families. The women were very happy. Wangari had helped them to feel powerful and strong."
       },
       {
-        "img": "cuentos/0110/11.jpg",
+        "img": "cuentos/0110/11.jpg?v=6c2c9ecc",
         "es": "Con el tiempo, los árboles nuevos se volvieron bosques y los ríos volvieron a correr. El mensaje de Wangari se extendió por toda África. Hoy, millones de árboles han crecido de las semillas de Wangari.",
         "en": "As time passed, the new trees grew into forests, and the rivers started flowing again. Wangari's message spread across Africa. Today, millions of trees have grown from Wangari's seeds."
       },
       {
-        "img": "cuentos/0110/12.jpg",
+        "img": "cuentos/0110/12.jpg?v=be6f5490",
         "es": "Wangari había trabajado muy duro. Gente de todo el mundo se dio cuenta y le dio un premio famoso. Se llama el Premio Nobel de la Paz, y ella fue la primera mujer africana en recibirlo.",
         "en": "Wangari had worked hard. People all over the world took notice, and gave her a famous prize. It is called the Nobel Peace Prize, and she was the first African woman ever to receive it."
       },
       {
-        "img": "cuentos/0110/13.jpg",
+        "img": "cuentos/0110/13.jpg?v=48f6b743",
         "es": "Wangari murió en 2011, pero podemos acordarnos de ella cada vez que veamos un árbol bonito.",
         "en": "Wangari died in 2011, but we can think of her every time we see a beautiful tree."
       }
@@ -5957,75 +5960,75 @@ var BOOKS = [
       "es": "La liebre y la tortuga, ¡otra vez!",
       "en": "Hare and Tortoise (Again!)"
     },
-    "cover": "cuentos/0092/01.jpg",
+    "cover": "cuentos/0092/01.jpg?v=4d07229c",
     "pages": [
       {
-        "img": "cuentos/0092/02.jpg",
+        "img": "cuentos/0092/02.jpg?v=ead834c2",
         "es": "¿Te acuerdas de la gran carrera entre la liebre y la tortuga? Por mucho tiempo, en todo el reino de los animales no se habló de otra cosa que de la carrera y de las dos competidoras.",
         "en": "Do you remember the Great Race between the hare and the tortoise? For a long time, no one in the entire animal kingdom could talk about anything but the Great Race and its two contestants."
       },
       {
-        "img": "cuentos/0092/03.jpg",
+        "img": "cuentos/0092/03.jpg?v=92a99a12",
         "es": "Todos sabemos que la liebre perdió por perezosa y confiada. Sabemos que la tortuga ganó porque fue lenta y constante. Los animales del bosque también lo sabían, y siguieron respetando a las dos por igual.",
         "en": "We all know that the rabbit was defeated because he was lazy and overconfident. We know that the tortoise won the race because he was slow and steady. The forest animals knew this too, and continued to respect both creatures equally."
       },
       {
-        "img": "cuentos/0092/04.jpg",
+        "img": "cuentos/0092/04.jpg?v=2bac877b",
         "es": "Las dos competidoras siguieron siendo amigas. La tortuga no se creyó más que nadie por haber ganado. Y la liebre sabía que había perdido de forma justa, así que no le guardó rencor.",
         "en": "Even the two competitors remained friends. The tortoise did not assume airs because he had won, and the hare, realising he had been defeated fair and square, bore the tortoise no grudge."
       },
       {
-        "img": "cuentos/0092/05.jpg",
+        "img": "cuentos/0092/05.jpg?v=e79d3804",
         "es": "Pasaron muchos meses. El rey de la selva donde vivían tenía asuntos importantes que hablar con el rey de la selva vecina. Pero no podía salir en ese momento. Entonces decidió enviar a la liebre y a la tortuga como sus mensajeras.",
         "en": "Many months passed. The king of the jungle where the hare and the tortoise lived had some important matters to discuss with the king of the neighbouring jungle. But the first king could not leave his jungle just then. He decided, instead, to send the hare and tortoise to the neighbouring king, as his representatives."
       },
       {
-        "img": "cuentos/0092/06.jpg",
+        "img": "cuentos/0092/06.jpg?v=57922d4a",
         "es": "«Al menos una de ustedes debe ir al reino vecino», ordenó el rey cuando las dos se presentaron. «Quiero que hablen de unos asuntos importantes con el rey de allá, y que vuelvan a contarme lo que piensa».",
         "en": "\"At least one of you must go to the neighbouring kingdom,\" ordered the king, when the hare and the tortoise had presented themselves. \"I want you to discuss certain important matters with the king there, and come back to me with his thoughts on those matters.\""
       },
       {
-        "img": "cuentos/0092/07.jpg",
+        "img": "cuentos/0092/07.jpg?v=f21247a9",
         "es": "«¡Ahora vayan!», dijo al despedirlas. «Y ojo: solo tienen un día para cumplir la tarea».",
         "en": "\"Now go!\" he said, as he dismissed them. \"And mind, you only have a day to complete the task.\""
       },
       {
-        "img": "cuentos/0092/08.jpg",
+        "img": "cuentos/0092/08.jpg?v=6fbfb085",
         "es": "El camino al reino vecino no era suave ni fácil. Estaba lleno de piedras y espinas. Además, había que cruzar dos ríos.",
         "en": "The road to the neighbouring kingdom was not smooth or easy. It was rocky and full of thorns. There were also two rivers to cross on the way."
       },
       {
-        "img": "cuentos/0092/09.jpg",
+        "img": "cuentos/0092/09.jpg?v=e84460e9",
         "es": "Después de pensarlo un rato, la liebre y la tortuga entendieron que ninguna podía cumplir la tarea sola. Tenían que viajar juntas.",
         "en": "After some thought, both the hare and the tortoise realised that neither of them could complete the task alone. They had to travel together."
       },
       {
-        "img": "cuentos/0092/10.jpg",
+        "img": "cuentos/0092/10.jpg?v=8139c84b",
         "es": "El plan era este: la liebre cargaría a la tortuga por los tramos con espinas, y la tortuga cargaría a la liebre para cruzar los dos ríos.",
         "en": "The plan was for the hare to carry the tortoise over the thorny parts of the route, and for the tortoise to carry the hare across the two rivers."
       },
       {
-        "img": "cuentos/0092/11.jpg",
+        "img": "cuentos/0092/11.jpg?v=55d518e2",
         "es": "Al día siguiente recogieron los mensajes de su rey y quedaron listas para salir. La liebre pasó rápido los tramos con espinas, dando grandes saltos, mientras la tortuga se agarraba con todas sus fuerzas.",
         "en": "The next day, they collected the various messages from their king and were ready to go. The hare made short work of the thorny parts of the route with his giant loping strides, while the tortoise held on for dear life."
       },
       {
-        "img": "cuentos/0092/12.jpg",
+        "img": "cuentos/0092/12.jpg?v=74fa9557",
         "es": "Cuando llegaron a un río, cambiaron de puesto, y la liebre se trepó en el caparazón de la tortuga.",
         "en": "When they came to a river, they switched places, and the hare clambered onto the tortoise's back."
       },
       {
-        "img": "cuentos/0092/13.jpg",
+        "img": "cuentos/0092/13.jpg?v=c75956e0",
         "es": "La tortuga cruzó el río nadando con mucha gracia. Después de cruzar los dos ríos, no tardaron en llegar al reino vecino.",
         "en": "The tortoise swam across the river gracefully. Once both rivers had been crossed, it did not take them long to arrive at the neighbouring kingdom."
       },
       {
-        "img": "cuentos/0092/14.jpg",
+        "img": "cuentos/0092/14.jpg?v=db4bc6af",
         "es": "Después de largas conversaciones con el rey vecino sobre todos los asuntos, la liebre y la tortuga quedaron listas para regresar.",
         "en": "After long discussions with the neighbouring king on all the matters raised by their own king, the hare and the tortoise were ready to leave."
       },
       {
-        "img": "cuentos/0092/15.jpg",
+        "img": "cuentos/0092/15.jpg?v=bce4669f",
         "es": "El viaje de regreso fue todavía más fácil, porque las dos ya sabían muy bien qué hacer. Las antiguas rivales trabajaron tan bien juntas que llegaron donde su rey mucho antes de que se acabara el plazo.",
         "en": "The journey home was even smoother than the outward journey, since both the hare and the tortoise now knew exactly what to do. The two old rivals had worked so well that they reached the king well ahead of the deadline he had set!"
       }
@@ -6118,70 +6121,70 @@ var BOOKS = [
       "es": "Lo que dijo la hermana de Vusi",
       "en": "What Vusi's sister said"
     },
-    "cover": "cuentos/0291/01.jpg",
+    "cover": "cuentos/0291/01.jpg?v=d3988d4a",
     "pages": [
       {
-        "img": "cuentos/0291/02.jpg",
+        "img": "cuentos/0291/02.jpg?v=234675c5",
         "es": "Una mañana, la abuela de Vusi lo llamó: «Vusi, por favor llévales este huevo a tus papás. Quieren hacer una torta grande para el matrimonio de tu hermana».",
         "en": "Early one morning Vusi's granny called him, \"Vusi, please take this egg to your parents. They want to make a large cake for your sister's wedding.\""
       },
       {
-        "img": "cuentos/0291/03.jpg",
+        "img": "cuentos/0291/03.jpg?v=a185b8ed",
         "es": "De camino, Vusi se encontró con dos muchachos que recogían fruta. Uno le quitó el huevo y lo lanzó contra un árbol. El huevo se rompió.",
         "en": "On his way to his parents, Vusi met two boys picking fruit. One boy grabbed the egg from Vusi and shot it at a tree. The egg broke."
       },
       {
-        "img": "cuentos/0291/04.jpg",
+        "img": "cuentos/0291/04.jpg?v=3a2d0cf3",
         "es": "«¿Qué hiciste?», lloró Vusi. «Ese huevo era para una torta. La torta era para el matrimonio de mi hermana. ¿Qué va a decir mi hermana si no hay torta?».",
         "en": "\"What have you done?\" cried Vusi. \"That egg was for a cake. The cake was for my sister's wedding. What will my sister say if there is no wedding cake?\""
       },
       {
-        "img": "cuentos/0291/05.jpg",
+        "img": "cuentos/0291/05.jpg?v=1c703373",
         "es": "Los muchachos se arrepintieron de haberlo molestado. «No podemos ayudar con la torta, pero toma este bastón para tu hermana», dijo uno. Vusi siguió su camino.",
         "en": "The boys were sorry for teasing Vusi. \"We can't help with the cake, but here is a walking stick for your sister,\" said one. Vusi continued on his journey."
       },
       {
-        "img": "cuentos/0291/06.jpg",
+        "img": "cuentos/0291/06.jpg?v=179a7092",
         "es": "Más adelante se encontró con dos hombres que construían una casa. «¿Podemos usar ese palo tan fuerte?», preguntó uno. Pero el bastón no aguantaba para construir, y se partió.",
         "en": "Along the way he met two men building a house. \"Can we use that strong stick?\" asked one. But the stick was not strong enough for building, and it broke."
       },
       {
-        "img": "cuentos/0291/07.jpg",
+        "img": "cuentos/0291/07.jpg?v=73ae7ee2",
         "es": "«¿Qué hicieron?», lloró Vusi. «Ese bastón era un regalo para mi hermana. Me lo dieron los que recogían fruta porque rompieron el huevo para la torta. La torta era para el matrimonio. Ahora no hay huevo, ni torta, ni regalo. ¿Qué va a decir mi hermana?».",
         "en": "\"What have you done?\" cried Vusi. \"That stick was a gift for my sister. The fruit pickers gave me the stick because they broke the egg for the cake. The cake was for my sister's wedding. Now there is no egg, no cake, and no gift. What will my sister say?\""
       },
       {
-        "img": "cuentos/0291/08.jpg",
+        "img": "cuentos/0291/08.jpg?v=0ab14bd0",
         "es": "Los constructores se arrepintieron de haber partido el bastón. «No podemos ayudar con la torta, pero toma esta paja de techo para tu hermana», dijo uno. Y Vusi siguió su camino.",
         "en": "The builders were sorry for breaking the stick. \"We can't help with the cake, but here is some thatch for your sister,\" said one. And so Vusi continued on his journey."
       },
       {
-        "img": "cuentos/0291/09.jpg",
+        "img": "cuentos/0291/09.jpg?v=15a868a0",
         "es": "Más adelante, Vusi se encontró con un granjero y una vaca. «¡Qué paja tan rica! ¿Puedo probar un poquito?», preguntó la vaca. ¡Pero estaba tan sabrosa que se la comió toda!",
         "en": "Along the way, Vusi met a farmer and a cow. \"What delicious thatch, can I have a nibble?\" asked the cow. But the thatch was so tasty that the cow ate it all!"
       },
       {
-        "img": "cuentos/0291/10.jpg",
+        "img": "cuentos/0291/10.jpg?v=ef59794b",
         "es": "«¿Qué hiciste?», lloró Vusi. «Esa paja era un regalo para mi hermana. Me la dieron los constructores porque partieron el bastón. Me dieron el bastón porque rompieron el huevo para la torta. La torta era para el matrimonio. Ahora no hay huevo, ni torta, ni regalo. ¿Qué va a decir mi hermana?».",
         "en": "\"What have you done?\" cried Vusi. \"That thatch was a gift for my sister. The builders gave me the thatch because they broke the stick from the fruit pickers. The fruit pickers gave me the stick because they broke the egg for my sister's cake. The cake was for my sister's wedding. Now there is no egg, no cake, and no gift. What will my sister say?\""
       },
       {
-        "img": "cuentos/0291/11.jpg",
+        "img": "cuentos/0291/11.jpg?v=d1a6d266",
         "es": "A la vaca le dio pena haber sido tan golosa. El granjero aceptó que la vaca se fuera con Vusi como regalo para su hermana. Y Vusi siguió adelante.",
         "en": "The cow was sorry she was greedy. The farmer agreed that the cow could go with Vusi as a gift for his sister. And so Vusi carried on."
       },
       {
-        "img": "cuentos/0291/12.jpg",
+        "img": "cuentos/0291/12.jpg?v=dc6ab2e7",
         "es": "Pero a la hora de la comida la vaca se devolvió donde el granjero. Y Vusi se perdió por el camino. Llegó muy tarde al matrimonio. Los invitados ya estaban comiendo.",
         "en": "But the cow ran back to the farmer at supper time. And Vusi got lost on his journey. He arrived very late for his sister's wedding. The guests were already eating."
       },
       {
-        "img": "cuentos/0291/13.jpg",
+        "img": "cuentos/0291/13.jpg?v=e15fd3d8",
         "es": "«¿Qué voy a hacer?», lloró Vusi. «La vaca que se escapó era un regalo, a cambio de la paja de los constructores. Me dieron la paja porque partieron el bastón. Me dieron el bastón porque rompieron el huevo para la torta. La torta era para el matrimonio. Ahora no hay huevo, ni torta, ni regalo».",
         "en": "\"What shall I do?\" cried Vusi. \"The cow that ran away was a gift, in return for the thatch the builders gave me. The builders gave me the thatch because they broke the stick from the fruit pickers. The fruit pickers gave me the stick because they broke the egg for the cake. The cake was for the wedding. Now there is no egg, no cake, and no gift.\""
       },
       {
-        "img": "cuentos/0291/14.jpg",
+        "img": "cuentos/0291/14.jpg?v=d3988d4a",
         "es": "La hermana de Vusi lo pensó un rato y dijo: «Vusi, hermano mío, a mí no me importan los regalos. ¡Ni siquiera me importa la torta! Estamos todos juntos y estoy feliz. Ahora ponte tu ropa elegante y ¡a celebrar!». Y eso hizo Vusi.",
         "en": "Vusi's sister thought for a while, then she said, \"Vusi my brother, I don't really care about gifts. I don't even care about the cake! We are all here together, I am happy. Now put on your smart clothes and let's celebrate this day!\" And so that's what Vusi did."
       }
@@ -6274,56 +6277,56 @@ var BOOKS = [
       "es": "Los bananos de la abuela",
       "en": "Grandma's bananas"
     },
-    "cover": "cuentos/0294/01.jpg",
+    "cover": "cuentos/0294/01.jpg?v=183d2351",
     "pages": [
       {
-        "img": "cuentos/0294/02.jpg",
+        "img": "cuentos/0294/02.jpg?v=a98d13ce",
         "es": "La huerta de la abuela era maravillosa, llena de sorgo, mijo y yuca. Pero lo mejor eran los bananos. Aunque la abuela tenía muchos nietos, yo sabía en secreto que yo era la preferida. Me invitaba seguido a su casa. También me contaba secreticos. Pero había uno que no me contaba: dónde maduraba los bananos.",
         "en": "Grandma's garden was wonderful, full of sorghum, millet, and cassava. But best of all were the bananas. Although Grandma had many grandchildren, I secretly knew that I was her favourite. She invited me often to her house. She also told me little secrets. But there was one secret she did not share with me: where she ripened bananas."
       },
       {
-        "img": "cuentos/0294/03.jpg",
+        "img": "cuentos/0294/03.jpg?v=183d2351",
         "es": "Un día vi una canasta grande de paja puesta al sol afuera de la casa. Cuando pregunté para qué era, me contestó solamente: «Es mi canasta mágica». Junto a la canasta había varias hojas de plátano que la abuela volteaba de vez en cuando. «¿Para qué son las hojas, abuela?». «Son mis hojas mágicas».",
         "en": "One day I saw a big straw basket placed in the sun outside Grandma's house. When I asked what it was for, the only answer I got was, \"It's my magic basket.\" Next to the basket, there were several banana leaves that Grandma turned from time to time. I was curious. \"What are the leaves for, Grandma?\" I asked. The only answer I got was, \"They are my magic leaves.\""
       },
       {
-        "img": "cuentos/0294/04.jpg",
+        "img": "cuentos/0294/04.jpg?v=ffc5e3c8",
         "es": "Era muy interesante mirar a la abuela, los bananos, las hojas y la canasta. Pero la abuela me mandó donde mi mamá a hacer un mandado. «Abuela, por favor, déjame mirar cómo preparas…». «No seas terca, niña, haz lo que te digo», insistió. Salí corriendo.",
         "en": "It was so interesting watching Grandma, the bananas, the banana leaves and the big straw basket. But Grandma sent me off to my mother on an errand. \"Grandma, please, let me watch as you prepare...\" \"Don't be stubborn, child, do as you are told,\" she insisted. I took off running."
       },
       {
-        "img": "cuentos/0294/05.jpg",
+        "img": "cuentos/0294/05.jpg?v=09659ee7",
         "es": "Cuando volví, la abuela estaba sentada afuera, pero sin la canasta y sin los bananos. «Abuela, ¿dónde está la canasta, dónde están los bananos y dónde…?». Pero me contestó solamente: «Están en mi lugar mágico». ¡Qué desilusión!",
         "en": "When I returned, Grandma was sitting outside but with neither the basket nor the bananas. \"Grandma, where is the basket, where are all the bananas, and where...\" But the only answer I got was, \"They are in my magic place.\" It was so disappointing!"
       },
       {
-        "img": "cuentos/0294/06.jpg",
+        "img": "cuentos/0294/06.jpg?v=8b96a24c",
         "es": "Dos días después, la abuela me mandó a traer su bastón del cuarto. Apenas abrí la puerta, me recibió un olor fuerte a banano maduro. En el cuarto de adentro estaba la gran canasta mágica, bien tapada con una cobija vieja. La destapé y olí ese aroma delicioso.",
         "en": "Two days later, Grandma sent me to fetch her walking stick from her bedroom. As soon as I opened the door, I was welcomed by the strong smell of ripening bananas. In the inner room was grandma's big magic straw basket. It was well hidden by an old blanket. I lifted it and sniffed that glorious smell."
       },
       {
-        "img": "cuentos/0294/07.jpg",
+        "img": "cuentos/0294/07.jpg?v=8aaff728",
         "es": "La voz de la abuela me asustó: «¿Qué estás haciendo? Apúrate y tráeme el bastón». Salí rápido con el bastón. «¿De qué te ríes?», preguntó. Entonces me di cuenta de que todavía sonreía por haber descubierto su lugar mágico.",
         "en": "Grandma's voice startled me when she called, \"What are you doing? Hurry up and bring me the stick.\" I hurried out with her walking stick. \"What are you smiling about?\" Grandma asked. Her question made me realise that I was still smiling at the discovery of her magic place."
       },
       {
-        "img": "cuentos/0294/08.jpg",
+        "img": "cuentos/0294/08.jpg?v=7c80d2c2",
         "es": "Al otro día, cuando la abuela fue a visitar a mi mamá, corrí a su casa a mirar los bananos otra vez. Había un racimo muy maduro. Cogí uno y lo escondí en mi vestido. Tapé la canasta, me fui detrás de la casa y me lo comí rápido. Era el banano más dulce que había probado.",
         "en": "The following day when grandma came to visit my mother, I rushed to her house to check the bananas once more. There was a bunch of very ripe ones. I picked one and hid it in my dress. After covering the basket again, I went behind the house and quickly ate it. It was the sweetest banana I had ever tasted."
       },
       {
-        "img": "cuentos/0294/09.jpg",
+        "img": "cuentos/0294/09.jpg?v=5f2acea5",
         "es": "Al día siguiente, mientras la abuela cogía verduras en la huerta, me metí a escondidas y miré los bananos. Casi todos estaban maduros. No me aguanté y cogí cuatro. Cuando iba en puntillas hacia la puerta, oí toser a la abuela afuera. Alcancé a esconderlos bajo el vestido y pasé por su lado.",
         "en": "The following day, when grandma was in the garden picking vegetables, I sneaked in and peered at the bananas. Nearly all were ripe. I couldn't help taking a bunch of four. As I tiptoed towards the door, I heard grandma coughing outside. I just managed to hide the bananas under my dress and walked past her."
       },
       {
-        "img": "cuentos/0294/10.jpg",
+        "img": "cuentos/0294/10.jpg?v=bc5cd0e3",
         "es": "Al día siguiente era día de mercado. La abuela madrugó. Siempre llevaba bananos maduros y yuca para vender en la plaza. Ese día no tuve afán de ir a visitarla. Pero no pude evitarla por mucho tiempo.",
         "en": "The following day was market day. Grandma woke up early. She always took ripe bananas and cassava to sell at the market. I did not hurry to visit her that day. But I could not avoid her for long."
       },
       {
-        "img": "cuentos/0294/11.jpg",
-        "es": "Esa noche me llamaron mi mamá, mi papá y la abuela. Yo sabía por qué. Cuando me acosté a dormir, supe que nunca más iba a robar: ni a la abuela, ni a mis papás, ni mucho menos a nadie.",
+        "img": "cuentos/0294/11.jpg?v=0e57508d",
+        "es": "Esa noche me llamaron mi mamá, mi papá y la abuela. Yo sabía por qué. Cuando me acosté a dormir, supe que nunca más iba a robar: ni a la abuela, ni a mis papás, ni a nadie más.",
         "en": "Later that evening I was called by my mother and father, and Grandma. I knew why. That night as I lay down to sleep, I knew I could never steal again, not from grandma, not from my parents, and certainly not from anyone else."
       }
     ],
@@ -6415,105 +6418,105 @@ var BOOKS = [
       "es": "Vacaciones donde la abuela",
       "en": "Holidays with grandmother"
     },
-    "cover": "cuentos/0243/01.jpg",
+    "cover": "cuentos/0243/01.jpg?v=b6668da0",
     "pages": [
       {
-        "img": "cuentos/0243/02.jpg",
+        "img": "cuentos/0243/02.jpg?v=e67c9fa7",
         "es": "Odongo y Apiyo vivían en la ciudad con su papá. Esperaban las vacaciones con muchas ganas. No solo porque no había colegio, sino porque iban a visitar a su abuela. Ella vivía en un pueblo de pescadores, junto a un lago grande.",
         "en": "Odongo and Apiyo lived in the city with their father. They looked forward to the holidays. Not just because school was closed, but because they went to visit their grandmother. She lived in a fishing village near a large lake."
       },
       {
-        "img": "cuentos/0243/03.jpg",
+        "img": "cuentos/0243/03.jpg?v=b143ab6e",
         "es": "Odongo y Apiyo estaban felices porque ya era hora de visitar otra vez a la abuela. La noche anterior empacaron las maletas y se alistaron para el largo viaje al pueblo. No podían dormir y hablaron toda la noche sobre las vacaciones.",
         "en": "Odongo and Apiyo were excited because it was time to visit their grandmother again. The night before, they packed their bags and got ready for the long journey to her village. They could not sleep and talked the whole night about the holiday."
       },
       {
-        "img": "cuentos/0243/04.jpg",
+        "img": "cuentos/0243/04.jpg?v=af7317d5",
         "es": "Muy temprano, salieron para el pueblo en el carro de su papá. Pasaron por montañas, animales salvajes y cultivos de té. Contaron carros y cantaron canciones.",
         "en": "Early the next morning, they left for the village in their father's car. They drove past mountains, wild animals and tea plantations. They counted cars and sang songs."
       },
       {
-        "img": "cuentos/0243/05.jpg",
+        "img": "cuentos/0243/05.jpg?v=2d2ef912",
         "es": "Al rato, los niños se cansaron y se quedaron dormidos.",
         "en": "After a while, the children were tired and fell asleep."
       },
       {
-        "img": "cuentos/0243/06.jpg",
+        "img": "cuentos/0243/06.jpg?v=b6668da0",
         "es": "Papá despertó a Odongo y Apiyo cuando llegaron al pueblo. Encontraron a Nyar-Kanyada, su abuela, descansando en una estera bajo un árbol. En lengua luo, Nyar-Kanyada quiere decir «hija del pueblo de Kanyada». Era una mujer fuerte y hermosa.",
         "en": "Father woke up Odongo and Apiyo as they arrived in the village. They found Nyar-Kanyada, their grandmother, resting on a mat under a tree. Nyar-Kanyada in Luo, means 'daughter of the people of Kanyada'. She was a strong and beautiful woman."
       },
       {
-        "img": "cuentos/0243/07.jpg",
+        "img": "cuentos/0243/07.jpg?v=6afaa338",
         "es": "Nyar-Kanyada los hizo pasar a la casa y bailó por el cuarto cantando de alegría. Sus nietos querían darle ya los regalos que le traían de la ciudad. «Abre primero el mío», dijo Odongo. «¡No, el mío primero!», dijo Apiyo.",
         "en": "Nyar-Kanyada welcomed them into the house and danced around the room singing with joy. Her grandchildren were excited to give her the presents they brought from the city. \"First open my gift,\" said Odongo. \"No, my gift first!\" said Apiyo."
       },
       {
-        "img": "cuentos/0243/08.jpg",
+        "img": "cuentos/0243/08.jpg?v=7da376d0",
         "es": "Después de abrir los regalos, Nyar-Kanyada bendijo a sus nietos a la manera tradicional.",
         "en": "After she opened the presents, Nyar-Kanyada blessed her grandchildren in a traditional way."
       },
       {
-        "img": "cuentos/0243/09.jpg",
+        "img": "cuentos/0243/09.jpg?v=14855076",
         "es": "Luego Odongo y Apiyo salieron. Persiguieron mariposas y pájaros.",
         "en": "Then Odongo and Apiyo went outside. They chased butterflies and birds."
       },
       {
-        "img": "cuentos/0243/10.jpg",
+        "img": "cuentos/0243/10.jpg?v=09e914a3",
         "es": "Se treparon a los árboles y chapotearon en el agua del lago.",
         "en": "They climbed trees and splashed in the water of the lake."
       },
       {
-        "img": "cuentos/0243/11.jpg",
+        "img": "cuentos/0243/11.jpg?v=b7bd029d",
         "es": "Cuando oscureció, volvieron a la casa a comer. ¡Antes de terminar, ya se estaban durmiendo!",
         "en": "When it was dark they returned to the house for dinner. Before they could finish eating, they were falling asleep!"
       },
       {
-        "img": "cuentos/0243/12.jpg",
+        "img": "cuentos/0243/12.jpg?v=e8b7fc97",
         "es": "Al día siguiente, el papá de los niños regresó a la ciudad y los dejó con Nyar-Kanyada.",
         "en": "The next day, the children's father drove back to the city leaving them with Nyar-Kanyada."
       },
       {
-        "img": "cuentos/0243/13.jpg",
+        "img": "cuentos/0243/13.jpg?v=1241197e",
         "es": "Odongo y Apiyo ayudaron a la abuela con los oficios de la casa. Trajeron agua y leña. Recogieron los huevos de las gallinas y cosecharon verduras de la huerta.",
         "en": "Odongo and Apiyo helped their grandmother with household chores. They fetched water and firewood. They collected eggs from the chickens and picked greens from the garden."
       },
       {
-        "img": "cuentos/0243/14.jpg",
+        "img": "cuentos/0243/14.jpg?v=ec6f026e",
         "es": "Nyar-Kanyada les enseñó a sus nietos a hacer un ugali suave para comer con guiso. Les mostró cómo preparar arroz con coco para comer con pescado asado.",
         "en": "Nyar-Kanyada taught her grandchildren to make soft ugali to eat with stew. She showed them how to make coconut rice to eat with roast fish."
       },
       {
-        "img": "cuentos/0243/15.jpg",
+        "img": "cuentos/0243/15.jpg?v=de0eb76e",
         "es": "Una mañana, Odongo llevó las vacas de su abuela a pastar. Las vacas se metieron en la finca de un vecino. El granjero se puso bravo con Odongo. Lo amenazó con quedarse con las vacas por comerse sus cultivos. Desde ese día, el niño cuidó muy bien que las vacas no se metieran en problemas.",
         "en": "One morning, Odongo took his grandmother's cows to graze. They ran onto a neighbour's farm. The farmer was angry with Odongo. He threatened to keep the cows for eating his crops. After that day, the boy made sure that the cows did not get into trouble again."
       },
       {
-        "img": "cuentos/0243/16.jpg",
+        "img": "cuentos/0243/16.jpg?v=73dfb9ac",
         "es": "Otro día, los niños fueron a la plaza de mercado con Nyar-Kanyada. Ella tenía un puesto donde vendía verduras, azúcar y jabón. A Apiyo le gustaba decirles a los clientes cuánto valía cada cosa. Odongo empacaba lo que compraban.",
         "en": "On another day, the children went to the marketplace with Nyar-Kanyada. She had a stall selling vegetables, sugar and soap. Apiyo liked to tell customers the price of items. Odongo would pack the items that customers bought."
       },
       {
-        "img": "cuentos/0243/17.jpg",
+        "img": "cuentos/0243/17.jpg?v=06f6a4de",
         "es": "Al final del día tomaron té con leche juntos. Le ayudaron a la abuela a contar la plata que había ganado.",
         "en": "At the end of the day they drank chai tea together. They helped grandmother to count the money she earned."
       },
       {
-        "img": "cuentos/0243/18.jpg",
+        "img": "cuentos/0243/18.jpg?v=be57f222",
         "es": "Pero las vacaciones se acabaron muy pronto y los niños tenían que volver a la ciudad. Nyar-Kanyada le dio a Odongo una cachucha y a Apiyo un saco. Les empacó comida para el viaje.",
         "en": "But too soon the holidays were over and the children had to go back to the city. Nyar-Kanyada gave Odongo a cap and Apiyo a sweater. She packed food for their journey."
       },
       {
-        "img": "cuentos/0243/19.jpg",
+        "img": "cuentos/0243/19.jpg?v=7071979c",
         "es": "Cuando su papá llegó a recogerlos, no querían irse. Le rogaron a Nyar-Kanyada que se fuera con ellos a la ciudad. Ella sonrió y dijo: «Ya estoy muy vieja para la ciudad. Aquí los espero para cuando vuelvan a mi pueblo».",
         "en": "When their father came to fetch them, they did not want to leave. The children begged Nyar-Kanyada to go with them to the city. She smiled and said, \"I am too old for the city. I will be waiting for you to come to my village again.\""
       },
       {
-        "img": "cuentos/0243/20.jpg",
+        "img": "cuentos/0243/20.jpg?v=d9f280ea",
         "es": "Odongo y Apiyo la abrazaron muy fuerte y se despidieron.",
         "en": "Odongo and Apiyo both hugged her tightly and said goodbye."
       },
       {
-        "img": "cuentos/0243/21.jpg",
+        "img": "cuentos/0243/21.jpg?v=079507c5",
         "es": "Cuando Odongo y Apiyo volvieron al colegio, les contaron a sus amigos cómo era la vida en el pueblo. A algunos les parecía que la vida en la ciudad era buena. A otros, que el pueblo era mejor. Pero sobre todo, ¡todos estuvieron de acuerdo en que Odongo y Apiyo tenían una abuela maravillosa!",
         "en": "When Odongo and Apiyo went back to school they told their friends about life in the village. Some children felt that life in the city was good. Others felt that the village was better. But most of all, everyone agreed that Odongo and Apiyo had a wonderful grandmother!"
       }
@@ -7952,6 +7955,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     session.track = ReadingLog.newTrack();
     session.sectionEasy = false;
     session.startedAt = Date.now();
+    if (info.story.book) ignoreTapsUntil = Date.now() + 400;    // «Siguiente» queda bajo el dedo
     if (hasClock()) startTimer();
     renderSection();
     show("screen-session");
@@ -8369,12 +8373,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function renderPage() {
     var sec = session.story.sections[session.si], total = session.story.sections.length;
     stopSpeech();
+    var seen = session.pageTracks || (session.pageTracks = []);    // volver atrás no borra lo escuchado
+    session.track = seen[session.si] || (seen[session.si] = ReadingLog.newTrack());
     paintSession('<div class="book"><div class="book-head">' +
       '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
       '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
       '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
-      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
+      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 260 ? " longer" : loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
       '<div class="book-actions">' +
         (session.si ? '<button class="btn ghost" data-act="page-back">\u2190 ' + t("pageBack") + '</button>' : '') +
         '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' +
@@ -9563,7 +9569,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       case "book-credits": creditsSheet(tg.dataset.id); ignoreTapsUntil = Date.now() + 400; break;
       case "page-back":
         if (session && session.story.book && session.si > 0) {
-          session.si--; session.track = ReadingLog.newTrack();
+          session.si--;
           ignoreTapsUntil = Date.now() + 400;
           renderPage();
         }

@@ -411,6 +411,7 @@
     session.track = ReadingLog.newTrack();
     session.sectionEasy = false;
     session.startedAt = Date.now();
+    if (info.story.book) ignoreTapsUntil = Date.now() + 400;    // «Siguiente» queda bajo el dedo
     if (hasClock()) startTimer();
     renderSection();
     show("screen-session");
@@ -828,12 +829,14 @@
   function renderPage() {
     var sec = session.story.sections[session.si], total = session.story.sections.length;
     stopSpeech();
+    var seen = session.pageTracks || (session.pageTracks = []);    // volver atrás no borra lo escuchado
+    session.track = seen[session.si] || (seen[session.si] = ReadingLog.newTrack());
     paintSession('<div class="book"><div class="book-head">' +
       '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
       '<div class="bar" title="' + t("progress") + '"><span style="width:' + (session.si / total) * 100 + '%"></span></div>' +
       '<span class="book-count">' + (session.si + 1) + '/' + total + '</span></div>' +
       '<div class="book-art"><img alt="" data-src="' + sec.img + '"></div>' +
-      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
+      '<div class="lesson-body read-card book-text"><div class="lesson-scroll"><div class="story-text' + (loc(sec.text).length > 260 ? " longer" : loc(sec.text).length > 160 ? " long" : "") + '">' + loc(sec.text) + '</div></div></div>' +
       '<div class="book-actions">' +
         (session.si ? '<button class="btn ghost" data-act="page-back">\u2190 ' + t("pageBack") + '</button>' : '') +
         '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>' +
@@ -2022,7 +2025,7 @@
       case "book-credits": creditsSheet(tg.dataset.id); ignoreTapsUntil = Date.now() + 400; break;
       case "page-back":
         if (session && session.story.book && session.si > 0) {
-          session.si--; session.track = ReadingLog.newTrack();
+          session.si--;
           ignoreTapsUntil = Date.now() + 400;
           renderPage();
         }

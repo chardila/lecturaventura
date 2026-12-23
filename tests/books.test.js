@@ -6,7 +6,7 @@ var BOOKS = require("../src/books.js");
 
 function text(x) { return typeof x === "string" && x.trim().length > 0; }
 function both(o, what) { assert.ok(o && text(o.es) && text(o.en), what + " en es y en"); }
-function onDisk(rel) { assert.ok(fs.existsSync(path.join(__dirname, "..", rel)), "falta " + rel); }
+function onDisk(rel) { assert.ok(fs.existsSync(path.join(__dirname, "..", rel.split("?")[0])), "falta " + rel); }
 
 test("ids únicos", function () {
   assert.ok(BOOKS.length > 0);
@@ -60,5 +60,28 @@ test("cada cuento pregunta algo literal, algo de causa o secuencia y algo de inf
   BOOKS.forEach(function (b) {
     var skills = b.tasks.map(function (t) { return t.skill === "vocabulario" ? "inferencia" : t.skill; }).sort();
     assert.deepEqual(skills, ["causa", "inferencia", "literal"], b.id);
+  });
+});
+
+test("cada página termina en puntuación y no trae frases pegadas", function () {
+  BOOKS.forEach(function (b) {
+    b.pages.forEach(function (p, i) {
+      ["es", "en"].forEach(function (lang) {
+        var what = b.id + " página " + (i + 1) + " " + lang;
+        assert.match(p[lang], /[.!?»"”…]$/, what);
+        assert.doesNotMatch(p[lang], /[a-záéíóúñ]\.[A-ZÁÉÍÓÚÑ]/, what);
+      });
+    });
+  });
+});
+
+test("cada imagen lleva la huella de su contenido: si se corrige, la tableta la vuelve a bajar", function () {
+  BOOKS.forEach(function (b) {
+    [b.cover].concat(b.pages.map(function (p) { return p.img; })).forEach(function (img) {
+      var m = /^(.*)\?v=([0-9a-f]{8})$/.exec(img);
+      assert.ok(m, "sin huella: " + img);
+      var hash = require("crypto").createHash("sha1").update(fs.readFileSync(path.join(__dirname, "..", m[1]))).digest("hex");
+      assert.equal(m[2], hash.slice(0, 8), "huella vieja: " + img + ". Ejecuta: node tools/generar-voces.js");
+    });
   });
 });

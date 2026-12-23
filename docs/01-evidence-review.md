@@ -89,6 +89,13 @@ Referencia: https://doi.org/10.3102/00346543241261073
 - Que una intervención eficaz en un estudio producirá el mismo efecto en nuestra app.
 - Que más gamificación equivale a más aprendizaje.
 
+## Para revisión: recompensas y motivación
+
+Añadidas el 2026-12-23 al quitar estrellas, monedas y rachas. **Leídas solo en resumen**; no sostienen ninguna afirmación sobre esta app.
+
+- Deci, Koestner y Ryan (1999), meta-análisis sobre recompensas extrínsecas y motivación intrínseca. No estudia puntos en una app. https://pubmed.ncbi.nlm.nih.gov/10589297/
+- Marinak y Gambrell (2008), premios ajenos a la lectura en tercer grado. El enlace es la disertación de Marinak con el mismo diseño. https://drum.lib.umd.edu/handle/1903/1969
+
 ## 9. Criterio de actualización
 
 Revisar esta bibliografía cada seis meses o antes de incorporar una intervención importante. Priorizar meta-análisis, revisiones sistemáticas, guías de práctica con evaluación de evidencia y estudios en español. Registrar fecha de búsqueda, población, edad, idioma, tipo de intervención, resultado y limitaciones.

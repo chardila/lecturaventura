@@ -235,7 +235,7 @@ test("snapshot: a mitad de las preguntas guarda la siguiente sin responder y lo 
   var base = { phase: "tasks", ti: 1, correct: 3, answered: 4, coins: 20, stars: 1, surpriseUsed: true };
   var r = Practice.snapshot(sess(base));
   assert.equal(r.ti, 1); assert.equal(r.correct, 3); assert.equal(r.answered, 4);
-  assert.equal(r.coins, 20); assert.equal(r.stars, 1); assert.equal(r.surpriseUsed, true);
+  ["coins", "stars", "surpriseUsed"].forEach(function (k) { assert.equal(k in r, false, k); });
   base.taskClosed = true;                       // respondida, sin pulsar «Siguiente»
   assert.equal(Practice.snapshot(sess(base)).ti, 2);
 });

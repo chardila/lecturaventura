@@ -38,7 +38,7 @@ test("textos de controles sin emoji", function () {
   var bad = [];
   ["es", "en"].forEach(function (lang) {
     ["practiceRead", "practiceHear", "practiceDone", "practiceAgain", "practiceAdultOk", "easyOn", "unlockAt",
-      "jokerUsed", "bonusStar", "readingsNote", "surprise", "timeUp", "noJoker", "locked", "seriesLocked",
+      "jokerUsed", "readingsNote", "timeUp", "noJoker", "locked", "seriesLocked",
       "practiceLocked", "noVoice", "exportProfiles", "importProfiles"].forEach(function (k) {
       var v = String(UI[lang][k] || "");
       if (EMOJI.test(v) || v.indexOf("✓") >= 0) bad.push(lang + "." + k + ": " + v);

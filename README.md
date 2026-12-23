@@ -15,10 +15,17 @@ Al abrir la app aparece **¿Quién juega?**, con un perfil por niño. Cada perfi
 - Máximo 8 perfiles. Los datos viven **solo en el dispositivo**: si se borran los datos del navegador, se pierden todos los perfiles.
 
 ## Inicio
-Un **sendero de campamento** muestra los mundos en el orden en que se abren, y las dos series de historias largas son cabañas a un lado. Al lado (o debajo, con la tableta parada) un panel trae la mascota, las misiones y los botones. **Seguir** lleva al primer mundo abierto con historias sin terminar; si no queda ninguno, a una historia larga. En pantallas angostas el sendero pasa a ser una columna.
+Un **sendero de campamento** muestra los mundos en el orden en que se abren, y las dos series de historias largas son cabañas a un lado. Al lado (o debajo, con la tableta parada) un panel trae la mascota, la meta de la semana y los botones. **Seguir** lleva al primer mundo abierto con historias sin terminar; si no queda ninguno, a una historia larga. En pantallas angostas el sendero pasa a ser una columna.
 
 ## Lectura y preguntas
 En la tableta todo queda a la vista: el texto o la pregunta a la izquierda y, a la derecha, el panel con la mascota, los avisos y los botones (con la tableta parada, el panel va abajo). Si el texto no cabe, se desplaza solo su recuadro y un difuminado avisa que sigue. Las respuestas se marcan con ✓ y ✕, no solo con color; en las de adivinar la elegida queda resaltada, sin acierto ni fallo. En un teléfono la página se desplaza entera.
+
+## Cómo se avanza
+No hay estrellas, monedas, niveles, rachas, sorpresas ni misiones del día: se ve lo que se ha leído.
+- Cada mundo del sendero pide **2 historias distintas** terminadas más que el anterior (0, 2, 4, 6 y 8). Cuentan las cortas, las largas y las de la práctica en voz alta; releer no abre mundos, aunque sí cuenta para la meta de la semana.
+- Lo que un perfil ya tenía abierto con las reglas anteriores sigue abierto. Sus estrellas y monedas guardadas no se borran; solo dejan de usarse.
+- Se quedan las insignias (una por mundo), la mascota y los aciertos de cada historia.
+- Es una decisión de diseño (`docs/superpowers/specs/2026-12-23-sin-puntos-design.md`); no se afirma que mejore la lectura.
 
 ## Historias largas
 Seis historias originales de ~10 minutos, en español e inglés, en dos series que se abren de una en una: **Mili y Nubi** (cuentos cortos de magia y amistad, para quien lee despacio) y **Dani Mala Pata** (humor en primera persona, más largas). Aparecen como dos **cabañas** en el mapa. En la zona de padres, cada perfil tiene el ajuste **Historias que ve este jugador**: todas, solo las cortas o solo las largas.

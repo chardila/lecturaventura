@@ -23,7 +23,7 @@ Seis historias originales de ~10 minutos, en español e inglés, en dos series q
 - Diseño: `docs/superpowers/specs/2026-10-27-historias-largas-design.md`; plan: `docs/superpowers/plans/2026-10-27-historias-largas.md`.
 
 ## Práctica en voz alta (solo español)
-Botón **🗣️ Práctica en voz alta** en el mapa. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (un toque las muestra en sílabas; otro las dice) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
+Botón **Práctica en voz alta** en el panel del inicio. La niña lee una historia frase por frase; la app la escucha y sugiere, sin obligar: si duda, marca las palabras (un toque las muestra en sílabas; otro las dice) y ella decide si lee otra vez o sigue; un adulto puede confirmar con «✓ Estuvo bien». Terminar una historia abre la siguiente. Sin cronómetro; a los 10 minutos ofrece pausar y guardar.
 - **Reconocimiento en el aparato (tabletas Fire):** en la zona de padres, un adulto toca **Descargar (46 MB)** una vez. La voz se procesa ahí y no se envía. Al leer, se cierra solo al oír todas las palabras o tras 3 segundos de silencio, o con **✓ Listo**. Sin la descarga, se usa el reconocimiento del navegador.
 - En el iPad sin la descarga: Ajustes → Teclado → activar **Dictado**, y aceptar el permiso del micrófono la primera vez. Funciona sin internet.
 - Si el navegador no puede escuchar (p. ej. Fire/Silk, Brave en Linux), la app avisa y permite oír cada frase y leerla con un adulto.

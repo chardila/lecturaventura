@@ -122,16 +122,11 @@ test("alignReading: silencio", function () {
   });
 });
 
-test("decideNext", function () {
-  var good = Practice.alignReading(CAMA, "el gato duerme en la cama");
-  var bad = Practice.alignReading(CAMA, "el gato duerme en la casa");
-  var none = Practice.alignReading(CAMA, "");
-  assert.equal(Practice.decideNext(1, good), "accept");
-  assert.equal(Practice.decideNext(1, bad), "reread");
-  assert.equal(Practice.decideNext(2, bad), "model");
-  assert.equal(Practice.decideNext(3, good), "accept");
-  assert.equal(Practice.decideNext(1, none), "again");
-  assert.equal(Practice.decideNext(2, none), "again");
+test("decideNext: nunca obliga; acepta, duda o no oyó", function () {
+  var good = Practice.alignReading("El sol.", "el sol"), bad = Practice.alignReading("El sol.", "el pan");
+  assert.equal(Practice.decideNext(good), "accept");
+  assert.equal(Practice.decideNext(bad), "doubt");
+  assert.equal(Practice.decideNext(Practice.alignReading("El sol.", "")), "again");
 });
 
 test("métricas: wpm y pausa", function () {
@@ -148,13 +143,6 @@ test("palabras difíciles", function () {
   assert.deepEqual(base, {});
   assert.deepEqual(Practice.mergeDifficult({ oruga: 1 }, ["Oruga."]), { oruga: 2 });
   assert.deepEqual(Practice.topDifficult({ bahía: 2, oruga: 1, mariposa: 1 }, 2), ["bahía", "mariposa"]);
-});
-
-test("isFluent", function () {
-  assert.equal(Practice.isFluent(2, 20), true);
-  assert.equal(Practice.isFluent(4, 20), true);
-  assert.equal(Practice.isFluent(5, 20), false);
-  assert.equal(Practice.isFluent(0, 0), false);
 });
 
 test("orden y desbloqueo de historias", function () {
@@ -207,17 +195,6 @@ test("Recognizer: si start() falla, avisa el error y también el final", functio
   assert.deepEqual(events, ["error:other", "end"]);
 });
 
-test("needsAdultHelp: un fallo del micrófono ofrece la ayuda enseguida", function () {
-  assert.equal(Practice.needsAdultHelp("other", 1), true);
-});
-
-test("needsAdultHelp: un silencio espera al segundo intento", function () {
-  assert.equal(Practice.needsAdultHelp("no-speech", 1), false);
-  assert.equal(Practice.needsAdultHelp(null, 1), false);
-  assert.equal(Practice.needsAdultHelp("no-speech", 2), true);
-  assert.equal(Practice.needsAdultHelp(null, 2), true);
-});
-
 test("tallySentence: una frase escuchada suma sus palabras y su tiempo", function () {
   var s = { words: 10, readMs: 5000, unverified: 0, sentMs: 2000 };
   Practice.tallySentence(s, 4, true);
@@ -228,13 +205,6 @@ test("tallySentence: «Ya la leímos» no suma palabras ni tiempo de lectura", f
   var s = { words: 10, readMs: 5000, unverified: 0, sentMs: 2000 };
   Practice.tallySentence(s, 4, false);
   assert.deepEqual(s, { words: 10, readMs: 5000, unverified: 4, sentMs: 0 });
-});
-
-test("isFluent: lo que no se escuchó no cuenta como leído con fluidez", function () {
-  assert.equal(Practice.isFluent(0, 0, 113), false);
-  assert.equal(Practice.isFluent(0, 10, 100), false);
-  assert.equal(Practice.isFluent(0, 100, 10), true);      // un fallo suelto no bloquea
-  assert.equal(Practice.isFluent(15, 90, 10), false);     // ayuda y sin escuchar se suman
 });
 
 function sess(extra) {

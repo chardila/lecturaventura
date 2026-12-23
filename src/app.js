@@ -1474,13 +1474,6 @@
         '<div class="bar"><span style="width:' + pct + '%"></span></div></div></div>';
     }
 
-    // Schwaechsten Bereich finden (nur mit genug Daten) -> konkrete Empfehlung
-    var tip = t("noData"), worst = null;          // sin datos no hay recomendación ni elogio
-    [["comprehension", bt.comprehension, "focusReading"], ["spelling", bt.spelling, "focusSpelling"], ["vocab", bt.vocab, "focusVocab"]].forEach(function (c) {
-      if (c[1].n >= 3) { var p = c[1].c / c[1].n; if (worst === null || p < worst.p) worst = { p: p, key: c[2] }; }
-    });
-    if (worst) tip = t(worst.p < 0.8 ? worst.key : "focusGreat");
-
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
       '<div class="btn-row">' +
@@ -1496,8 +1489,7 @@
       '<div class="spacer"></div><h3>' + t("bySkill") + '</h3>' +
       skillBar(t("comprehension"), bt.comprehension) +
       skillBar(t("spelling"), bt.spelling) +
-      skillBar(t("vocabulary"), bt.vocab) +
-      '<div class="mission done"><span class="big-ic">\uD83D\uDCA1</span><div style="flex:1"><strong>' + t("focusTip") + '</strong><br><span class="muted">' + tip + '</span></div></div>';
+      skillBar(t("vocabulary"), bt.vocab);
 
     if (state.lang === "es") {
       ensurePractice();

@@ -591,13 +591,8 @@ const UI = {
     worldProgress: "Progreso por mundo",
     recent: "Últimas aventuras",
     readingTime: "Tiempo total de lectura",
-    focusTip: "Recomendación",
     minShort: "min",
     noData: "Todavía no hay datos. ¡Jueguen primero una aventura!",
-    focusReading: "Practiquen más las preguntas de comprensión. Contar la historia juntos ayuda.",
-    focusSpelling: "Practiquen ortografía. Aplaudir las sílabas de cada palabra ayuda.",
-    focusVocab: "Hablen de las palabras nuevas y usen las tarjetas de palabras.",
-    focusGreat: "¡Muy buen rendimiento, equilibrado! Sigan así.",
     voicesTitle: "Voces para usar sin internet",
     voicesDownload: "Descargar voces ({lang})",
     voicesSize: "Se descargarán unos {mb} MB. Mejor con wifi. ¿Continuar?",
@@ -786,13 +781,8 @@ const UI = {
     worldProgress: "World progress",
     recent: "Recent adventures",
     readingTime: "Total reading time",
-    focusTip: "Recommendation",
     minShort: "min",
     noData: "No data yet – play an adventure first!",
-    focusReading: "Practise more comprehension – retelling together helps.",
-    focusSpelling: "Practise spelling – clapping words into syllables helps.",
-    focusVocab: "Talk about new words – use the vocabulary cards.",
-    focusGreat: "Great, balanced performance – keep it up!",
     abc: "A B C",
     voicesTitle: "Voices for offline use",
     voicesDownload: "Download voices ({lang})",
@@ -6262,13 +6252,6 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
         '<div class="bar"><span style="width:' + pct + '%"></span></div></div></div>';
     }
 
-    // Schwaechsten Bereich finden (nur mit genug Daten) -> konkrete Empfehlung
-    var tip = t("noData"), worst = null;          // sin datos no hay recomendación ni elogio
-    [["comprehension", bt.comprehension, "focusReading"], ["spelling", bt.spelling, "focusSpelling"], ["vocab", bt.vocab, "focusVocab"]].forEach(function (c) {
-      if (c[1].n >= 3) { var p = c[1].c / c[1].n; if (worst === null || p < worst.p) worst = { p: p, key: c[2] }; }
-    });
-    if (worst) tip = t(worst.p < 0.8 ? worst.key : "focusGreat");
-
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>\uD83D\uDC6A ' + t("report") + '</h2><p class="muted">' + t("parentInfo") + '</p>' +
       '<div class="btn-row">' +
@@ -6284,8 +6267,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = ReadingLog
       '<div class="spacer"></div><h3>' + t("bySkill") + '</h3>' +
       skillBar(t("comprehension"), bt.comprehension) +
       skillBar(t("spelling"), bt.spelling) +
-      skillBar(t("vocabulary"), bt.vocab) +
-      '<div class="mission done"><span class="big-ic">\uD83D\uDCA1</span><div style="flex:1"><strong>' + t("focusTip") + '</strong><br><span class="muted">' + tip + '</span></div></div>';
+      skillBar(t("vocabulary"), bt.vocab);
 
     if (state.lang === "es") {
       ensurePractice();

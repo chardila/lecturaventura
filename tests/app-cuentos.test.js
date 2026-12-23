@@ -14,22 +14,24 @@ var TOOLS = `
 `;
 
 // Perfil nuevo, ya en la biblioteca.
-async function library(page) {
+async function library(page, lang) {
   await page.load();
-  await page.run(`const P = LeseAbenteuer.Profiles, s = P.emptyStore(), r = P.addProfile(s, { name: "Prueba", lang: "es" });
+  await page.run(`const P = LeseAbenteuer.Profiles, s = P.emptyStore(), r = P.addProfile(s, { name: "Prueba", lang: "${lang || "es"}" });
     P.updateProfile(s, r.profile.id, { mascotChosen: true });
     localStorage.clear(); localStorage.setItem(P.SAVE_KEY, JSON.stringify(s));`);
   await page.load();
   await page.run(TOOLS + `await tap("[data-profile]"); await tap('[data-act="books"]');`);
 }
 
-// [id, página] de las 5 páginas más largas de cada tramo de tamaño de letra.
-var pages = [];
-require("../src/books.js").forEach(function (b) { b.pages.forEach(function (p, i) { pages.push({ at: [b.id, i], n: p.es.length }); }); });
-pages.sort(function (a, b) { return b.n - a.n; });
-var longest = [[260, Infinity], [160, 260], [0, 160]].reduce(function (all, r) {
-  return all.concat(pages.filter(function (p) { return p.n > r[0] && p.n <= r[1]; }).slice(0, 5).map(function (p) { return p.at; }));
-}, []);
+// [id, página] de las 5 páginas más largas de cada tramo de tamaño de letra, en un idioma.
+function longest(lang) {
+  var pages = [];
+  require("../src/books.js").forEach(function (b) { b.pages.forEach(function (p, i) { pages.push({ at: [b.id, i], n: p[lang].length }); }); });
+  pages.sort(function (a, b) { return b.n - a.n; });
+  return [[260, Infinity], [160, 260], [0, 160]].reduce(function (all, r) {
+    return all.concat(pages.filter(function (p) { return p.n > r[0] && p.n <= r[1]; }).slice(0, 5).map(function (p) { return p.at; }));
+  }, []);
+}
 
 test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", timeout: 240000 }, async function (t) {
   var page = await browser.open(function (rel) { return rel === "cuentos/0004/02.jpg"; });
@@ -115,15 +117,18 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
     });
 
     await t.test("con letra grande ninguna página obliga a desplazar", async function () {
-      for (var size of [[1280, 700], [800, 1280]]) {
+      for (var [lang, size] of [["es", [1280, 700]], ["es", [800, 1280]], ["en", [1280, 700]], ["en", [800, 1280]]]) {
         await page.size(size[0], size[1]);
-        await library(page);
+        await library(page, lang);
         var over = await page.run(TOOLS + `const s = LeseAbenteuer.state(); s.allBooks = true;
+          // Una letra ancha y fija: la prueba no depende de las fuentes del equipo.
+          const st = document.createElement("style"); st.textContent = '.story-text { font-family: "DejaVu Sans", sans-serif !important; }';
+          document.head.appendChild(st);
           document.documentElement.style.setProperty("--read-scale", 1.25);
           await tap('[data-act="home"]'); await tap('[data-act="books"]');
           // Las más largas de cada tamaño de letra: son las que pueden no caber.
           const out = [];
-          for (const [id, i] of ${JSON.stringify(longest)}) {
+          for (const [id, i] of ${JSON.stringify(longest(lang))}) {
             await tap('[data-book="' + id + '"]');
             if (i) { LeseAbenteuer.session().si = i - 1; await tap('[data-act="toTasks"]'); }
             const sc = q(".book .lesson-scroll");
@@ -131,7 +136,7 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
             await tap('[data-act="quit"]'); await tap('[data-act="books"]');
           }
           return out;`);
-        assert.deepEqual(over, [], size.join("x"));
+        assert.deepEqual(over, [], lang + " " + size.join("x"));
       }
     });
   } finally {

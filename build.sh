@@ -50,6 +50,7 @@ OUT=index.html
   cat src/calendar.js
   cat src/reading-log.js
   cat src/icons.js
+  cat src/trail.js
   cat src/app.js
   echo '</script>'
   echo '</body>'

@@ -71,7 +71,7 @@ test("sin backdrop-filter ni blur", function () {
 
 test("los estados no usan opacity", function () {
   var bad = rules.filter(function (r) {
-    return /\[disabled\]|:disabled|\.locked|\.mission\.done/.test(r.sel) &&
+    return /\[disabled\]|:disabled|\.locked|\.is-locked|\.mission\.done/.test(r.sel) &&
       /(^|[;\s])(filter\s*:|opacity\s*:(?!\s*1\s*(;|$)))/.test(r.body);
   }).map(function (r) { return r.sel; });
   assert.deepEqual(bad, []);

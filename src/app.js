@@ -151,6 +151,9 @@
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
     var target = document.getElementById(id);
     if (target) target.classList.add("active");
+    document.documentElement.classList.toggle("on-home", id === "screen-home");
+    // Las paradas y las historias quedan bajo el dedo: un segundo toque no debe abrir nada.
+    if (id === "screen-home" || id === "screen-world") ignoreTapsUntil = Math.max(ignoreTapsUntil || 0, Date.now() + 400);
     window.scrollTo(0, 0);
   }
 
@@ -255,50 +258,102 @@
   /* ============================================================
      2) HOME / ABENTEUERKARTE
      ============================================================ */
+  // Paradas en orden: punto (% del mapa) y hueco de la mascota (px desde el punto), acostada y parada.
+  var STOPS = [
+    { x: 14, y: 82, mx: 6, my: -96, px: 16, py: 85.5, pmx: 98, pmy: -4 },
+    { x: 42, y: 68, mx: 98, my: 0, px: 50, py: 73, pmx: 98, pmy: 0 },
+    { x: 17, y: 47, mx: 98, my: -6, px: 18, py: 53, pmx: 98, pmy: -6 },
+    { x: 46, y: 29, mx: -98, my: -6, px: 47, py: 33, pmx: -98, pmy: -6 },
+    { x: 77, y: 14, mx: -98, my: 0, px: 80, py: 13, pmx: -98, pmy: 0 }
+  ];
+  var CABINS = [
+    { x: 82, y: 52, mx: -122, my: 0, px: 83, py: 50, pmx: -122, pmy: 0 },
+    { x: 82, y: 79, mx: -122, my: 0, px: 83, py: 75, pmx: -122, pmy: 0 }
+  ];
+  var CABINS_ALONE = [
+    { x: 30, y: 50, mx: 0, my: -118, px: 27, py: 50, pmx: 0, pmy: -118 },
+    { x: 70, y: 50, mx: 0, my: -118, px: 73, py: 50, pmx: 0, pmy: -118 }
+  ];
+  function at(p) { return "--x:" + p.x + ";--y:" + p.y + ";--px:" + p.px + ";--py:" + p.py; }
+  function trailSvg(cls, pts) {
+    var d = "M" + pts[0][0] + " " + pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], my = (a[1] + b[1]) / 2;
+      d += " C " + a[0] + " " + my + ", " + b[0] + " " + my + ", " + b[0] + " " + b[1];
+    }
+    return '<svg class="trail ' + cls + '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      ["trail-edge", "trail-road", "trail-steps"].map(function (c) {
+        return '<path class="' + c + '" d="' + d + '" vector-effect="non-scaling-stroke"/>';
+      }).join("") + '</svg>';
+  }
+  function stopLabel(it) {
+    var status = it.state === "locked" ? fmt(t("stopLocked"), it.world.unlockStars)
+      : fmt(t(it.state === "done" ? "stopDone" : "stopOpen"), it.done + " " + t("ofCount") + " " + it.total);
+    return esc(loc(it.world.name) + ": " + status);
+  }
+  function stopInfo(it) {
+    if (it.state === "locked") return Icons.svg("lock") + " " + it.world.unlockStars + " " + Icons.svg("star");
+    return (it.state === "done" ? Icons.svg("check") + " " : "") + it.done + "/" + it.total;
+  }
+  function placeHtml(kind, it, p, next) {
+    var cls = kind + " is-" + it.state + (it.world.id === next ? " is-next" : "");
+    var open = '<button class="' + cls + '" style="' + at(p) + '" ' +
+      (it.state === "locked" ? 'data-locked="1"' : 'data-world="' + it.world.id + '"') +
+      ' aria-label="' + stopLabel(it) + '">';
+    var tag = loc(it.world.name) + '<small>' + stopInfo(it) + '</small>';
+    if (kind === "stop")
+      return open + '<span class="disc"><span class="emoji">' + it.world.emoji + '</span></span><span class="tag">' + tag + '</span></button>';
+    return open + '<svg class="roof" viewBox="0 0 170 50" aria-hidden="true" focusable="false"><path d="M4 48 85 4l81 44z"/></svg>' +
+      '<span class="house"><span class="emoji">' + it.world.emoji + '</span>' + tag + '</span></button>';
+  }
+  function homeMapHtml(v) {
+    var alone = !v.stops.length, cabins = alone ? CABINS_ALONE : CABINS, spot = null, html = "";
+    function spotFor(items, list) {
+      return items.map(function (it, i) {
+        var p = list[Math.min(i, list.length - 1)];
+        if (it.world.id === v.at) spot = p;
+        return p;
+      });
+    }
+    var sp = spotFor(v.stops, STOPS), cp = spotFor(v.cabins, cabins);
+    if (sp.length > 1) html += trailSvg("trail-land", sp.map(function (p) { return [p.x, p.y]; })) +
+      trailSvg("trail-port", sp.map(function (p) { return [p.px, p.py]; }));
+    v.stops.forEach(function (it, i) { html += placeHtml("stop", it, sp[i], v.next); });
+    v.cabins.forEach(function (it, i) { html += placeHtml("cabin", it, cp[i], v.next); });
+    if (spot) html += '<div class="map-mascot" style="' + at(spot) + ";--mx:" + spot.mx + ";--my:" + spot.my +
+      ";--pmx:" + spot.pmx + ";--pmy:" + spot.pmy + '">' + Mascots.html(state.mascot, "neutral") + '</div>';
+    return '<div class="home-map' + (alone ? " no-trail" : "") + '">' + html + '</div>';
+  }
+  function homePanelHtml(v) {
+    var next = v.next && findWorld(v.next);
+    var wk = Math.min(state.week.count, WEEK_GOAL);
+    return '<div class="home-panel">' +
+      '<div class="home-head"><button class="mascot-btn" data-act="poke" aria-label="' + t("pokeMascot") + '">' + Mascots.html(state.mascot, "neutral") + '</button>' +
+        '<div class="who">' + (state.name ? fmt(t("greet"), esc(state.name)) : t("hello")) + '<small>' + t("level") + " " + state.level + '</small></div>' +
+        '<button class="icon-btn" data-act="switch" aria-label="' + t("switchPlayer") + '">' + Icons.svg("users") + '</button></div>' +
+      '<div class="home-chips">' +
+        '<span class="chip gold">' + Icons.svg("star", t("stars")) + state.stars + '</span>' +
+        '<span class="chip">' + Icons.svg("coin", t("coins")) + state.coins + '</span>' +
+        '<span class="chip" title="' + t("streak") + '">' + Icons.svg("flame", t("streak")) + state.streak + '</span></div>' +
+      '<section class="home-missions"><h2>' + t("missions") + ' ' + Icons.svg("target") + '</h2>' +
+        mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1) +
+        mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct, 3), 3) +
+        mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1) +
+        '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
+        '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
+        '<div class="bar"><span style="width:' + (wk / WEEK_GOAL * 100) + '%"></span></div></div></div></section>' +
+      (next ? '<button class="btn primary follow" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') +
+      '<div class="home-actions">' +
+        '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
+        '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
+        (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') +
+        '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
+      '</div></div>';
+  }
   function renderHome() {
     ensureDailyState();
-    var w = $("#screen-home");
-    var html = hudHtml() + '<div class="spacer"></div>';
-
-    // Missions-Box
-    html += '<section><h2 class="plate">' + t("missions") + ' ' + Icons.svg("target") + '</h2>';
-    html += mission(Icons.svg("book"), t("missionRead"), state.mission.read ? 1 : 0, 1);
-    html += mission(Icons.svg("check"), t("missionCorrect"), Math.min(state.mission.correct,3), 3);
-    html += mission(Icons.svg("trophy"), t("missionFinish"), state.mission.finished ? 1 : 0, 1);
-    var wk = Math.min(state.week.count, WEEK_GOAL);
-    html += '<div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
-      '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
-      '<div class="bar"><span style="width:' + (wk/WEEK_GOAL*100) + '%"></span></div></div></div>';
-    html += '</section><div class="spacer"></div>';
-
-    // Welten-Karte
-    html += '<section><div class="sec-head"><h2 class="plate" style="margin:0">' + t("map") + ' ' + Icons.svg("map") + '</h2>' +
-      '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
-      '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
-      '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
-      (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') + '</div>';
-    function worldCard(world) {
-      var unlocked = state.stars >= world.unlockStars;
-      var done = world.stories.filter(function (s) { return state.finished[s.id]; }).length;
-      return '<button class="card' + (unlocked ? "" : " locked") + '" ' +
-        (unlocked ? 'data-world="' + world.id + '"' : 'data-locked="1"') + '>' +
-        (unlocked ? "" : '<span class="lock">' + Icons.svg("lock") + '</span>') +
-        '<span class="emoji">' + world.emoji + '</span>' +
-        '<h3>' + loc(world.name) + '</h3>' +
-        '<p class="meta">' + loc(world.desc) + '</p>' +
-        '<p class="meta">' + (unlocked
-          ? (Icons.svg("star", t("stars")) + ' ' + done + '/' + world.stories.length + ' \u00b7 ' + world.stories.length + ' ' + t("stories"))
-          : fmt(t("unlockAt"), world.unlockStars) + ' ' + Icons.svg("star", t("stars"))) + '</p>' +
-        '</button>';
-    }
-    var shortWorlds = worlds().filter(function (x) { return !x.long; });
-    var longWorlds = worlds().filter(function (x) { return x.long; });
-    html += '<div class="map grid cards">' + shortWorlds.map(worldCard).join("") + '</div>';
-    if (longWorlds.length)
-      html += '<h2 class="plate" style="margin:18px 0 8px">' + t("longStories") + ' ' + Icons.svg("book") + '</h2>' +
-        '<div class="map grid cards">' + longWorlds.map(worldCard).join("") + '</div>';
-    html += '</div></section>';
-    w.innerHTML = html;
+    var v = Trail.view(worlds(), state.stars, state.finished);
+    $("#screen-home").innerHTML = '<div class="home">' + homeMapHtml(v) + homePanelHtml(v) + '</div>';
   }
   function mission(ic, label, val, max) {
     var done = val >= max;

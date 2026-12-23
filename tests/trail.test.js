@@ -41,3 +41,45 @@ test("lo terminado que ya no existe no cuenta", function () {
   var v = Trail.view(ALL, 0, fin("a1 a9 zz1"));
   assert.equal(v.stops[0].done, 1); assert.equal(v.stops[0].total, 3);
 });
+
+var fs = require("fs");
+var path = require("path");
+function read(f) { return fs.readFileSync(path.join(__dirname, "..", f), "utf8"); }
+var app = read("src/app.js");
+function body(name) {
+  var i = app.indexOf("\n  function " + name + "(");
+  assert.ok(i >= 0, name);
+  var rest = app.slice(i + 1), end = rest.slice(1).search(/\n  (function |\/\*|var |document\.)/);
+  return end < 0 ? rest : rest.slice(0, end + 1);
+}
+test("el inicio usa las reglas y ya no la barra", function () {
+  var b = body("renderHome");
+  assert.match(b, /Trail\.view\(/); assert.match(b, /homeMapHtml\(/); assert.match(b, /homePanelHtml\(/);
+  assert.doesNotMatch(b, /hudHtml\(/);
+});
+test("el panel trae todo", function () {
+  var b = body("homePanelHtml");
+  ["poke", "switch", "discover", "collection", "practice", "mascots"].forEach(function (a) {
+    assert.ok(b.indexOf('data-act="' + a + '"') >= 0, a);
+  });
+  assert.ok(b.split("mission(").length - 1 >= 3);
+  assert.match(b, /weekGoal/); assert.match(b, /follow/);
+});
+test("las paradas abren lo de siempre", function () {
+  assert.match(body("homeMapHtml"), /placeHtml\(/);
+  var b = body("placeHtml") + body("stopLabel");
+  assert.match(b, /data-world/); assert.match(b, /data-locked="1"/); assert.match(b, /aria-label/);
+});
+test("un doble toque no atraviesa pantallas", function () {
+  var b = body("show");
+  assert.match(b, /ignoreTapsUntil/); assert.match(b, /screen-home/); assert.match(b, /screen-world/);
+});
+test("el nombre va escapado", function () { assert.ok(body("homePanelHtml").indexOf("esc(state.name)") >= 0); });
+test("el ancho completo solo en el inicio", function () { assert.match(body("show"), /classList\.toggle\("on-home"/); });
+test("sin animación", function () {
+  var bad = read("src/styles.css").split("}").filter(function (r) {
+    var p = r.split("{");
+    return p.length > 1 && /\.(stop|cabin|trail)\b/.test(p[p.length - 2]) && /animation\s*:/.test(p[p.length - 1]);
+  });
+  assert.deepEqual(bad, []);
+});

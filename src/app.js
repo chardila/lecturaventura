@@ -868,6 +868,7 @@
     }
     if (!Recognizer.isSupported()) { setMsg(t("practiceUnsupported")); setHidden("#practice-go", false); return; }
     stopSpeech();
+    wholeWords();
     var mine = session, heard = "", got = false, err = null;
     mine.listenStart = Date.now();
     var mic = $("#practice-mic"); if (mic) mic.classList.add("listening");
@@ -898,14 +899,22 @@
   }
 
   function showChoices() { setHidden("#practice-go", false); setHidden("#practice-adult", false); }
-  // Las palabras marcadas se pueden tocar para oírlas.
+  // Al volver a leer, las palabras se ven enteras.
+  function wholeWords() {
+    var spans = document.querySelectorAll("#practice-sentence .pw");
+    for (var i = 0; i < spans.length; i++) {
+      spans[i].textContent = spans[i].dataset.word;
+      spans[i].removeAttribute("aria-label");
+      spans[i].classList.remove("syl");
+    }
+  }
+  // Las palabras marcadas se pueden tocar para pedir ayuda.
   function markWords(r) {
+    wholeWords();
     var spans = document.querySelectorAll("#practice-sentence .pw");
     r.words.forEach(function (w, i) {
       if (!spans[i]) return;
-      spans[i].classList.remove("lit", "syl");       // al releer, la palabra vuelve entera
-      spans[i].textContent = spans[i].dataset.word;
-      spans[i].removeAttribute("aria-label");
+      spans[i].classList.remove("lit");
       spans[i].classList.toggle("ok", w.ok);
       spans[i].classList.toggle("doubt", !w.ok);
       spans[i].disabled = w.ok;
@@ -935,7 +944,8 @@
   // Primer toque: las sílabas, en silencio, para intentarlo. El siguiente la dice.
   function askWord(button) {
     var token = button.dataset.word, word = Practice.cleanWord(token);
-    var step = Practice.hintStep(token, button.classList.contains("syl"), session.track.miss.indexOf(word) >= 0);
+    var step = Practice.hintStep(token, !!button.dataset.seen, session.track.miss.indexOf(word) >= 0);
+    button.dataset.seen = "1";           // sigue valiendo al releer y con la frase cerrada
     if (step === "syllables") {
       button.textContent = Practice.syllableText(token);
       button.setAttribute("aria-label", token);

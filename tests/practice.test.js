@@ -282,3 +282,9 @@ test("hintStep: primero sílabas; después, o si no hay sílabas, suena", functi
   assert.equal(Practice.hintStep("Karim", false, true), "say");     // p. ej. la misma palabra, otra vez
   assert.equal(Practice.hintStep("sol", false, false), "say");
 });
+
+test("syllabify: dos vocales cerradas van juntas aunque lleven tilde", function () {
+  assert.deepEqual(Practice.syllabify("fluía"), ["fluí", "a"]);
+  assert.deepEqual(Practice.syllabify("cuídate"), ["cuí", "da", "te"]);
+  assert.deepEqual(Practice.syllabify("día"), ["dí", "a"]);
+});

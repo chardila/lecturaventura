@@ -51,7 +51,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
-Nada de lo anterior se ha probado en iPad.
+Nada de lo anterior se ha probado todavía en la tableta.
 
 ## Fase 0 — Red de seguridad
 
@@ -120,7 +120,7 @@ Si el reconocimiento no resulta fiable, la práctica se queda como **lectura en 
 
 ## Fase 4 — Práctica con propósito (MVP-2)
 
-**Decisión:** toda la fase cambia el modelo pedagógico y necesita aprobación. Mientras no pase la puerta, las palabras para 4.4 y 4.5 las marca quien lee o el adulto, no el reconocedor.
+**Decisión:** toda la fase cambia el modelo pedagógico y necesita aprobación. Mientras no pase la puerta, las palabras para 4.5 las marca quien lee o el adulto, no el reconocedor. En 4.4 (decidido el 2026-12-22) el reconocedor solo propone palabras, y únicamente las que quien lee toca quedan como ayuda.
 
 | # | Entrega | Criterio de aceptación | Tipo | Depende de |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Si el reconocimiento no resulta fiable, la práctica se queda como **lectura en 
 | 4.1 | Metadatos de contenido y revisión humana | Cada actividad declara habilidad y respuesta esperada con evidencia del texto | diseño (`docs/02` §6) | — |
 | 4.2 | Preguntas literales e inferenciales identificadas | El informe las separa | diseño (`docs/02`) | 4.1, 2.2 |
 | 4.3 | Relectura con propósito | Cada relectura dice para qué | `evidencia` (§3: puede formar parte, sin garantía para un formato concreto) | — |
-| 4.4 | Pistas graduadas para palabras | Contexto → sílabas → audio; la solución no aparece primero | hipótesis | marcado manual, o la puerta |
+| 4.4 | Pistas graduadas para palabras | Sílabas → audio; la solución no aparece primero | hipótesis | marcado manual, o la puerta |
 | 4.5 | Reaparición espaciada configurable | La palabra vuelve en otro contexto y sesión; se registra el resultado | hipótesis | 2.2; marcado manual, o la puerta |
 | 4.6 | Orden de la práctica por algo más que longitud | No abre primero el nivel más alto | diseño (V-10) | 4.1 |
 

@@ -177,6 +177,7 @@ var Practice = (function () {
   var INSEPARABLE = ["pr", "br", "tr", "dr", "cr", "gr", "fr", "kr", "pl", "bl", "cl", "gl", "fl"];
 
   function isHiatus(a, b) {
+    if ("iuüíú".indexOf(a) >= 0 && "iuüíú".indexOf(b) >= 0) return false;   // dos cerradas van juntas, con o sin tilde
     if ("íú".indexOf(a) >= 0 || "íú".indexOf(b) >= 0) return true;
     return "iuü".indexOf(a) < 0 && "iuü".indexOf(b) < 0;   // dos vocales fuertes
   }

@@ -97,7 +97,7 @@ test("report: separa idiomas y tolera registros vacíos o ajenos", function () {
 ```
 
 - [ ] **Step 2:** `node --test tests/calendar.test.js tests/reading-log.test.js` — FAIL: `Calendar.weekStart` y `Log.report is not a function`.
-- [ ] **Step 3:** Implementar. Las fechas se ordenan y comparan con `Calendar.parseDay` o rellenando con ceros, nunca como texto sin rellenar.
+- [ ] **Step 3:** Implementar. Las fechas (`2026-1-5`) se ordenan con `Calendar.daysBetween` o rellenando con ceros, nunca como texto tal cual.
 - [ ] **Step 4:** PASS. **Step 5:** commit `"Informe de lecturas: agrupar y resumir"`.
 
 ### Task 2: La hoja «Lecturas»

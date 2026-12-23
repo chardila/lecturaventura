@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Prueba de voz</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.45; }
+  button { font: inherit; padding: 12px 18px; margin: 4px 4px 4px 0; border-radius: 10px; border: 1px solid #888; touch-action: manipulation; }
+  button[aria-pressed="true"] { outline: 3px solid #000; }
+  .card { border: 1px solid #ccc; border-radius: 12px; padding: 12px; margin: 14px 0; }
+  .frase { font-size: 1.6rem; }
+  .ok { background: #cdeccd; } .mal { background: #ffd9a8; }
+  textarea { width: 100%; height: 220px; }
+</style>
+</head>
+<body>
+<h1>Prueba de reconocimiento de voz</h1>
+<p>Página <strong>de prueba</strong>, aparte de la app. La voz se procesa en esta tableta: no se graba ni se envía. No toca los perfiles.</p>
+<pre id="diag"></pre>
+
+<h2>1. Cargar el modelo</h2>
+<p>Descarga unos 40 MB. Mejor con wifi.</p>
+<button id="load">Cargar modelo</button> <span id="loadMsg" role="status"></span>
+
+<h2>2. Leer las frases</h2>
+<p>Pulsa <em>Empezar</em>, que se lea la frase y pulsa <em>Listo</em>. Después, el adulto marca cómo se leyó <strong>de verdad</strong>.
+Prueba también a leer mal alguna a propósito (cambiar o saltar una palabra).</p>
+<label><input type="checkbox" id="grammar"> Limitar el reconocedor a las palabras de la frase</label>
+<div id="list"></div>
+
+<h2>3. Resultados</h2>
+<p>Copia este texto y pégalo en el chat. No escribas nombres.</p>
+<button id="copy">Copiar</button> <button id="forget">Borrar el modelo de la tableta</button>
+<textarea id="out" readonly></textarea>
+
+<script src="practice.js"></script>
+<script src="vosk.js"></script>
+<script>
+(function () {
+  "use strict";
+  var FRASES = [
+    "El gato duerme en la cama.",
+    "No quiero salir hoy.",
+    "Sí, el perro corre por el parque.",
+    "La mariposa amarilla vuela sobre las flores.",
+    "Mi abuela prepara una sopa muy rica.",
+    "El astronauta miraba las estrellas desde la ventana."
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var model = null, live = null, log = [];
+
+  var diag = [
+    "Navegador: " + navigator.userAgent,
+    "Reconocimiento propio del navegador: " + (window.SpeechRecognition || window.webkitSpeechRecognition ? "existe" : "no existe"),
+    "Micrófono (getUserMedia): " + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? "sí" : "NO"),
+    "WebAssembly: " + (window.WebAssembly ? "sí" : "NO"),
+    "Memoria declarada: " + (navigator.deviceMemory || "?") + " GB"
+  ];
+  $("diag").textContent = diag.join("\n");
+
+  function report() { $("out").value = diag.concat(log).join("\n"); }
+  function note(line) { log.push(line); report(); }
+  function secs(ms) { return (ms / 1000).toFixed(1) + " s"; }
+  report();
+  window.addEventListener("error", function (e) { note("Error: " + e.message); });
+  window.addEventListener("unhandledrejection", function (e) { note("Error: " + (e.reason && e.reason.message || e.reason)); });
+
+  $("load").onclick = function () {
+    var t0 = Date.now();
+    $("load").disabled = true;
+    var tick = setInterval(function () { $("loadMsg").textContent = "Cargando… " + secs(Date.now() - t0); }, 500);
+    function fail(msg) { clearInterval(tick); $("load").disabled = false; $("loadMsg").textContent = "No se pudo: " + msg; note("Carga fallida tras " + secs(Date.now() - t0) + ": " + msg); }
+    try {
+      Vosk.createModel(new URL("model.tar.gz", location.href).href).then(function (m) {
+        clearInterval(tick); model = m;
+        $("loadMsg").textContent = "Listo en " + secs(Date.now() - t0);
+        note("Modelo cargado en " + secs(Date.now() - t0));
+      }, function (e) { fail(e && e.message || "error al cargar"); });
+    } catch (e) { fail(e.message); }
+  };
+
+  FRASES.forEach(function (frase, n) {
+    var card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = '<p class="frase"></p><button class="go">Empezar</button><button class="end" disabled>Listo</button>' +
+      '<p class="heard" role="status"></p><div class="judge" hidden>De verdad: <button data-v="bien">Se leyó bien</button><button data-v="mal">Se leyó mal</button></div>';
+    var q = function (s) { return card.querySelector(s); };
+    q(".frase").textContent = frase;
+    $("list").appendChild(card);
+    q(".go").onclick = function () { start(frase, n, q); };
+    q(".end").onclick = function () { stop(); };
+    q(".judge").onclick = function (e) {
+      var v = e.target.dataset && e.target.dataset.v;
+      if (!v) return;
+      [].forEach.call(card.querySelectorAll("[data-v]"), function (b) { b.setAttribute("aria-pressed", String(b === e.target)); });
+      note("Frase " + (n + 1) + ", de verdad: " + v);
+    };
+  });
+
+  function start(frase, n, q) {
+    if (!model) { q(".heard").textContent = "Primero carga el modelo."; return; }
+    if (live) { q(".heard").textContent = "Termina antes la otra frase."; return; }
+    var mine = live = { q: q, parts: [], words: [], done: false };
+    q(".go").disabled = true; q(".judge").hidden = true;
+    q(".heard").textContent = "Pidiendo el micrófono…";
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var limit = $("grammar").checked;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }).then(function (stream) {
+      var vocab = Practice.cleanWord && frase.split(/\s+/).map(Practice.cleanWord);
+      var rec = limit ? new model.KaldiRecognizer(ctx.sampleRate, JSON.stringify([vocab.join(" "), "[unk]"]))
+                      : new model.KaldiRecognizer(ctx.sampleRate);
+      rec.setWords(true);
+      rec.on("partialresult", function (m) {
+        if (mine.done) return;
+        if (mine.stopped) settle(); else if (m.result.partial) q(".heard").textContent = m.result.partial;
+      });
+      rec.on("result", function (m) {
+        if (mine.done) return;
+        if (m.result.text) { mine.parts.push(m.result.text); mine.words = mine.words.concat(m.result.result || []); }
+        if (mine.stopped) { mine.lastAt = Date.now(); settle(); }
+      });
+      var source = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1);
+      node.onaudioprocess = function (e) { try { rec.acceptWaveform(e.inputBuffer); } catch (err) { note("Error de audio: " + err.message); } };
+      source.connect(node); node.connect(ctx.destination);
+      mine.t0 = Date.now();
+      q(".end").disabled = false; q(".heard").textContent = "Escuchando…";
+
+      mine.stop = function () {
+        mine.stopped = Date.now(); q(".end").disabled = true; q(".heard").textContent = "Pensando…";
+        node.onaudioprocess = null; source.disconnect(); node.disconnect();
+        stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close();
+        rec.retrieveFinalResult(); settle(4000);
+      };
+      // Espera a que dejen de llegar resultados: en una tableta lenta puede quedar audio por procesar.
+      function settle(ms) { clearTimeout(mine.timer); mine.timer = setTimeout(finish, ms || 1500); }
+      function finish() {
+        mine.done = true; live = null; rec.remove();
+        var heard = mine.parts.join(" ");
+        var r = Practice.alignReading(frase, heard);
+        q(".heard").textContent = "Entendió: «" + (heard || "nada") + "»";
+        q(".frase").textContent = "";
+        r.words.forEach(function (w) {
+          var s = document.createElement("span"); s.className = w.ok ? "ok" : "mal"; s.textContent = w.text;
+          q(".frase").appendChild(s); q(".frase").appendChild(document.createTextNode(" "));
+        });
+        q(".go").disabled = false; q(".judge").hidden = false;
+        var conf = mine.words.map(function (w) { return w.word + " " + Math.round(w.conf * 100); }).join(", ");
+        note("Frase " + (n + 1) + (limit ? " (limitado)" : "") + " | esperado: " + frase + " | entendió: " + heard +
+          " | la app la daría por " + (r.allOk ? "buena" : "dudosa") + " | audio " + secs(mine.stopped - mine.t0) +
+          " | respuesta " + secs((mine.lastAt || Date.now()) - mine.stopped) + " | confianza: " + conf);
+      }
+    }).catch(function (e) {
+      live = null; ctx.close(); q(".go").disabled = false;
+      q(".heard").textContent = "No se pudo usar el micrófono: " + e.name;
+      note("Micrófono: " + e.name + " " + e.message);
+    });
+  }
+  function stop() { if (live && live.stop && !live.stopped) live.stop(); }
+
+  $("copy").onclick = function () {
+    var t = $("out"); t.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value); else document.execCommand("copy");
+  };
+  $("forget").onclick = function () {
+    if (!confirm("¿Borrar el modelo descargado?")) return;
+    if (model) { model.terminate(); model = null; $("load").disabled = false; $("loadMsg").textContent = ""; }
+    indexedDB.deleteDatabase("/vosk");
+    note("Modelo borrado");
+  };
+})();
+</script>
+</body>
+</html>

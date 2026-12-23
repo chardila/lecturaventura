@@ -122,7 +122,7 @@ Reglas:
 - Junto a cada proporción se muestra el recuento (`4 de 6`) y cuánto quedó no determinado.
 - Sin observaciones se dice «sin datos», nunca 0 %.
 - No hay umbrales, niveles de dominio ni puntuación global.
-- **No se llama «precisión»** a estas cifras. El reconocedor no está validado, da por buenas las palabras de una o dos letras y puede fallar en ambos sentidos.
+- **No se llama «precisión»** a estas cifras. El reconocedor no está validado, da por buenas las palabras de una o dos letras (salvo «no») y puede fallar en ambos sentidos.
 - Retención y transferencia **no se calculan todavía**: necesitan medir tras un intervalo (entrega 5.3).
 
 ## 6. Observación del adulto

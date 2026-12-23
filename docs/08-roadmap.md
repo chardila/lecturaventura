@@ -41,6 +41,8 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 1.12 Informe sin palabras por minuto | #23 |
 | 0.3 Exportar e importar perfiles | #24 |
 | Las preguntas respondidas no se repiten al retomar la práctica | #25 |
+| 2.1 Especificación de eventos y métricas | #26 |
+| 2.2 Módulo de eventos | #27 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
@@ -155,4 +157,4 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 
 `docs/09-events-and-metrics.md` (2.1) está aprobado. Sigue la 2.2: `docs/superpowers/plans/2026-12-22-eventos-de-lectura.md`.
 
-En rama, sin publicar: **2.2** (`feat/registro-lectura`). La app todavía no registra eventos.
+En rama, sin publicar: **2.3** (`feat/registrar-apoyos`).

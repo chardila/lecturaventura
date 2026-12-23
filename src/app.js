@@ -773,6 +773,8 @@
       session.surpriseUsed = resume.surpriseUsed === true;
       session.resumeTi = resume.ti || 0;
     }
+    session.logId = openLog(storyId, "practice", resume && resume.logId);
+    session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
     show("screen-session");
     renderPracticeSentence();             // al retomar puede llevar directo al resultado
@@ -892,18 +894,24 @@
     var act = Practice.decideNext(session.attempt + 1, r);
     if (act === "again") { clearMarks(); setMsg(t("practiceNoHear")); return; }
     session.sentMs += Date.now() - session.listenStart;
+    session.track.n++;
     markWords(r);
     if (act === "accept") { completeSentence(true); return; }
     if (act === "reread") {
       session.attempt++; session.rereads++;
       setMsg(t("practiceReread"));
+      keepPractice();                       // cerrar la app no debe borrar que hubo relectura
       return;
     }
     startModeling(r);
   }
 
   function completeSentence(heard) {
-    Practice.tallySentence(session, Practice.normalizeWords(session.sents[session.sn]).length, heard);
+    var text = session.sents[session.sn], count = Practice.normalizeWords(text).length;
+    recordUnit(ReadingLog.sentenceUnit(session.track,
+      { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, heard: heard }));
+    session.track = ReadingLog.newTrack();
+    Practice.tallySentence(session, count, heard);
     session.sentDone++;
     session.sentClosed = true;
     session.modeling = null;
@@ -911,6 +919,7 @@
     setHidden("#practice-mic", true); setHidden("#practice-adult", true);
     setHidden("#practice-next", false);
     ding(true);
+    keepPractice();                         // cada frase cerrada queda guardada
   }
 
   function startModeling(r) {
@@ -920,6 +929,9 @@
       if (!w.ok && c && words.indexOf(c) < 0) words.push(c);
     });
     session.modeling = { words: words, i: 0, tries: 0 };
+    session.track.miss = words.slice();
+    ReadingLog.mark(session.track, "model");
+    keepPractice();
     renderPracticeModel(words, 0);
   }
   function renderPracticeModel(words, i) {
@@ -1680,8 +1692,10 @@
       case "practice": renderPracticeList(); show("screen-world"); break;
       case "practice-listen": practiceListen(); break;
       case "practice-hear":
-        if (session && session.mode === "practice")
+        if (session && session.mode === "practice") {
           hearAloud(session.modeling ? session.modeling.words[session.modeling.i] : session.sents[session.sn]);
+          if (!session.sentClosed && !session.modeling) { ReadingLog.mark(session.track, "audio"); keepPractice(); }
+        }
         break;
       case "practice-next": if (session && session.mode === "practice") practiceNext(); break;
       case "practice-adult-next":

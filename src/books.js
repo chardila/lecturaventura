@@ -176,7 +176,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0095/05.jpg",
-        "es": "Me baño solo, no necesito ayuda.",
+        "es": "Me baño sola, no necesito ayuda.",
         "en": "I wash myself, I don't need any help."
       },
       {
@@ -196,7 +196,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0095/09.jpg",
-        "es": "Luego me visto solito. «Ya estoy grande, mamá», le digo.",
+        "es": "Luego me visto solita. «Ya estoy grande, mamá», le digo.",
         "en": "Then I dress myself, \"I'm big now Ma,\" I say."
       },
       {
@@ -930,7 +930,7 @@ var BOOKS = [
       },
       {
         "img": "cuentos/0256/11.jpg",
-        "es": "Me acosté una vez más y traté de dormir. Pero me levanté por tercera vez. Me puse los zapatos y salté por todo el cuarto. Entonces me sentí cansado. Decidí volver a la cama.",
+        "es": "Me acosté una vez más y traté de dormir. Pero me levanté por tercera vez. Me puse los zapatos y salté por todo el cuarto. Entonces me sentí cansada. Decidí volver a la cama.",
         "en": "I lay down once more and tried to sleep. But I got up a third time. I put on the shoes and jumped around the room. Then I felt tired. I decided to get back into bed."
       },
       {

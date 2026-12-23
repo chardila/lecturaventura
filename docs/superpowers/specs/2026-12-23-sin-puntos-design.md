@@ -35,7 +35,7 @@ No se afirma que quitarlas mejore la lectura ni la motivación: es una decisión
 
 ## Qué se va y qué se queda
 
-**Se van:** monedas, estrellas (incluida la calificación de 1 a 3 del final), nivel, racha, sorpresa al azar y misiones del día. Dejan de verse en el inicio, la barra superior, el final de cada historia, «¿Quién juega?» y la zona de padres.
+**Se van:** monedas, estrellas (incluida la calificación de 1 a 3 del final), nivel, racha, sorpresa al azar y misiones del día. Dejan de verse en el inicio, la barra superior, las listas de historias, el final de cada historia (también el de la práctica en voz alta) y la zona de padres.
 
 **Se quedan:** el sendero, la mascota, las insignias, la cuenta semanal de historias, los aciertos de cada historia y el informe de adultos.
 
@@ -47,7 +47,7 @@ Cada mundo corto pide **2 historias distintas** terminadas más que el anterior:
 |---|---|---|---|---|---|
 | Historias terminadas | 0 | 2 | 4 | 6 | 8 |
 
-- Cuentan las historias cortas, las largas y las de la práctica en voz alta, en cualquier idioma. Repetir una no suma.
+- Cuentan las historias cortas, las largas y las de la práctica en voz alta, en cualquier idioma, **aunque el perfil ya no las vea** por su idioma o por «Historias que ve este jugador»: cambiar un ajuste no cierra mundos. Releer una no suma para abrir mundos (sí para la cuenta semanal, como hoy).
 - **Nada se cierra:** también sigue abierto todo mundo cuyas estrellas guardadas alcancen lo que pedía antes (0, 6, 14, 22 y 30).
 - Las series largas siguen abriéndose historia por historia, como hoy.
 - «Seguir» sigue la misma regla de hoy sobre los mundos abiertos.
@@ -66,8 +66,8 @@ Panel del inicio              Final de una historia
 ```
 
 - **Mundo cerrado:** candado y «Con {n} historias»; al tocarlo, «Aún cerrado. Se abre al terminar {n} historias.» (`{n}` es el total que pide), en `es` y `en`.
-- **Historias terminadas:** ✓ en lugar de la estrella.
-- **Final:** mascota, aciertos (si hubo preguntas con respuesta), insignia y mundo nuevo si los hay. La práctica conserva su botón de repaso.
+- **Historias terminadas:** ✓ en lugar de la estrella, también en la lista de la práctica en voz alta.
+- **Final:** mascota, aciertos (si hubo preguntas con respuesta), y la insignia y el mundo nuevo si los hay. La insignia sale solo la primera vez que se termina una historia de ese mundo. La práctica conserva su botón de repaso.
 - **Zona de padres:** sin estrellas, monedas, racha ni nivel en la lista de perfiles, el informe y las últimas aventuras.
 
 ## Datos
@@ -85,8 +85,9 @@ La revisión del proyecto (`docs/01-evidence-review.md`) ya dice que puntos y ga
 
 ## Cómo se comprueba
 
-- Pruebas de la regla de apertura: 0, 1, 2 y 8 historias; repetida; perfil con estrellas antiguas y sin historias suficientes.
-- Prueba de que ninguna pantalla muestra estrellas, monedas, nivel ni racha.
+- Pruebas de la regla de apertura: 0, 1, 2 y 8 historias; repetida; perfil con estrellas antiguas y sin historias suficientes; historias largas terminadas y luego «solo cortas».
+- Prueba de que al abrirse un mundo se anuncia.
+- Prueba de que ninguna pantalla muestra estrellas como premio, monedas, nivel ni racha.
 - En el navegador, en ambas orientaciones: inicio, mundo cerrado, final de historia (nueva y repetida), «¿Quién juega?» y zona de padres.
 - Probar en la Fire.
 
@@ -94,6 +95,9 @@ La revisión del proyecto (`docs/01-evidence-review.md`) ya dice que puntos y ga
 
 - El ritmo de 2 historias por mundo (el último se abre con 8; hoy tarda entre unas 10 y 30).
 - El mundo cerrado dice cuántas historias pide en total, no cuántas faltan.
+- La insignia sale solo la primera vez en cada mundo (hoy se repite con cada historia nueva).
+- Releer sigue contando para la semana.
+- Las estrellas que solo adornan («¿Sabías que…?», pausa y repaso de la práctica) cambian de icono, para que no parezcan premios.
 - No se muestra un total de historias leídas: la cuenta semanal y el sendero bastan.
 
 ## Queda a quien construya
@@ -103,4 +107,5 @@ Organización del código, disposición exacta del panel sin las misiones y del 
 ## Riesgos aceptados
 
 - Quienes juegan pueden echar de menos las estrellas.
+- Si se vuelve a la versión anterior, no se pierden datos, pero un mundo abierto con la regla nueva puede verse cerrado allí.
 - El contenido sigue hablando de tesoros y monedas de oro dentro de las historias e insignias; no se toca.

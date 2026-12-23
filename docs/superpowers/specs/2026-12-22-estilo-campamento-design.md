@@ -53,6 +53,8 @@ Es la primera de cuatro entregas: **estilo** (esta), mascotas en lugar de avatar
 
 - Los colores fijos que hay fuera de los tokens (práctica en voz alta, detector, avisos de acierto y error) pasan a tokens.
 - Contraste AA para texto en ambos temas; 3:1 para bordes e iconos que informan.
+- Cada color de relleno tiene su propia tinta: nada de blanco fijo sobre el principal (de noche es verde claro), incluidos el selector de ajustes, la letra de la respuesta correcta y el aviso emergente.
+- Los estados (respuesta desactivada, bloqueado, misión cumplida) se hacen con tokens, no con opacidad sobre el texto.
 - `theme-color` en `build.sh` pasa al fondo de día.
 
 ### Piezas
@@ -65,31 +67,33 @@ Es la primera de cuatro entregas: **estilo** (esta), mascotas en lugar de avatar
 ### Escenario
 
 - SVG propio, plano y quieto: colinas, pinos, carpa y fogata abajo y en los bordes; sol de día, luna y estrellas de noche. Sus colores salen de tokens.
-- Está en todas las pantallas, detrás del contenido y sin capturar toques.
+- Está en todas las pantallas, fijo a la ventana (no se desplaza con la página), fuera de las secciones `.screen` (que se animan), detrás del contenido y sin capturar toques.
 - En vertical los pinos y la carpa siguen visibles: no basta recortar el dibujo horizontal.
-- Ningún texto queda directamente sobre el dibujo: los títulos sueltos llevan una superficie detrás.
+- Ningún texto queda directamente sobre el dibujo: títulos, subtítulos y notas sueltas llevan una superficie detrás.
 
 ### Letra
 
-- Nunito 800 y 900 (licencia OFL) en botones, títulos, chips y etiquetas. El archivo de la fuente y `OFL.txt` se guardan en el repo y `build.sh` la incrusta en `index.html` (unos 70 KB más).
-- El texto corriente y el de lectura no cambian.
+- Nunito 800 y 900 (licencia OFL) en controles, títulos de pantalla, chips y etiquetas. El archivo de la fuente y `OFL.txt` se guardan en el repo y `build.sh` la incrusta en `index.html` (unos 70 KB más). El aviso de copyright y licencia va en un comentario junto a la fuente incrustada, porque solo se publica `index.html`.
+- El texto corriente, el de lectura, las preguntas y las respuestas conservan la letra actual, aunque sean botones.
 
 ### Iconos
 
 - Iconos SVG propios reemplazan los emojis de los **controles**: barra superior, botones, cerrar, candados, misiones, encabezados de sección, tipo de ejercicio, cronómetro y avisos emergentes. Los emojis que van dentro de textos de botón en `src/content.js` se quitan en `es` y `en`.
 - Cada botón que solo tiene icono conserva su nombre accesible.
 - El confeti pasa a ser papelitos de colores.
+- Estrellas, monedas y racha usan el mismo icono en todos los sitios donde salen: barra, tarjetas, «Se abre con», resultado e informe.
 - **Se quedan como emoji:** mundos e historias, avatares, contenido de los ejercicios, banderas y las frases de felicitación o ayuda.
 
 ### Error incluido
 
-El aviso emergente vacío asoma como una mancha negra abajo: debe quedar fuera de la vista cuando no se muestra.
+El aviso emergente vacío asoma como una mancha negra abajo: debe quedar fuera de la vista cuando no se muestra. Cuando se muestra, debe leerse también de noche (hoy es texto blanco sobre casi blanco).
 
 ## Cómo se comprueba
 
 - `node --test tests/*.test.js` en verde y `index.html` reconstruido.
 - Prueba nueva: no quedan colores fijos fuera de los bloques de tokens ni `backdrop-filter`.
 - Capturas de todas las pantallas y diálogos a 1280×800 y 800×1280, de día y de noche.
+- Capturas además con el texto de lectura al tamaño máximo, con la letra para dislexia y con un perfil en inglés.
 - Probar en la Fire después de publicar.
 
 ## Queda a quien construya

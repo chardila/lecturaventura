@@ -70,6 +70,7 @@ Prueba también a leer mal alguna a propósito (cambiar o saltar una palabra).</
   $("load").onclick = function () {
     var t0 = Date.now();
     $("load").disabled = true;
+    note("Carga iniciada");     // si la página se cierra a media carga, al menos queda esto
     var tick = setInterval(function () { $("loadMsg").textContent = "Cargando… " + secs(Date.now() - t0); }, 500);
     function fail(msg) { clearInterval(tick); $("load").disabled = false; $("loadMsg").textContent = "No se pudo: " + msg; note("Carga fallida tras " + secs(Date.now() - t0) + ": " + msg); }
     try {
@@ -131,10 +132,10 @@ Prueba también a leer mal alguna a propósito (cambiar o saltar una palabra).</
         mine.stopped = Date.now(); q(".end").disabled = true; q(".heard").textContent = "Pensando…";
         node.onaudioprocess = null; source.disconnect(); node.disconnect();
         stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close();
-        rec.retrieveFinalResult(); settle(4000);
+        rec.retrieveFinalResult(); settle();
       };
-      // Espera a que dejen de llegar resultados: en una tableta lenta puede quedar audio por procesar.
-      function settle(ms) { clearTimeout(mine.timer); mine.timer = setTimeout(finish, ms || 1500); }
+      // En una tableta lenta puede quedar audio por procesar: se espera mucho la primera respuesta.
+      function settle() { clearTimeout(mine.timer); mine.timer = setTimeout(finish, mine.lastAt ? 5000 : 30000); }
       function finish() {
         mine.done = true; live = null; rec.remove();
         var heard = mine.parts.join(" ");
@@ -149,7 +150,7 @@ Prueba también a leer mal alguna a propósito (cambiar o saltar una palabra).</
         var conf = mine.words.map(function (w) { return w.word + " " + Math.round(w.conf * 100); }).join(", ");
         note("Frase " + (n + 1) + (limit ? " (limitado)" : "") + " | esperado: " + frase + " | entendió: " + heard +
           " | la app la daría por " + (r.allOk ? "buena" : "dudosa") + " | audio " + secs(mine.stopped - mine.t0) +
-          " | respuesta " + secs((mine.lastAt || Date.now()) - mine.stopped) + " | confianza: " + conf);
+          " | " + (mine.lastAt ? "respuesta " + secs(mine.lastAt - mine.stopped) : "sin respuesta final (tiempo agotado)") + " | confianza: " + conf);
       }
     }).catch(function (e) {
       live = null; ctx.close(); q(".go").disabled = false;

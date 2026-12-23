@@ -32,3 +32,12 @@ test("currentWeek: una cuenta guardada con el formato anterior no se pierde si e
   assert.deepEqual(Calendar.currentWeek({ id: "2026-W51", count: 2 }, "2026-12-13", d(2026, 12, 23)), { id: id, count: 0 });
   assert.deepEqual(Calendar.currentWeek({ id: null, count: 0 }, null, d(2026, 12, 23)), { id: id, count: 0 });
 });
+
+
+test("weekStart: el lunes de cada día, también al cambiar de año", function () {
+  assert.equal(Calendar.weekStart("2026-12-22"), "2026-12-21");
+  assert.equal(Calendar.weekStart("2026-12-27"), "2026-12-21");
+  assert.equal(Calendar.weekStart("2027-1-1"), "2026-12-28");
+  assert.equal(Calendar.weekStart("basura"), null);
+});
+

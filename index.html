@@ -4462,7 +4462,13 @@ var Calendar = (function () {
     return { id: id, count: last && weekKey(last) === id ? week.count : 0 };
   }
 
-  return { dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
+  // Lunes de la semana de un día guardado, en el mismo formato.
+  function weekStart(key) {
+    var d = parseDay(key);
+    return d ? dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) : null;
+  }
+
+  return { weekStart: weekStart, dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Calendar;
@@ -4591,6 +4597,7 @@ var ReadingLog = (function () {
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
       if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
+      if (opts && opts.lang && s.lang !== opts.lang) return;
       if (s.rating) out.ratings.push({ id: s.id, day: s.day, rating: s.rating });
       s.units.forEach(function (u) {
         if (!isObj(u)) return;
@@ -4666,7 +4673,55 @@ var ReadingLog = (function () {
     return u;
   }
 
+  // Cifras de una sola sesión, aunque esté anulada (para revisarla).
+  function summary(s) {
+    var one = {};
+    for (var k in s) one[k] = s[k];
+    one["void"] = false;
+    return { id: s.id, story: s.story, lang: s.lang, day: s.day, mode: s.mode, done: !!s.done,
+      "void": !!s["void"], rating: s.rating || null, metrics: metrics({ sessions: [one] }) };
+  }
+
+  // Para ordenar: «2026-1-5» como texto iría detrás de «2026-12-1».
+  function dayOrder(day) {
+    var p = String(day).split("-");
+    return (+p[0] || 0) * 10000 + (+p[1] || 0) * 100 + (+p[2] || 0);
+  }
+
+  var MAX_WEEKS = 4, MAX_LISTED = 20;
+
+  // Por idioma: semanas con lecturas y sesiones, lo reciente primero.
+  function report(log, weekOf) {
+    var all = (log && Array.isArray(log.sessions) ? log.sessions : []).map(function (s, n) { return { s: s, n: n }; })
+      .filter(function (x) { return isObj(x.s) && Array.isArray(x.s.units) && x.s.units.length > 0; })
+      .sort(function (a, b) { return (dayOrder(b.s.day) - dayOrder(a.s.day)) || (b.n - a.n); })
+      .map(function (x) { return x.s; });
+    var langs = [];
+    all.forEach(function (s) { if (langs.indexOf(s.lang) < 0) langs.push(s.lang); });
+    return langs.map(function (lang) {
+      var mine = all.filter(function (s) { return s.lang === lang; }), weeks = [], byWeek = {};
+      mine.forEach(function (s) {
+        var week = s["void"] ? null : weekOf(s.day);
+        if (!week) return;
+        if (!byWeek["w" + week]) {
+          if (weeks.length >= MAX_WEEKS) return;
+          weeks.push(byWeek["w" + week] = { week: week, list: [] });
+        }
+        byWeek["w" + week].list.push(s);
+      });
+      return {
+        lang: lang,
+        weeks: weeks.map(function (w) {
+          var l = { sessions: w.list };
+          return { week: w.week, all: metrics(l), first: metrics(l, { onlyFirst: true }) };
+        }),
+        sessions: mine.slice(0, MAX_LISTED).map(summary)
+      };
+    });
+  }
+
   return {
+    summary: summary, report: report,
     newId: newId, open: open, record: record, finish: finish,
     newTrack: newTrack, mark: mark, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,

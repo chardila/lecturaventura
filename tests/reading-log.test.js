@@ -222,3 +222,37 @@ test("questionUnit: predecir sin ok; texto fácil como apoyo", function () {
   assert.deepEqual(t.sup, ["hint"]);
   assert.equal(Log.questionUnit(t, { sec: 1, i: 0, type: "quiz", text: "x", ok: false }).ok, false);
 });
+
+var Calendar = require("../src/calendar.js");
+
+function logWith(list) {
+  var log = Log.ensureLog({});
+  list.forEach(function (x, n) {
+    var s = Log.startSession(log, Object.assign({}, INFO, { id: "n" + n }, x));
+    if (!x.empty) Log.putUnit(s, { k: "q", sec: 0, i: 0, type: "quiz", ok: true });
+    if (x.voided) Log.setVoid(log, s.id, true);
+  });
+  return log;
+}
+
+test("report: semanas y sesiones, lo reciente primero, sin contar anuladas ni vacías", function () {
+  var r = Log.report(logWith([
+    { day: "2026-11-2" }, { day: "2026-11-9" }, { day: "2026-11-16" }, { day: "2026-11-23" },
+    { day: "2026-12-21", first: false }, { day: "2026-12-22", voided: true }, { day: "2026-12-22", empty: true }
+  ]), Calendar.weekStart);
+  assert.equal(r.length, 1);
+  assert.deepEqual(r[0].weeks.map(function (w) { return w.week; }), ["2026-12-21", "2026-11-23", "2026-11-16", "2026-11-9"]);
+  assert.equal(r[0].weeks[0].all.questions.comprehension.alone.n, 1);
+  assert.equal(r[0].weeks[0].first.questions.comprehension.alone.n, 0);
+  assert.deepEqual(r[0].sessions.map(function (s) { return s.id; }).slice(0, 2), ["n5", "n4"]);
+  assert.equal(r[0].sessions[0].void, true);
+  assert.equal(r[0].sessions[0].metrics.questions.comprehension.alone.n, 1);
+});
+
+test("report: separa idiomas y tolera registros vacíos o ajenos", function () {
+  var r = Log.report(logWith([{ day: "2026-12-1", lang: "es" }, { day: "2026-12-2", lang: "en" }]), Calendar.weekStart);
+  assert.deepEqual(r.map(function (x) { return x.lang; }), ["en", "es"]);
+  assert.equal(r[0].weeks[0].all.questions.comprehension.alone.n, 1);
+  assert.deepEqual(Log.report({ v: 1, sessions: [] }, Calendar.weekStart), []);
+  assert.deepEqual(Log.report(null, Calendar.weekStart), []);
+});

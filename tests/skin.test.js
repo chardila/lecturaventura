@@ -154,3 +154,13 @@ test("las notas sueltas conservan la letra del texto", function () {
     r.sel.split(",").forEach(function (s) { assert.notEqual(s.trim(), ".plate"); });
   });
 });
+
+test("la disposición de lección no alcanza a la práctica", function () {
+  var lesson = rules.filter(function (r) { return /lesson/.test(r.sel); });
+  assert.ok(lesson.length, "hay reglas de lección");
+  lesson.forEach(function (r) {
+    r.sel.split(",").forEach(function (s) { assert.match(s, /lesson/, s); });
+  });
+  // Un solo acceso a la pantalla: el de paintSession.
+  assert.equal(read("src/app.js").split('$("#screen-session")').length - 1, 1);
+});

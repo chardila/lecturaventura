@@ -151,6 +151,8 @@
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
     var target = document.getElementById(id);
     if (target) target.classList.add("active");
+    if (id === "screen-session") updateMore();             // ya visible: oculta medía 0
+    else document.documentElement.classList.remove("in-lesson");
     document.documentElement.classList.toggle("on-home", id === "screen-home");
     // Las paradas y las historias quedan bajo el dedo: un segundo toque no debe abrir nada.
     if (id === "screen-home" || id === "screen-world" || id === "screen-profiles") ignoreTapsUntil = Math.max(ignoreTapsUntil || 0, Date.now() + 400);
@@ -416,8 +418,9 @@
   document.addEventListener("toggle", function (e) {          // «toggle» no burbujea: en captura
     var d = e.target;
     // Con el texto a la vista, la mascota se oculta (también tras responder).
-    var card = d && d.dataset && d.dataset.sup === "text" && d.closest(".read-card");
+    var card = d && d.dataset && d.dataset.sup === "text" && d.closest(".lesson");
     if (card) card.classList.toggle("peeking", d.open);
+    updateMore();
     if (!session || !d || !d.open || !d.dataset || !d.dataset.sup) return;
     if (session.taskClosed) return;              // ya respondida: no es apoyo de la siguiente
     ReadingLog.mark(session.track, d.dataset.sup);
@@ -479,38 +482,67 @@
   function useEasy(sec) { return !!(sec && sec.easy && session.easyText); }
   function sectionDisplayText(sec) { return useEasy(sec) ? loc(sec.easy) : loc(sec.text); }
 
+  /* ---------- Lección: cabecera, texto que se desplaza y pie ---------- */
+  // Único que escribe la pantalla de sesión: la disposición de lección no debe alcanzar a la práctica.
+  function paintSession(html, isLesson) {
+    var screen = $("#screen-session");
+    document.documentElement.classList.toggle("in-lesson", isLesson);
+    screen.innerHTML = html;
+    updateMore();
+  }
+  function lessonHtml(progress, body, note, actions) {
+    return '<div class="lesson"><div class="lesson-head sec-head">' +
+      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
+      '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
+      timerHtml() + '</div>' +
+      '<div class="lesson-body read-card"><div class="lesson-scroll">' + body + '</div></div>' +
+      '<div class="lesson-foot"><div class="lesson-note">' + note + '</div>' +
+      '<div class="lesson-actions">' + actions + '</div></div></div>';
+  }
+  function paintQuestion(progress, body) {
+    paintSession(lessonHtml(progress, body, '<div class="feedback" id="fb" role="status"></div>',
+      '<button class="btn primary hidden" id="nextBtn">' + t("next") + ' \u2192</button>'), true);
+    updateTimer();
+  }
+  // Difuminado abajo mientras quede texto por ver.
+  function updateMore() {
+    var sc = $(".lesson-scroll");
+    if (sc) sc.parentNode.classList.toggle("more", sc.scrollHeight - sc.clientHeight - sc.scrollTop > 4);
+  }
+  // Desplaza solo el recuadro (scrollIntoView movería la página).
+  function revealOption(btn) {
+    var sc = $(".lesson-scroll");
+    if (!sc || !btn) return;
+    var r = btn.getBoundingClientRect(), v = sc.getBoundingClientRect();
+    if (r.bottom > v.bottom) sc.scrollTop += r.bottom - v.bottom + 12;
+    else if (r.top < v.top) sc.scrollTop -= v.top - r.top + 12;
+  }
+  function nextTask() {
+    ignoreTapsUntil = Date.now() + 400;                    // el segundo toque no salta la pantalla siguiente
+    session.ti++; renderTask();
+  }
+
   function renderSection() {
     var sec = session.story.sections[session.si];
     var total = session.story.sections.length;
-    var w = $("#screen-session");
-    var progress = (session.si / total) * 100;
     if (useEasy(sec)) ReadingLog.mark(session.track, "easy");
     var jokerLabel = session.jokers > 0 ? fmt(t("jokerLeft"), session.jokers) : "";
 
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar" title="' + t("progress") + '"><span style="width:' + progress + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-
     // Lese-Karte mit anklickbaren Vokabeln
-    html += '<div class="read-card"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) +
-      ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
+    var body = '<p class="eyebrow">' + loc(session.story.title) + ' \u00b7 ' + (session.si + 1) + '/' + total + '</p>' +
       (useEasy(sec) ? '<div class="btn-row" style="margin-bottom:8px"><span class="chip">' + Icons.svg("feather") + ' ' + t("easyOn") + '</span></div>' : '') +
       '<div class="story-text">' + Tasks.markVocab(sectionDisplayText(sec), sec.tasks, loc) + '</div>';
 
     // Aktionsleiste: Vorlesen (nur Helfer-Modus dauerhaft sichtbar), Zeitjoker, Weiter
-    html += '<div class="btn-row" style="margin-top:18px">';
-    html += '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
+    var actions = '<button class="btn ghost" data-act="speak">' + Icons.svg("speaker") + ' ' + t("readAloud") + '</button>';
     if (sec.easy)
-      html += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
+      actions += '<button class="btn ghost" data-act="toggleEasy">' + Icons.svg("feather") + ' ' + (useEasy(sec) ? t("normalText") : t("easierText")) + '</button>';
     if (state.timers !== false)
-      html += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
+      actions += '<button class="btn ghost" data-act="joker">' + Icons.svg("hourglass") + ' ' + t("timeJoker") +
         (jokerLabel ? ' (' + jokerLabel + ')' : '') + '</button>';
-    html += '<button class="btn primary" style="margin-left:auto" data-act="toTasks">' + t("next") + ' \u2192</button>';
-    html += '</div></div>';
+    actions += '<button class="btn primary" data-act="toTasks">' + t("next") + ' \u2192</button>';
 
-    w.innerHTML = html;
+    paintSession(lessonHtml((session.si / total) * 100, body, "", actions), true);
     updateTimer();
   }
 
@@ -538,35 +570,24 @@
     if (session.ti >= tasks.length) { nextSection(); return; }
     var task = tasks[session.ti];
     if (task.type === "detector") { renderDetector(task, tasks); return; }
-    var w = $("#screen-session");
     var total = session.story.sections.length;
 
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar"><span style="width:' + (((session.si + (session.ti+1)/(tasks.length+1)) / total) * 100) + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-
-    html += '<div class="read-card"><p class="eyebrow">' + taskBadge(task.type) + '</p>' +
+    var body = '<p class="eyebrow">' + taskBadge(task.type) + '</p>' +
       textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
-    if (task.hint) html += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
+    if (task.hint) body += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
     var opts = view.options;
     var two = opts.every(function (o) { return String(o).length <= 14; }) && opts.length >= 4;
-    html += '<div class="mc-list' + (two ? " two" : "") + '">';
+    body += '<div class="mc-list' + (two ? " two" : "") + '">';
     var keys = "ABCDEF";
     opts.forEach(function (o, i) {
-      html += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
+      body += '<button class="mc" data-opt="' + i + '"><span class="key">' + keys[i] + '</span><span>' + o + '</span></button>';
     });
-    html += '</div>';
-    html += '<div class="feedback" id="fb" role="status"></div>';
-    html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
-    html += '</div>';
-    w.innerHTML = html;
-    updateTimer();
+    body += '</div>';
+    paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
 
   function taskBadge(type) {
@@ -589,25 +610,16 @@
   // Exploratives Mini-Game: je naeher an der Fundstelle, desto lauter das Piepen.
   // Bewusst NICHT in die Trefferquote gerechnet – es ist ein Entdecker-Moment.
   function renderDetector(task, tasks) {
-    var w = $("#screen-session");
     var total = session.story.sections.length;
-    var html = '<div class="sec-head">' +
-      '<button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button>' +
-      '<div class="bar"><span style="width:' + (((session.si + (session.ti + 1) / (tasks.length + 1)) / total) * 100) + '%"></span></div>' +
-      timerHtml() +
-      '</div>';
-    html += '<div class="read-card"><p class="eyebrow">' + taskBadge("detector") + '</p>' +
+    var body = '<p class="eyebrow">' + taskBadge("detector") + '</p>' +
       textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
-    html += '<div class="mc-list detector">';
+    body += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
-      html += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
+      body += '<button class="mc" data-spot="' + i + '"><span>' + o + '</span></button>';
     });
-    html += '</div><div class="feedback" id="fb" role="status"></div>';
-    html += '<div class="btn-row" style="margin-top:14px"><button class="btn primary hidden" id="nextBtn" style="margin-left:auto">' + t("next") + ' \u2192</button></div>';
-    html += '</div>';
-    w.innerHTML = html;
-    updateTimer();
+    body += '</div>';
+    paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
   function detectorTap(i) {
     var sec = session.story.sections[session.si];
@@ -627,7 +639,7 @@
       react(fb, "found");
       ding(true); maybeSurprise();
       var nb = $("#nextBtn"); nb.classList.remove("hidden");
-      nb.onclick = function () { session.ti++; renderTask(); };
+      nb.onclick = nextTask;
       session.track = ReadingLog.newTrack();
       session.taskClosed = true; keepPractice();
     } else {
@@ -637,6 +649,7 @@
       fb.textContent = dist === 1 ? t("sigHot") : dist === 2 ? t("sigWarm") : t("sigCold");
       beep(1 / (dist + 1));
     }
+    updateMore();
   }
   function beep(strength) {
     if (!state.sound) return;
@@ -704,7 +717,9 @@
 
     react(fb, correct ? "correct" : "wrong");           // después de todo lo que escribe en el aviso
     var nb = $("#nextBtn"); nb.classList.remove("hidden");
-    nb.onclick = function () { session.ti++; renderTask(); };
+    nb.onclick = nextTask;
+    if (!correct) revealOption(buttons[view.answer]);
+    updateMore();
     recordUnit(questionUnit(task, isOpen ? undefined : correct));
     session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
@@ -932,7 +947,7 @@
       t(supported ? "practiceGo" : "practiceAdultNext") + '</button>' +
       (supported ? '<button class="btn ghost' + (tried ? "" : " hidden") + '" id="practice-adult" data-act="practice-adult-next">' + Icons.svg("check") + ' ' + t("practiceAdultOk") + '</button>' : '') +
       '</div></div>';
-    $("#screen-session").innerHTML = html;
+    paintSession(html, false);
   }
 
   var ignoreTapsUntil = 0;
@@ -1111,11 +1126,11 @@
   }
   function renderPracticePause() {
     stopPracticeListening();
-    $("#screen-session").innerHTML = practiceHead() +
+    paintSession(practiceHead() +
       '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
       '<h2>' + t("practicePause") + '</h2><div class="spacer"></div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="practice-pause-save">' + t("practicePauseSave") + '</button>' +
-      '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>';
+      '<button class="btn ghost" data-act="practice-pause-go">' + t("practicePauseGo") + '</button></div></div>', false);
   }
   // Guarda el avance de la historia en curso (al pausar o al salir con ✕).
   function keepPractice() {
@@ -1162,7 +1177,7 @@
       html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("star") + '</div>' +
         '<h2>' + t("practiceReviewDone") + '</h2><div class="spacer"></div>' +
         '<button class="btn primary big" data-act="home">' + t("backMap") + '</button></div>';
-      $("#screen-session").innerHTML = html; confetti(); return;
+      paintSession(html, false); confetti(); return;
     }
     var w = rs.words[rs.i];
     html += '<div class="read-card" style="text-align:center"><p class="eyebrow">' + t("practiceReviewTitle") +
@@ -1178,7 +1193,7 @@
         '<button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
         '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
     }
-    $("#screen-session").innerHTML = html + '</div>';
+    paintSession(html + '</div>', false);
   }
   function reviewNext() {
     var rs = reviewState; if (!rs) return;
@@ -1995,6 +2010,7 @@
           session.track = ReadingLog.newTrack();
         }
         session.phase = "tasks"; session.ti = 0;
+        ignoreTapsUntil = Date.now() + 400;
         if (!(session.story.sections[session.si].tasks || []).length) nextSection();
         else renderTask();
         break;
@@ -2011,7 +2027,9 @@
       case "joker":
         if (state.timers === false) break;
         if (session.jokers > 0) { session.jokers--; session.timeLeft += JOKER_SECONDS; updateTimer(); toast(t("jokerUsed"), "stopwatch");
-          if (session.phase === "read") renderSection(); else renderTask(); }
+          if (session.phase === "read") {                      // sin perder el sitio en el texto
+            var at = $(".lesson-scroll").scrollTop; renderSection(); $(".lesson-scroll").scrollTop = at; updateMore();
+          } else renderTask(); }
         else toast(t("noJoker"));
         break;
       case "practice": renderPracticeList(); show("screen-world"); break;
@@ -2048,6 +2066,8 @@
       var b = $('[data-act="lock-submit"]'); if (b) b.click();
     }
   });
+  document.addEventListener("scroll", updateMore, true);      // «scroll» no burbujea: en captura
+  window.addEventListener("resize", updateMore);
   document.addEventListener("visibilitychange", function () { if (document.hidden) cancelListening(); });
   // Overlay-Hintergrund schliesst Sheet
   overlay.addEventListener("click", function (e) { if (e.target === overlay && Date.now() >= ignoreTapsUntil) closeSheet(); });

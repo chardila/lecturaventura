@@ -183,3 +183,13 @@ Tras un primer fallo se marca solo esa opción y se ofrece la pista del ejercici
 | `ok2` | resultado del segundo intento, con apoyo. Solo existe si `ok` es falso y hubo segundo intento |
 
 El informe muestra «Con segundo intento: X de Y» aparte y no lo suma a los aciertos. Los registros sin `ok2` se leen igual.
+
+## Palabras clave antes de leer (`product-hypothesis`)
+
+Antes de cada historia de la Isla del Tesoro se ven 2 o 3 palabras en sílabas, con audio y un ejemplo (`src/keywords.js`, revisadas por una persona). Habilidad objetivo: vocabulario y reconocimiento de palabras. No se recoge un resultado de esta pantalla.
+
+| Campo de la sesión de lectura | Contenido |
+|---|---|
+| `pre` | `true` si la historia se empezó a leer desde la pantalla de palabras. No dice si se leyeron u oyeron, y no sale en el informe |
+
+Ninguna palabra debe resolver un ejercicio de su historia; si hay pregunta de vocabulario sobre ella, sale sin ejemplo.

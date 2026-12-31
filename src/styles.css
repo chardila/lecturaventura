@@ -535,6 +535,10 @@ section > h2.plate { margin-bottom: 14px; }
 .practice-sentence .pw.doubt, .practice-sentence button.pw.doubt, .practice-sentence button.pw.doubt:disabled { background: var(--c-doubt-bg); color: var(--c-doubt-ink); }
 .practice-msg { text-align: center; min-height: 3rem; font-size: 1.2rem; margin: 8px 0 14px; }
 .practice-big { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0; }
+.key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; }
+.key-card { border: 3px solid var(--c-line); border-radius: 18px; padding: 14px; }
+.key-card .practice-big { font-family: var(--font-read); }
+.key-example { font-family: var(--font-read); font-size: calc(1.2rem * var(--read-scale)); line-height: 1.5; margin: 12px 0 0; }
 .practice-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .practice-actions .btn.big { width: auto; min-width: 200px; }
 

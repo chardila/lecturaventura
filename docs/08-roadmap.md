@@ -58,6 +58,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Siete cuentos más, de StoryWeaver (22 en total) y arreglo de la letra grande | PR #42 |
 | Cuentos con voz expresiva (Gemini) y música de fondo: piloto con «El pajarito astuto»; probado en la tableta | PR #43 |
 | Los 22 cuentos con voz expresiva | PR #44 |
+| 4.5 Repaso de palabras que avanza: fechas, frase, sílabas y decisión de quien lee (`hipótesis`, sin evaluar) | PR #45 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
@@ -139,7 +140,7 @@ Si el reconocimiento no resulta fiable, la práctica se queda como **lectura en 
 | 4.2 | Preguntas literales e inferenciales identificadas | El informe las separa | diseño (`docs/02`) | 4.1, 2.2 |
 | 4.3 | Relectura con propósito | Cada relectura dice para qué | `evidencia` (§3: puede formar parte, sin garantía para un formato concreto) | — |
 | 4.4 | Pistas graduadas para palabras | Sílabas → audio; la solución no aparece primero | hipótesis | marcado manual, o la puerta |
-| 4.5 | Reaparición espaciada configurable | La palabra vuelve en otro contexto y sesión; se registra el resultado | hipótesis | 2.2; marcado manual, o la puerta |
+| 4.5 | Reaparición espaciada configurable | La palabra vuelve en otro contexto y sesión; se registra el resultado (hecho) | hipótesis | 2.2; marcado manual, o la puerta |
 | 4.6 | Orden de la práctica por algo más que longitud | No abre primero el nivel más alto | diseño (V-10) | 4.1 |
 
 ## Fase 5 — Recomendar y evaluar (MVP-3)

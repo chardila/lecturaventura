@@ -160,3 +160,15 @@ Nombres de funciones y módulo, cómo calcular la huella `h`, el diseño visual 
 1. **Observación del adulto** (§6): se incluye y se puede omitir.
 2. **Lectura silenciosa** (§4.4): se registran sus apoyos, sin contar palabras.
 3. **Límite** (§7): 2000 eventos por perfil.
+
+## Repaso de palabras (roadmap 4.5)
+
+Vive en `practice`, no en el registro de lecturas, y no se muestra en el informe.
+
+| Campo | Contenido |
+|---|---|
+| `difficult[palabra]` | veces que se pidió ayuda; la palabra sigue en repaso mientras esté aquí |
+| `review[palabra]` | `due` (día en que toca), `step` (intervalo), `phrase` y `storyId` de donde pasó. Sin entrada = pendiente ya (perfiles anteriores) |
+| `reviews` | últimos 60 resultados: `date`, `word`, `read` («La leí» o «Otra vez luego») |
+
+`read` es lo que eligió quien lee: **no** mide precisión ni dominio. Los intervalos (1, 3 y 7 días, `src/review.js`) son `product-hypothesis`. Al exportar el perfil, el archivo lleva estas palabras y frases.

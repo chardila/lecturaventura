@@ -750,7 +750,7 @@
       html += '<p class="eyebrow pulse">' + Icons.svg("map") + ' ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
     if (session.mode === "practice") {
-      if (session.helped.length) html += '<div class="spacer"></div><button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
+      if (reviewDue()) html += '<div class="spacer"></div>' + reviewButtonHtml();
     }
     html += offerHtml(picks);
     if (book) html += creditsHtml(book);
@@ -863,6 +863,8 @@
     if (!Array.isArray(p.sessions)) p.sessions = [];
     if (!p.difficult || typeof p.difficult !== "object") p.difficult = {};
     if (!Array.isArray(p.fluentDone)) p.fluentDone = [];
+    if (!p.review || typeof p.review !== "object") p.review = {};
+    if (!Array.isArray(p.reviews)) p.reviews = [];
     Practice.migratePauses(p);
   }
   function storyWordCount(story) {
@@ -878,6 +880,7 @@
     var html = hudHtml() +
       '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
       '<section><h1 class="plate">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</h1><div><p class="muted plate">' + t("practiceIntro") + '</p></div>';
+    if (reviewDue()) html += reviewButtonHtml() + '<div class="spacer"></div>';
     order.forEach(function (id) {
       if (!state.practice.resumes[id] || !byId[id]) return;
       html += '<button class="card" data-practice-story="' + id + '">' +
@@ -913,7 +916,7 @@
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
       correct: 0, answered: 0, words: 0,
       easyText: false, elapsed: 0, timer: null,
-      sents: [], sn: 0, sentDone: 0, helped: [], rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
+      sents: [], sn: 0, sentDone: 0, helped: [], phrases: {}, rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0
     };
     session.sentTotal = 0;
@@ -923,6 +926,7 @@
         if (typeof resume[k] === "number") session[k] = resume[k];
       });
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
+      session.phrases = Object.assign({}, resume.phrases);
       session.resumeTi = resume.ti || 0;
     }
     session.logId = openLog(storyId, "practice", resume && resume.logId);
@@ -971,7 +975,6 @@
   var ignoreTapsUntil = 0;
   function stopPracticeListening() {
     if (session && session.rec) { var r = session.rec; session.rec = null; try { r.stop(); } catch (e) {} }
-    if (reviewState && reviewState.rec) { var r2 = reviewState.rec; reviewState.rec = null; try { r2.stop(); } catch (e) {} }
     stopSpeech();
   }
 
@@ -982,14 +985,13 @@
   function micIdle() {
     var mic = $("#practice-mic");
     if (mic && session) { mic.classList.remove("listening"); setMicLabel(mic, t(session.track.n > 0 ? "practiceAgain" : "practiceRead"), "mic"); }
-    var review = $("#review-mic"); if (review) setMicLabel(review, t("practiceRead"), "mic");
   }
   // Los motores con `finish()` no paran solos: avisan cuando escuchan y el segundo toque entrega.
   function finishListening(rec) { setMsg(t("practiceThinking")); rec.finish(); }
   function preloadVoice() { if (voskReady) VoskModel.load().catch(function () {}); }
   // Cierra el micrófono y descarta ese intento: para que no oiga el audio modelo ni cuente dos veces.
   function cancelListening() {
-    var was = (session && session.rec) || (reviewState && reviewState.rec);
+    var was = session && session.rec;
     stopPracticeListening();
     if (!was) return;
     micIdle();
@@ -1120,6 +1122,7 @@
     recordUnit(ReadingLog.sentenceUnit(session.track,
       { sec: session.si, i: session.sn, text: text, w: count, ms: session.sentMs, by: by }));
     session.helped = session.helped.concat(session.track.miss);
+    session.track.miss.forEach(function (w) { session.phrases[w] = { phrase: text, storyId: session.story.id }; });
     session.track = ReadingLog.newTrack();
     Practice.tallySentence(session, count, heard);
     session.sentDone++;
@@ -1170,24 +1173,43 @@
       helped: session.helped.length, rereads: session.rereads
     });
     p.sessions = p.sessions.slice(0, 60);
-    p.difficult = Practice.mergeDifficult(p.difficult, session.helped);
+    Review.addHelped(p, session.helped, session.phrases, todayKey());
     if (p.fluentDone.indexOf(session.story.id) < 0) p.fluentDone.push(session.story.id);   // terminar desbloquea
     delete p.resumes[session.story.id];          // las pausas de otras historias se conservan
     session.done = true;
   }
 
   /* ---------- Repaso de palabras difíciles ---------- */
+  function reviewDue() {
+    if (state.lang !== "es") return false;
+    ensurePractice();
+    return Review.dueWords(state.practice, todayKey()).length > 0;
+  }
+  function reviewButtonHtml() {
+    return '<button class="btn accent big" data-act="practice-review">' + Icons.svg("speaker") + ' ' + t("practiceReviewBtn") + '</button>';
+  }
+  // Las historias ya abiertas (en la práctica o terminadas), con sus frases.
+  function openSentences() {
+    var order = Practice.orderStoriesByWords(allStories(), "es");
+    var ids = Practice.unlockedStoryIds(order, state.practice.fluentDone);
+    Object.keys(state.finished).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+    return ids.map(findStory).filter(Boolean).map(function (info) {
+      var sentences = [];
+      info.story.sections.forEach(function (s) { sentences = sentences.concat(Practice.splitSentences(loc(s.text))); });
+      return { id: info.story.id, sentences: sentences };
+    });
+  }
   function startReview() {
     ensurePractice();
-    var words = Practice.topDifficult(state.practice.difficult, 3);
+    var words = Review.dueWords(state.practice, todayKey());
     if (!words.length) { renderHome(); show("screen-home"); return; }
+    stopPracticeListening();
     preloadVoice();
-    renderPracticeReview(words);
-    show("screen-session");
-  }
-  function renderPracticeReview(words) {
-    reviewState = { words: words, i: 0, step: "syll", rec: null };
+    var stories = openSentences();
+    var phrases = words.map(function (w) { return Review.context(w, state.practice.review[w], stories); });
+    reviewState = { words: words, phrases: phrases, i: 0, step: phrases[0] ? "phrase" : "syll" };
     drawReview();
+    show("screen-session");
   }
   function drawReview() {
     var rs = reviewState, html = '<div class="sec-head"><button class="icon-btn" data-act="home" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>';
@@ -1198,55 +1220,41 @@
       paintSession(html, false); confetti(); return;
     }
     var w = rs.words[rs.i];
+    var hear = '<button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>';
+    var next = '<button class="btn primary big" data-act="review-next">' + t("next") + ' →</button>';
     html += '<div class="read-card" style="text-align:center"><p class="eyebrow">' + t("practiceReviewTitle") +
       ' · ' + (rs.i + 1) + '/' + rs.words.length + '</p><p class="muted">' + t("practiceReviewIntro") + '</p>';
-    if (rs.step === "syll") {
-      html += '<div class="practice-big">' + Practice.syllabify(w).join(" · ") + '</div>' +
-        '<div class="practice-actions"><button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
-        '<button class="btn primary big" data-act="review-next">' + t("next") + ' →</button></div>';
+    if (rs.step === "phrase") {
+      html += '<p class="practice-sentence">' + rs.phrases[rs.i].split(" ").map(function (token) {
+        return '<span class="pw' + (Practice.cleanWord(token) === w ? " lit" : "") + '">' + esc(token) + '</span>';
+      }).join(" ") + '</p><div class="practice-actions">' + next + '</div>';
+    } else if (rs.step === "syll") {
+      html += '<div class="practice-big">' + esc(Practice.syllabify(w).join(" · ")) + '</div>' +
+        '<div class="practice-actions">' + hear + next + '</div>';
     } else {
-      html += '<div class="practice-big">' + w + '</div><div class="practice-msg" id="practice-msg" role="status"></div>' +
-        '<div class="practice-actions">' +
-        (Recognizer.isSupported() ? '<button class="btn primary big" id="review-mic" data-act="review-listen">' + Icons.svg("mic") + ' ' + t("practiceRead") + '</button>' : '') +
-        '<button class="btn ghost" data-act="review-hear" aria-label="' + t("practiceHear") + '">' + Icons.svg("speaker") + '</button>' +
-        '<button class="btn accent" data-act="review-next">' + t("next") + ' →</button></div>';
+      html += '<div class="practice-big">' + esc(w) + '</div>' +
+        '<div class="practice-actions">' + hear +
+        '<button class="btn accent big" data-act="review-later">' + t("practiceReviewLater") + '</button>' +
+        '<button class="btn primary big" data-act="review-read">' + Icons.svg("check") + ' ' + t("practiceReviewRead") + '</button></div>';
     }
     paintSession(html + '</div>', false);
   }
   function reviewNext() {
-    var rs = reviewState; if (!rs) return;
-    stopPracticeListening();
-    if (rs.step === "syll") rs.step = "word"; else { rs.i++; rs.step = "syll"; }
+    var rs = reviewState; if (!rs || rs.step === "word") return;
+    stopSpeech();
+    rs.step = rs.step === "phrase" ? "syll" : "word";
     drawReview();
   }
-  function reviewListen() {
-    var rs = reviewState; if (!rs) return;
-    if (rs.rec) { if (rs.rec.finish && Date.now() - rs.listenStart > 1000) finishListening(rs.rec); return; }
-    var word = rs.words[rs.i], heard = "", got = false;
-    rs.listenStart = Date.now();
-    var rec = Recognizer.create({
-      lang: "es-CO",
-      expected: word,
-      onStart: function () {
-        if (reviewState !== rs || rs.rec !== rec) return;
-        rs.listenStart = Date.now();
-        setMsg(t("practiceListening"));
-        var mic = $("#review-mic"); if (mic) setMicLabel(mic, t("practiceDone"), "check");
-      },
-      onFinal: function (txt) { got = true; heard = txt; },
-      onError: function () {},
-      onEnd: function () {
-        if (reviewState !== rs || rs.rec !== rec) return;
-        rs.rec = null;
-        micIdle();
-        if (!heard.trim()) { setMsg(t("practiceNoHear")); return; }
-        if (Practice.alignReading(word, heard).allOk) { setMsg('🌟 ' + randomPraise()); ding(true); }
-        else { setMsg(t("practiceModel") + ' <b>' + word + '</b>'); speak(word); }
-      }
-    });
-    rs.rec = rec;
-    setMsg(t(rec.finish ? "practicePreparing" : "practiceListening"));
-    rec.start();
+  // Lo decide quien lee; se guarda palabra por palabra, así que salir a mitad no toca las demás.
+  function reviewAnswer(read) {
+    var rs = reviewState; if (!rs || rs.step !== "word" || rs.i >= rs.words.length) return;
+    stopSpeech();
+    ensurePractice();
+    Review.answer(state.practice, rs.words[rs.i], read, todayKey());
+    save();
+    rs.i++;
+    rs.step = rs.phrases[rs.i] ? "phrase" : "syll";
+    drawReview();
   }
 
   /* ============================================================
@@ -2134,7 +2142,8 @@
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
-      case "review-listen": reviewListen(); break;
+      case "review-read": reviewAnswer(true); break;
+      case "review-later": reviewAnswer(false); break;
       case "quit": keepPractice(); stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;
     }
   });

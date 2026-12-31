@@ -29,6 +29,16 @@ Bibliografía inicial priorizada. Registrar futuras incorporaciones con DOI/URL,
    https://doi.org/10.3102/00346543241261073  
    Relevancia: tecnología educativa y resultados de alfabetización en primaria.
 
+## Estudios y revisiones de 2026
+
+Leídos solo en resumen; lo comprobado y sus límites están en `docs/01-evidence-review.md`.
+
+- **Verwimp, C. T., Meiboom, N., & Tijms, J. (2026).** Short Report: Intervention of Reading and Spelling Problems in Children With Co-Occurring Attention-Deficit Hyperactivity Disorder and Dyslexia. *Dyslexia, 32*(2), e70032. https://doi.org/10.1002/dys.70032
+- **Roberts, G. J., Roberts, G., Capin, P., Fall, A.-M., Vedder, B. B., Handy, A., & Jestice, M. (2026).** The Efficacy of Integrating Engaged Learners Into Small Group Reading Instruction on Reading and Attention Outcomes: A Randomized Controlled Trial. *Exceptional Children, 92*(4), 483–501. https://doi.org/10.1177/00144029251396747
+- **Downing, C., Clark, C., Evans, G., Cartin, R., Smith, J., Hulme, C., & Jones, M. (2026).** Decoding and vocabulary improvements mediate sustained gains in reading comprehension. *Journal of Child Psychology and Psychiatry, 67*(9), 1562–1575. https://doi.org/10.1111/jcpp.70159
+- **Fabiano, G. A., et al. (2026).** Attention-Deficit/Hyperactivity Disorder Accommodations, Behavior Therapy, and Stimulant Medication: A Randomized Clinical Trial. *JAMA Pediatrics* (publicado en línea). https://doi.org/10.1001/jamapediatrics.2026.5973
+- **Harrison, J. R., Evans, S. W., Syed, M. J., Caine, M., Soares, D. A., & Bussanich, G. (2026).** Educational Accommodations for Students With Behavioral Challenges: An Updated Systematic Review of the Literature. *Review of Educational Research* (publicado en línea). https://doi.org/10.3102/00346543261491736
+
 ## Guías de práctica
 
 7. **Institute of Education Sciences / What Works Clearinghouse (2016; revisada 2019).** Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade.  

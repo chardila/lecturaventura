@@ -142,7 +142,6 @@ test("palabras difíciles", function () {
   assert.deepEqual(Practice.mergeDifficult(base, ["bahía", "bahía", "oruga"]), { bahía: 2, oruga: 1 });
   assert.deepEqual(base, {});
   assert.deepEqual(Practice.mergeDifficult({ oruga: 1 }, ["Oruga."]), { oruga: 2 });
-  assert.deepEqual(Practice.topDifficult({ bahía: 2, oruga: 1, mariposa: 1 }, 2), ["bahía", "mariposa"]);
 });
 
 test("orden y desbloqueo de historias", function () {

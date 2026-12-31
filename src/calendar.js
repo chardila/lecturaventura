@@ -16,6 +16,11 @@ var Calendar = (function () {
     return x && y ? Math.round((y - x) / 86400000) : null;   // round: días de 23 o 25 horas
   }
 
+  function addDays(key, n) {
+    var d = parseDay(key);
+    return d ? dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)) : null;
+  }
+
   // La semana se identifica por su lunes.
   function weekKey(date) {
     var back = (date.getDay() + 6) % 7;
@@ -36,7 +41,7 @@ var Calendar = (function () {
     return d ? dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7)) : null;
   }
 
-  return { weekStart: weekStart, dayKey: dayKey, daysBetween: daysBetween, weekKey: weekKey, currentWeek: currentWeek };
+  return { weekStart: weekStart, dayKey: dayKey, daysBetween: daysBetween, addDays: addDays, weekKey: weekKey, currentWeek: currentWeek };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Calendar;

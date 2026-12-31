@@ -109,7 +109,7 @@ var Practice = (function () {
     var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
     return {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
-      words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), rereads: s.rereads,
+      words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), phrases: Object.assign({}, s.phrases), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
       ti: ti,
       logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
@@ -135,12 +135,6 @@ var Practice = (function () {
       if (key) out[key] = (out[key] || 0) + 1;
     });
     return out;
-  }
-
-  function topDifficult(store, n) {
-    return Object.keys(store).sort(function (a, b) {
-      return (store[b] - store[a]) || (b.length - a.length);
-    }).slice(0, n);
   }
 
   // Cierra una frase: solo la que se escuchó (`heard`) suma palabras y tiempo de lectura.
@@ -251,7 +245,6 @@ var Practice = (function () {
     shouldOfferPause: shouldOfferPause,
     wordsPerMinute: wordsPerMinute,
     mergeDifficult: mergeDifficult,
-    topDifficult: topDifficult,
     tallySentence: tallySentence,
     orderStoriesByWords: orderStoriesByWords,
     unlockedStoryIds: unlockedStoryIds,

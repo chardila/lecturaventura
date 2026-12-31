@@ -98,6 +98,28 @@ Añadidas el 2026-12-23 al quitar estrellas, monedas y rachas. **Leídas solo en
 
 Uso en la app (`hipótesis de producto`): terminar de leer abre un cuento ilustrado, un premio de la misma naturaleza que la actividad. El estudio usó libros físicos con 75 niños de tercer grado; no demuestra que desbloquear cuentos en una app mejore la motivación ni la lectura.
 
+## Fuentes de 2026 para las mejoras de lectura (consultadas el 31-12-2026)
+
+Ninguna evaluó esta app ni prueba el diseño de sus actividades. **De las cinco solo se leyó el resumen** (registro de Crossref o página de la revista), no el texto completo. `evidencia` cubre únicamente lo que ese resumen afirma.
+
+| Fuente | `evidencia` (dice el resumen) | No comprobado | Límite |
+|---|---|---|---|
+| Verwimp, Meiboom y Tijms (2026) | Una intervención fonética logró un avance en fluidez lectora similar con dislexia sola y con dislexia más TDAH (16 y 16 niños) | Que fuera individual, sistemática o en neerlandés | 32 niños; solo se comparan dos grupos que recibieron la intervención |
+| Roberts et al. (2026) | En 159 alumnos de 3.º a 5.º con dificultades de lectura y de atención, añadir apoyos conductuales y cognitivos a la lectura en grupo pequeño mejoró la atención observada; no se confirmó un beneficio extra en lectura | Que los apoyos sean agenda visual, normas, fichas y autorregulación | Grupo pequeño con una persona enseñando, no una app |
+| Downing et al. (2026) | Un programa de decodificación y lenguaje mejoró la comprensión (d = 0,23), y se mantenía a los 4 meses; 285 niños de 7 a 9 años con dificultad lectora | Cómo se trató el TDAH al seleccionarlos | En inglés; efecto pequeño; control en lista de espera |
+| Fabiano et al. (2026) | Tiempo extra, pausas, trabajar de pie y un lugar sin distracciones no mejoraron de forma significativa la conducta ni los resultados académicos (tareas resueltas y prueba corta, no notas escolares) | — | Aulas de un programa de verano; no midió aprendizaje lector |
+| Harrison et al. (2026) | La evidencia sobre ajustes para alumnado con TDAH o dificultades de conducta es mixta y escasa en beneficio diferencial | Que leer en voz alta los enunciados sea el ajuste más prometedor: el resumen leído no lo dice | No usar para justificar el botón de oír preguntas hasta leer el artículo |
+
+**Relación con las mejoras previstas**
+
+| Mejora | Apoyo | Etiqueta |
+|---|---|---|
+| Repaso de palabras con intervalos (1, 3 y 7 días) | Ninguna de estas fuentes | `product-hypothesis` |
+| Segundo intento antes de mostrar la respuesta | — | `design-choice` |
+| Palabras clave antes de leer | Downing, como principio general | formato `product-hypothesis` |
+| Ruta corta «Lectura de hoy» | Roberts, para la atención, no para la lectura | formato `product-hypothesis` |
+| Minilecciones de decodificación | Verwimp y Chan et al. (2023) | formato `product-hypothesis` |
+
 ## 9. Criterio de actualización
 
 Revisar esta bibliografía cada seis meses o antes de incorporar una intervención importante. Priorizar meta-análisis, revisiones sistemáticas, guías de práctica con evaluación de evidencia y estudios en español. Registrar fecha de búsqueda, población, edad, idioma, tipo de intervención, resultado y limitaciones.

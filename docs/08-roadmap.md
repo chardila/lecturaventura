@@ -59,6 +59,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Cuentos con voz expresiva (Gemini) y música de fondo: piloto con «El pajarito astuto»; probado en la tableta | PR #43 |
 | Los 22 cuentos con voz expresiva | PR #44 |
 | 4.5 Repaso de palabras que avanza: fechas, frase, sílabas y decisión de quien lee (`hipótesis`, sin evaluar) | PR #45 |
+| Segundo intento antes de mostrar la respuesta, con pista o vuelta al texto (`diseño`) | PR #46 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

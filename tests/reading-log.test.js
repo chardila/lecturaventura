@@ -287,3 +287,36 @@ test("metrics: oídas aparte; un evento sin said cuenta todas como oídas", func
   assert.deepEqual(m.miss, { a: 1, b: 1, c: 1 });
   assert.deepEqual(m.heard, { b: 1, c: 1 });
 });
+
+function withQuestion(ok) {
+  var game = {}, id = Log.open(game, { id: "s9", story: "a", lang: "es", mode: "silent", day: "2026-1-5", asr: false });
+  Log.record(game, id, Log.questionUnit(Log.newTrack(), { sec: 0, i: 1, type: "quiz", text: "¿Qué?", ok: ok }));
+  return { game: game, id: id, unit: function () { return game.log.sessions[0].units[0]; } };
+}
+
+test("el segundo intento se anota aparte y el primero no cambia", function () {
+  var q = withQuestion(false);
+  assert.equal(Log.second(q.game, q.id, { sec: 0, i: 1, ok: true }), true);
+  assert.equal(q.unit().ok, false);
+  assert.equal(q.unit().ok2, true);
+  var m = Log.metrics(q.game.log);
+  assert.deepEqual(m.questions.comprehension, { alone: { ok: 0, n: 1 }, supported: { ok: 0, n: 0 } });
+  assert.deepEqual(m.second, { ok: 1, n: 1 });
+});
+
+test("solo hay un segundo intento, y solo tras un primero fallado", function () {
+  var q = withQuestion(false);
+  Log.second(q.game, q.id, { sec: 0, i: 1, ok: false });
+  assert.equal(Log.second(q.game, q.id, { sec: 0, i: 1, ok: true }), false);
+  assert.equal(q.unit().ok2, false);
+  var right = withQuestion(true);
+  assert.equal(Log.second(right.game, right.id, { sec: 0, i: 1, ok: true }), false);
+  assert.equal("ok2" in right.unit(), false);
+  assert.equal(Log.second(right.game, right.id, { sec: 5, i: 5, ok: true }), false);
+});
+
+test("un registro sin segundos intentos se lee igual", function () {
+  var m = Log.metrics(withQuestion(false).game.log);
+  assert.deepEqual(m.second, { ok: 0, n: 0 });
+  assert.deepEqual(m.questions.comprehension.alone, { ok: 0, n: 1 });
+});

@@ -59,7 +59,7 @@ var ReadingLog = (function () {
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
   var UNITS = {
     s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "said", "ms"], sup: ["audio", "model", "syl"] },
-    q: { fields: ["sec", "i", "h", "type", "level", "ok"], sup: ["text", "hint", "easy"] },
+    q: { fields: ["sec", "i", "h", "type", "level", "ok", "ok2"], sup: ["text", "hint", "easy"] },
     r: { fields: ["sec"], sup: ["audio", "easy"] }
   };
   var LEVELS = ["literal", "inferential"];
@@ -125,7 +125,7 @@ var ReadingLog = (function () {
     var out = {
       sentences: { total: 0, accepted: { alone: 0, supported: 0 }, adult: { alone: 0, supported: 0 },
         doubt: 0, undetermined: 0, firstTry: 0 },
-      miss: {}, heard: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, ratings: []
+      miss: {}, heard: {}, questions: { comprehension: pair(), spelling: pair(), vocab: pair() }, second: { ok: 0, n: 0 }, ratings: []
     };
     (log && Array.isArray(log.sessions) ? log.sessions : []).forEach(function (s) {
       if (!isObj(s) || !Array.isArray(s.units) || s["void"] || (opts && opts.onlyFirst && s.first !== true)) return;
@@ -151,6 +151,7 @@ var ReadingLog = (function () {
           var c = out.questions[skillOf(u.type)][alone ? "alone" : "supported"];
           c.n++;
           if (u.ok) c.ok++;
+          if (typeof u.ok2 === "boolean") { out.second.n++; if (u.ok2) out.second.ok++; }
         }
       });
     });
@@ -179,6 +180,15 @@ var ReadingLog = (function () {
     var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
     if (!s || !putUnit(s, unit)) return false;
     prune(log, id);
+    return true;
+  }
+
+  // Segundo intento, con apoyo: se anota en la pregunta ya guardada sin cambiar el primero.
+  function second(game, id, info) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    var u = s && s.units.filter(function (x) { return x && x.k === "q" && x.sec === info.sec && x.i === info.i; })[0];
+    if (!u || u.ok !== false || u.ok2 !== undefined) return false;
+    u.ok2 = !!info.ok;
     return true;
   }
 
@@ -265,7 +275,7 @@ var ReadingLog = (function () {
 
   return {
     summary: summary, report: report,
-    newId: newId, open: open, record: record, finish: finish,
+    newId: newId, open: open, record: record, second: second, finish: finish,
     newTrack: newTrack, mark: mark, askWord: askWord, seeSyllables: seeSyllables, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,

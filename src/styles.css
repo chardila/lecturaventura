@@ -312,6 +312,7 @@ section > h2.plate { margin-bottom: 14px; }
 .lesson-scroll { position: relative; padding: 26px clamp(18px, 4vw, 40px); }
 .lesson-foot { display: flex; flex-direction: column; gap: 12px; }
 .lesson-note .feedback { margin: 0; }
+.feedback [data-act="peek-text"] { margin-top: 10px; }
 .lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .lesson-actions .btn.primary { margin-left: auto; }
 .lesson-body.more::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(transparent, var(--c-surface)); pointer-events: none; }

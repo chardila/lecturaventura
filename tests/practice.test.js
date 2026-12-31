@@ -287,3 +287,12 @@ test("syllabify: dos vocales cerradas van juntas aunque lleven tilde", function 
   assert.deepEqual(Practice.syllabify("cuídate"), ["cuí", "da", "te"]);
   assert.deepEqual(Practice.syllabify("día"), ["dí", "a"]);
 });
+
+test("snapshot: conserva el primer fallo de la pregunta sin cerrar", function () {
+  var miss = { si: 0, ti: 1, choice: "Un carro" };
+  var r = Practice.snapshot(sess({ phase: "tasks", ti: 1, firstMiss: miss }));
+  assert.deepEqual(r.firstMiss, miss);
+  assert.notEqual(r.firstMiss, miss);
+  assert.equal(r.ti, 1);
+  assert.equal(Practice.snapshot(sess({})).firstMiss, null);
+});

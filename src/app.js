@@ -563,6 +563,8 @@
     });
     body += '</div>';
     paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
+    var miss = missedFirst();                     // al retomar tras un primer fallo
+    if (miss) showFirstMiss(task, opts.map(String).indexOf(miss.choice));
   }
 
   function taskBadge(type) {
@@ -651,21 +653,56 @@
     btn.classList.add(mark === "ok" ? "correct" : "wrong");
     key.innerHTML = mark === "ok" ? Icons.svg("check", t("markRight")) : Icons.svg("close", t("markWrong"));
   }
+  // El primer fallo de la pregunta en curso, si lo hubo.
+  function missedFirst() {
+    var m = session.firstMiss;
+    return m && m.si === session.si && m.ti === session.ti ? m : null;
+  }
+  // Primer fallo: se marca solo esa opción y se da una pista; las demás siguen activas.
+  function showFirstMiss(task, index) {
+    var btn = document.querySelectorAll(".mc")[index];
+    if (btn) { btn.disabled = true; markOption(btn, "no"); }
+    var help = "";
+    if (task.hint) help = "<br>" + Icons.svg("bulb") + " " + loc(task.hint);
+    else if (taskCategory(task.type) !== "spelling")      // en ortografía el texto daría la respuesta
+      help = '<br><button class="btn ghost" data-act="peek-text">' + Icons.svg("book") + " " + t("backToText") + '</button>';
+    var fb = $("#fb");
+    fb.className = "feedback no show";
+    fb.innerHTML = t("wrong") + help;
+    react(fb, "wrong");
+    updateMore();
+  }
+  function peekText() {
+    var peek = $('#screen-session .text-peek[data-sup="text"]'), sc = $(".lesson-scroll");
+    if (!peek) return;
+    peek.open = true;
+    if (sc) sc.scrollTop = 0;
+  }
   function answer(optIndex) {
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
     var view = taskViewFor(task);
     var buttons = document.querySelectorAll(".mc");
-    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+    var second = missedFirst();
 
     // "predict" hat answer:-1 => jede Antwort ist gültig (Vermutung zählt immer)
     var isOpen = view.answer < 0;
     var correct = isOpen || optIndex === view.answer;
-    if (!isOpen) {
+    if (!isOpen && !second) {             // los recuentos salen del primer intento
       var tally = state.stats.byType[taskCategory(task.type)];
       session.answered++; state.stats.answered++; tally.n++;
       if (correct) { session.correct++; state.stats.correct++; tally.c++; }
     }
+    if (!correct && !second) {
+      session.firstMiss = { si: session.si, ti: session.ti, choice: String(view.options[optIndex]) };
+      recordUnit(questionUnit(task, false));
+      session.track = ReadingLog.newTrack();
+      showFirstMiss(task, optIndex);
+      ding(false);
+      keepPractice(); save();
+      return;
+    }
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
 
     var fb = $("#fb");
     Tasks.optionMarks(buttons.length, optIndex, view.answer).forEach(function (mark, i) {
@@ -690,7 +727,9 @@
     showNext();
     if (!correct) revealOption(buttons[view.answer]);
     updateMore();
-    recordUnit(questionUnit(task, isOpen ? undefined : correct));
+    if (!second) recordUnit(questionUnit(task, isOpen ? undefined : correct));
+    else if (ReadingLog.second(state, session.logId, { sec: session.si, i: session.ti, ok: correct })) save();
+    session.firstMiss = null;
     session.track = ReadingLog.newTrack();
     session.taskClosed = true; keepPractice();
   }
@@ -916,7 +955,7 @@
       si: 0, phase: "read", ti: 0, timeLeft: 0, jokers: 0,
       correct: 0, answered: 0, words: 0,
       easyText: false, elapsed: 0, timer: null,
-      sents: [], sn: 0, sentDone: 0, helped: [], phrases: {}, rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
+      sents: [], sn: 0, sentDone: 0, helped: [], phrases: {}, firstMiss: null, rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0
     };
     session.sentTotal = 0;
@@ -928,6 +967,7 @@
       if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
       session.phrases = Object.assign({}, resume.phrases);
       session.resumeTi = resume.ti || 0;
+      session.firstMiss = resume.firstMiss || null;
     }
     session.logId = openLog(storyId, "practice", resume && resume.logId);
     session.track = (resume && resume.track) || ReadingLog.newTrack();
@@ -1625,6 +1665,7 @@
   /* ---- Lecturas registradas (docs/09 §5): recuentos, nunca porcentajes ni consejos ---- */
   function ofText(ok, n) { return n ? t("ofCount").replace("{x}", ok).replace("{n}", n) : t("noDataShort"); }
   function readLine(label, value) { return '<div class="row"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  function secondLine(x) { return x.n ? readLine(t("secondTry"), ofText(x.ok, x.n)) : ""; }
   function sentenceLines(x) {
     function byHelp(g) { return t("withoutHelp") + " " + g.alone + " \u00b7 " + t("withHelp") + " " + g.supported; }
     return readLine(t("sentTotal"), x.total) +
@@ -1640,6 +1681,7 @@
       var q = m.questions[k[0]];
       html += readLine(t(k[1]), helpText(q));
     });
+    html += secondLine(m.second);
     var heard = Object.keys(m.heard);
     var seen = Object.keys(m.miss).filter(function (w) { return !Object.prototype.hasOwnProperty.call(m.heard, w); });
     if (seen.length) html += readLine(t("wordsSeen"), seen.map(esc).join(", "));
@@ -1683,7 +1725,7 @@
     return '<div class="reading-session">' +
       '<strong>' + esc(story ? loc(story.title) : s.story) + '</strong> <span class="muted">' + esc(s.day) + ' \u00b7 ' +
       t(s.mode === "practice" ? "modeAloud" : "modeSilent") + (s["void"] ? ' \u00b7 ' + t("voided") : "") + '</span>' +
-      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), helpText(sum)) + sessionActions(s, pid) + '</div>';
+      (x.total ? sentenceLines(x) : "") + readLine(t("questions"), helpText(sum)) + secondLine(s.metrics.second) + sessionActions(s, pid) + '</div>';
   }
   function readingHtml(log, pid) {
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
@@ -2142,6 +2184,7 @@
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
+      case "peek-text": peekText(); break;
       case "review-read": reviewAnswer(true); break;
       case "review-later": reviewAnswer(false); break;
       case "quit": keepPractice(); stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;

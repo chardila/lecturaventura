@@ -94,7 +94,9 @@ test("cuentos en el navegador", { skip: !browser.available && "no hay Chrome", t
       var r = await page.run(TOOLS + `
         const finish = async () => { await tap('[data-book="c0004"]');
           for (let i = 0; i < 8; i++) await tap('[data-act="toTasks"]');
-          for (let i = 0; i < 3; i++) { await tap('.mc[data-opt="0"]'); await tap("#nextBtn"); }
+          for (let i = 0; i < 3; i++) { await tap('.mc[data-opt="0"]');
+            if (q("#nextBtn.hidden")) await tap(".mc:not([disabled])");     // segundo intento
+            await tap("#nextBtn"); }
           await w(200); };
         const picks = () => document.querySelectorAll(".screen.active [data-book-pick]").length;
         const out = {};

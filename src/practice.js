@@ -112,6 +112,7 @@ var Practice = (function () {
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), phrases: Object.assign({}, s.phrases), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
       ti: ti,
+      firstMiss: s.firstMiss ? Object.assign({}, s.firstMiss) : null,
       logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
   }

@@ -172,3 +172,14 @@ Vive en `practice`, no en el registro de lecturas, y no se muestra en el informe
 | `reviews` | últimos 60 resultados: `date`, `word`, `read` («La leí» o «Otra vez luego») |
 
 `read` es lo que eligió quien lee: **no** mide precisión ni dominio. Los intervalos (1, 3 y 7 días, `src/review.js`) son `product-hypothesis`. Al exportar el perfil, el archivo lleva estas palabras y frases.
+
+## Segundo intento en preguntas (`design-choice`)
+
+Tras un primer fallo se marca solo esa opción y se ofrece la pista del ejercicio o, en comprensión y vocabulario, volver al texto. No aplica a «predecir» ni al detector.
+
+| Campo del evento de pregunta | Contenido |
+|---|---|
+| `ok`, `sup` | **primer intento**, como antes; de aquí salen todos los recuentos de aciertos |
+| `ok2` | resultado del segundo intento, con apoyo. Solo existe si `ok` es falso y hubo segundo intento |
+
+El informe muestra «Con segundo intento: X de Y» aparte y no lo suma a los aciertos. Los registros sin `ok2` se leen igual.

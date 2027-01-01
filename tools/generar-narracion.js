@@ -1,5 +1,7 @@
-// Narra las páginas en español de los cuentos con Gemini y reemplaza su audio/es/<clave>.mp3.
-// Uso: node tools/generar-narracion.js (--book <id>... | --all) [--dry-run] [--batch]
+// Narra con Gemini y reemplaza audio/<idioma>/<clave>.mp3: las páginas en español de los cuentos,
+// o (--long) las historias largas: secciones en español e inglés y frases en español.
+// Las palabras sueltas se quedan con edge-tts.
+// Uso: node tools/generar-narracion.js (--book <id>... | --all | --long) [--dry-run] [--batch]
 // --batch usa la API de lotes: tiene un límite aparte del de peticiones por día y cuesta la mitad.
 // La clave se lee de ~/.config/gemini-tts.key y nunca se imprime.
 var fs = require("fs");
@@ -13,8 +15,13 @@ var G = require("./generar-voces.js");
 var MODEL = "gemini-3.8-flash-tts", VOICE = "es-419-podcaster-13";
 var API = "https://generativelanguage.googleapis.com/v1beta/interactions";
 var API_ROOT = "https://generativelanguage.googleapis.com/v1beta/";
+var EN_VOICE = "en-us-storyteller-1";
 var CHUNK = 40;                                   // páginas por lote: la respuesta trae los audios dentro
 var BASE = "Colombian Spanish children's storyteller reading a bedtime story aloud to a young child. " +
+  "Very expressive and playful, clear diction, unhurried, with dramatic pauses and a different voice for each character.";
+var CLEAR = "Colombian Spanish teacher reading one sentence aloud to a child who is learning to read. " +
+  "Warm and natural, slow, very clear diction, no exaggeration.";
+var BASE_EN = "Children's storyteller reading a bedtime story aloud to a young child. " +
   "Very expressive and playful, clear diction, unhurried, with dramatic pauses and a different voice for each character.";
 var ROOT = path.join(__dirname, "..");
 var RECORD = path.join(ROOT, "tools", "narracion.json");
@@ -31,19 +38,48 @@ function pageClips(books, estilos, ids) {
       var key = Voice.key("es", p.es);
       if (seen[key]) return;                      // mismo texto: mismo MP3 y mismo registro
       seen[key] = true;
-      out.push({ key: key, bookId: id, page: i + 1, text: Voice.normalize(p.es), style: BASE + " " + notes[i] });
+      out.push({ key: key, lang: "es", voice: VOICE, bookId: id, page: i + 1, text: Voice.normalize(p.es), style: BASE + " " + notes[i] });
     });
   });
   return out;
 }
 
+// Secciones (en ambos idiomas) y frases (en español) de los mundos que pasen `pick`.
+function storyClips(content, practice, pick) {
+  var seen = {}, sections = [], sentences = [], english = [];
+  function add(list, lang, voice, style, story, label, text) {
+    var t = Voice.normalize(text || "");
+    if (!t || t.split(" ").length < 2) return;     // una palabra sola comparte clip con la práctica
+    var key = Voice.key(lang, t);
+    if (seen[key]) return;
+    seen[key] = true;
+    list.push({ key: key, lang: lang, voice: voice, bookId: story, page: label, text: t, style: style });
+  }
+  var stories = content.worlds.filter(pick).reduce(function (all, w) { return all.concat(w.stories); }, []);
+  stories.forEach(function (s) {                    // primero las secciones: si un texto se repite, gana la narración
+    s.sections.forEach(function (sec, i) {
+      add(sections, "es", VOICE, BASE, s.id, i + 1, (sec.text || {}).es);
+      add(sections, "es", VOICE, BASE, s.id, i + 1, (sec.easy || {}).es);
+      add(english, "en", EN_VOICE, BASE_EN, s.id, i + 1, (sec.text || {}).en);
+      add(english, "en", EN_VOICE, BASE_EN, s.id, i + 1, (sec.easy || {}).en);
+    });
+  });
+  stories.forEach(function (s) {
+    s.sections.forEach(function (sec, i) {
+      if (typeof (sec.text || {}).es !== "string") return;
+      practice.splitSentences(sec.text.es).forEach(function (t) { add(sentences, "es", VOICE, CLEAR, s.id, i + 1, t); });
+    });
+  });
+  return sections.concat(sentences, english);
+}
+
 function styleHash(style) { return crypto.createHash("sha1").update(style).digest("hex").slice(0, 8); }
-function entry(page, sha) { return { sha: sha, voice: VOICE, style: styleHash(page.style) }; }
+function entry(page, sha) { return { sha: sha, voice: page.voice, style: styleHash(page.style) }; }
 
 function pending(pages, record, shaOf) {
   return pages.filter(function (p) {
     var r = record[p.key];
-    return !r || r.sha !== shaOf(Voice.clipUrl("es", p.key)) || r.voice !== VOICE || r.style !== styleHash(p.style);
+    return !r || r.sha !== shaOf(Voice.clipUrl(p.lang, p.key)) || r.voice !== p.voice || r.style !== styleHash(p.style);
   });
 }
 
@@ -53,7 +89,7 @@ function requestBody(page) {
     input: [{ type: "user_input", content: [{ type: "text", text: page.text,
       annotations: [{ type: "speech_metadata", style: page.style }] }] }],
     response_format: { type: "audio" },
-    generation_config: { speech_config: [{ voice: VOICE }] }
+    generation_config: { speech_config: [{ voice: page.voice }] }
   };
 }
 
@@ -115,7 +151,7 @@ function batchBody(pages) {
   return { batch: { display_name: "narracion-cuentos", input_config: { requests: { requests: pages.map(function (p) {
     return { metadata: { key: p.key }, request: {
       contents: [{ role: "user", parts: [{ text: p.text, speechMetadata: { style: p.style } }] }],
-      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } }
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: p.voice } } } }
     } };
   }) } } } };
 }
@@ -188,7 +224,7 @@ function run(cmd, args) {
 }
 
 async function save(page, wav) {
-  var rel = Voice.clipUrl("es", page.key), dest = path.join(ROOT, rel);
+  var rel = Voice.clipUrl(page.lang, page.key), dest = path.join(ROOT, rel);
   var dir = fs.mkdtempSync(path.join(os.tmpdir(), "narracion-"));
   try {
     var src = path.join(dir, "page.wav");
@@ -211,14 +247,18 @@ async function main(argv) {
   var books = require("../src/books.js"), estilos = require("./narracion-estilos.js");
   var all = argv.indexOf("--all") !== -1, dry = argv.indexOf("--dry-run") !== -1;
   var ids = [], unwritten = 0;
+  var long = argv.indexOf("--long") !== -1;
   argv.forEach(function (a, i) { if (a === "--book" && argv[i + 1]) ids.push(argv[i + 1]); });
   if (all) books.forEach(function (b) {
     if (estilos[b.id]) ids.push(b.id); else unwritten += b.pages.length;
   });
-  if (!all && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all) [--dry-run]");
+  if (!all && !long && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all | --long) [--dry-run] [--batch]");
 
   var record = readRecord();
-  var todo = pending(pageClips(books, estilos, ids), record, G.shaOf);
+  var clips = pageClips(books, estilos, ids);
+  if (long) clips = clips.concat(storyClips(require("../tests/helpers/load-content.js")(), require("../src/practice.js"),
+    function (w) { return w.long; }));
+  var todo = pending(clips, record, G.shaOf);
   console.log("Pendientes: " + (todo.length + unwritten) + (unwritten ? " (" + unwritten + " aún sin notas)" : ""));
   if (dry) return;
 
@@ -245,7 +285,7 @@ async function main(argv) {
   if (out.failed || out.stopped) process.exitCode = 1;
 }
 
-module.exports = { pageClips: pageClips, pending: pending, entry: entry, requestBody: requestBody,
+module.exports = { storyClips: storyClips, pageClips: pageClips, pending: pending, entry: entry, requestBody: requestBody,
   audioFrom: audioFrom, suspicious: suspicious, gain: gain, narrate: narrate, batchBody: batchBody, narrateBatch: narrateBatch };
 
 if (require.main === module) {

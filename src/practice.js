@@ -104,10 +104,12 @@ var Practice = (function () {
   function snapshot(s) {
     // Sin frases cerradas solo importa si ya hubo apoyo o intento: perderlo la haría pasar por independiente.
     var k = s.track, touched = !!k && (k.sup.length > 0 || k.n > 0 || k.miss.length > 0);
-    if (s.done || (!s.sentDone && !touched)) return null;
+    // En la ruta, pasar de la primera sección o estar respondiendo ya es avance.
+    var routed = s.route && (s.si > 0 || s.pass === "answer");
+    if (s.done || (!s.sentDone && !touched && !routed)) return null;
     // Lo respondido ya está en el informe: se retoma en la primera pregunta sin responder.
     var ti = s.phase === "tasks" ? s.ti + (s.taskClosed ? 1 : 0) : 0;
-    return {
+    var snap = {
       storyId: s.story.id, si: s.si, sn: s.sn + (s.sentClosed ? 1 : 0),
       words: s.words, readMs: s.readMs, unverified: s.unverified, helped: s.helped.slice(), phrases: Object.assign({}, s.phrases), rereads: s.rereads,
       correct: s.correct, answered: s.answered, sentDone: s.sentDone,
@@ -115,6 +117,8 @@ var Practice = (function () {
       firstMiss: s.firstMiss ? Object.assign({}, s.firstMiss) : null,
       logId: s.logId || null, track: s.track ? JSON.parse(JSON.stringify(s.track)) : null
     };
+    if (s.route) { snap.route = true; snap.pass = s.pass; snap.from = s.from ? Object.assign({}, s.from) : null; }
+    return snap;
   }
 
   var PAUSE_AFTER_MS = 600000;

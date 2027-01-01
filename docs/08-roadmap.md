@@ -61,6 +61,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | 4.5 Repaso de palabras que avanza: fechas, frase, sílabas y decisión de quien lee (`hipótesis`, sin evaluar) | PR #45 |
 | Segundo intento antes de mostrar la respuesta, con pista o vuelta al texto (`diseño`) | PR #46 |
 | Palabras clave antes de leer, solo en la Isla del Tesoro (`hipótesis`, sin evaluar; principio general en `docs/01`) | PR #47 |
+| «Lectura de hoy»: repasar, leer y responder, con una pregunta de autorregulación (`hipótesis`, sin evaluar) | PR #48 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

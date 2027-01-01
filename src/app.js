@@ -66,7 +66,7 @@
   }
   var booksWorld = Shelf.world(BOOKS);       // fuera del sendero y de la práctica en voz alta
   function allWorlds() { return CONTENT.worlds.concat([booksWorld]); }
-  function hasClock() { return state.timers !== false && !(session && session.story.book); }
+  function hasClock() { return state.timers !== false && !(session && (session.story.book || session.route)); }
   function fmt(str, n) { return String(str).replace("{n}", n); }
 
   /* ---------- Skill-Kategorie je Aufgabentyp (fuer Eltern-Report) ---------- */
@@ -295,6 +295,10 @@
     v.cabins.forEach(function (it, i) { html += placeHtml("cabin", it, cp[i], v); });
     return '<div class="home-map' + (alone ? " no-trail" : "") + '">' + html + '</div>';
   }
+  function routeLabel() {
+    var r = todayRoute();
+    return r && !Route.next(r) ? Icons.svg("check") + " " + t("todayReading") + " \u00b7 " + t("todayDone") : Icons.svg("book") + " " + t("todayReading");
+  }
   function homePanelHtml(v) {
     var next = v.next && findWorld(v.next);
     var wk = Math.min(state.week.count, WEEK_GOAL);
@@ -305,7 +309,8 @@
       '<section class="home-missions"><div class="mission"><span class="big-ic">' + Icons.svg("calendar") + '</span><div style="flex:1">' +
         '<strong>' + t("weekGoal") + '</strong> <span class="muted">' + wk + '/' + WEEK_GOAL + '</span>' +
         '<div class="bar"><span style="width:' + (wk / WEEK_GOAL * 100) + '%"></span></div></div></div></section>' +
-      (next ? '<button class="btn primary follow" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') +
+      '<div class="follow"><button class="btn primary big" data-act="route">' + routeLabel() + '</button>' +
+        (next ? '<button class="btn ghost" data-world="' + next.id + '">' + fmt(t("follow"), loc(next.name)) + '</button>' : '') + '</div>' +
       '<div class="home-actions">' +
         '<button class="btn ghost" data-act="discover">' + Icons.svg("compass") + ' ' + t("discover") + '</button>' +
         '<button class="btn ghost" data-act="books">' + Icons.svg("book") + ' ' + t("books") + '</button>' +
@@ -388,7 +393,7 @@
     keepPractice();                              // cerrar la app no debe borrar el apoyo
   }, true);
 
-  function startSession(storyId, mode) {
+  function startSession(storyId, mode, routed) {
     var info = findStory(storyId);
     if (info && !Library.isStoryOpen(info.world, info.world.stories.indexOf(info.story), state.finished)) {
       toast(t("seriesLocked"), "lock"); return;
@@ -406,15 +411,22 @@
       correct: 0, answered: 0, words: 0,
       easyText: false,              // texto fácil: solo si se pide
       elapsed: 0,                   // verbrachte Sekunden (fuer Eltern-Report)
-      timer: null
+      timer: null,
+      sn: 0, sentDone: 0, helped: [], phrases: {}, firstMiss: null, route: false, pass: "read", from: null, spent: 0
     };
-    session.logId = openLog(storyId, "read");
+    var saved = routed && state.route && state.route.resume;
+    var resume = saved && saved.storyId === storyId && saved.si < info.story.sections.length ? saved : null;
+    if (resume) restore(resume);
+    session.logId = openLog(storyId, "read", resume && resume.logId);
     session.track = ReadingLog.newTrack();
     session.sectionEasy = false;
     session.startedAt = Date.now();
     if (info.story.book) ignoreTapsUntil = Date.now() + 400;    // «Siguiente» queda bajo el dedo
+    var answering = joinRoute(routed, resume);
     show("screen-session");
-    showKeywords(function () {
+    if (answering) renderTask();
+    else if (resume) { if (session.phase === "tasks") { session.ti = session.resumeTi; renderTask(); } else renderSection(); }
+    else showKeywords(function () {
       if (hasClock()) startTimer();
       renderSection();
     });
@@ -483,6 +495,7 @@
     var screen = $("#screen-session");
     document.documentElement.classList.toggle("in-lesson", isLesson);
     screen.innerHTML = html;
+    if (routeBar) (screen.querySelector(".lesson-body") || screen).insertAdjacentHTML("afterbegin", stepsHtml());
     updateMore();
   }
   function lessonHtml(progress, body, note, actions) {
@@ -573,6 +586,8 @@
     session.taskClosed = false;
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
+    // En la ruta se lee todo antes de responder; adivinar y el detector se quedan en la lectura.
+    while (session.route && session.ti < tasks.length && Route.inline(tasks[session.ti]) !== (session.pass === "read")) session.ti++;
     if (session.ti >= tasks.length) { nextSection(); return; }
     stopMusic();                                  // las preguntas van sin música
     var task = tasks[session.ti];
@@ -767,19 +782,23 @@
   }
 
   function nextSection() {
-    if (session.mode !== "practice" && !session.story.book) session.words += countWords(loc(session.story.sections[session.si].text));
+    var answering = session.route && session.pass === "answer";
+    if (!answering && session.mode !== "practice" && !session.story.book) session.words += countWords(loc(session.story.sections[session.si].text));
     session.si++;
-    if (session.si >= session.story.sections.length) { finishSession(); return; }
-    session.ti = 0; session.phase = "read";
-    if (session.mode === "practice") { session.sn = 0; loadSents(); renderPracticeSentence(); return; }
-    renderSection();
+    if (session.si >= session.story.sections.length) { if (session.route && !answering) readDone(); else finishSession(); return; }
+    session.ti = 0;
+    if (answering) { renderTask(); return; }
+    session.phase = "read";
+    if (session.mode === "practice") { session.sn = 0; loadSents(); renderPracticeSentence(); }
+    else renderSection();
+    if (session.route) keepPractice();
   }
 
   /* ---------- Session-Abschluss ---------- */
   function finishSession() {
     stopTimer();
     if (session.mode === "practice") session.elapsed = Math.round(session.readMs / 1000);
-    else if (!hasClock()) session.elapsed = Math.round((Date.now() - session.startedAt) / 1000);
+    else if (!hasClock()) session.elapsed = Math.round((session.spent || 0) + (Date.now() - session.startedAt) / 1000);
     // Spielstand aktualisieren
     // Antes de marcar nada: qué se abre y si la insignia es nueva.
     var book = session.story.book;
@@ -803,6 +822,12 @@
     state.week.count++;
 
     if (session.mode === "practice") finishPracticeBookkeeping();
+    if (state.route && state.route.storyId === session.story.id) {
+      delete state.route.resume;
+      if (todayRoute()) { Route.complete(todayRoute(), "read"); Route.complete(todayRoute(), "answer"); }
+    }
+    session.done = true;
+    var asks = routeBar && !!todayRoute();
     var newWorlds = opened.filter(findWorld);                 // solo los que este perfil ve
     var picks = bookOffer();
     save();
@@ -813,6 +838,10 @@
       '<div style="font-size:4.5rem">' + session.world.emoji + '</div>' +
       Mascots.html(state.mascot, "delighted") +
       '<h1>' + t("sessionDone") + '</h1>';
+    if (asks) html = stepsHtml() + html;
+    if (asks && !todayRoute().help) html += '<div class="route-help"><h2>' + t("helpAsk") + '</h2><div class="practice-actions">' +
+      Route.HELPS.map(function (h) { return '<button class="btn ghost" data-act="route-help" data-help="' + h + '">' + t(HELP_KEYS[h]) + '</button>'; }).join("") +
+      '</div></div>';
     if (session.answered) html += '<p>' + t("answersLine").replace("{x}", session.correct).replace("{n}", session.answered) + '</p>';
     if (newBadge) html += '<div class="collect-item" style="max-width:160px;margin:18px auto"><div class="emoji">' +
       BADGES[session.world.id].emoji + '</div><small>' + loc(BADGES[session.world.id]) + '</small></div>';
@@ -820,7 +849,7 @@
       var nw = findWorld(id);
       html += '<p class="eyebrow pulse">' + Icons.svg("map") + ' ' + t("worldUnlocked") + ' ' + nw.emoji + ' ' + loc(nw.name) + '</p>';
     });
-    if (session.mode === "practice") {
+    if (session.mode === "practice" && !asks) {
       if (reviewDue()) html += '<div class="spacer"></div>' + reviewButtonHtml();
     }
     html += offerHtml(picks);
@@ -975,7 +1004,7 @@
   function loadSents() {
     session.sents = Practice.splitSentences(loc(session.story.sections[session.si].text));
   }
-  function startPractice(storyId) {
+  function startPractice(storyId, routed) {
     var info = findStory(storyId);
     if (!info) return;
     ensurePractice();
@@ -988,24 +1017,20 @@
       correct: 0, answered: 0, words: 0,
       easyText: false, elapsed: 0, timer: null,
       sents: [], sn: 0, sentDone: 0, helped: [], phrases: {}, firstMiss: null, rereads: 0, readMs: 0, sentMs: 0, unverified: 0,
+      route: false, pass: "read", from: null,
       startedAt: Date.now(), pauseOffered: false, rec: null, listenStart: 0
     };
     session.sentTotal = 0;
     info.story.sections.forEach(function (s) { session.sentTotal += Practice.splitSentences(loc(s.text)).length; });
-    if (resume && resume.si < info.story.sections.length) {
-      ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified"].forEach(function (k) {
-        if (typeof resume[k] === "number") session[k] = resume[k];
-      });
-      if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
-      session.phrases = Object.assign({}, resume.phrases);
-      session.resumeTi = resume.ti || 0;
-      session.firstMiss = resume.firstMiss || null;
-    }
+    if (resume && resume.si >= info.story.sections.length) resume = null;
+    if (resume) restore(resume);
     session.logId = openLog(storyId, "practice", resume && resume.logId);
     session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
+    var answering = joinRoute(routed, resume);
     show("screen-session");
-    if (resume) renderPracticeSentence(); // al retomar puede llevar directo al resultado
+    if (answering) renderTask();
+    else if (resume) renderPracticeSentence(); // al retomar puede llevar directo al resultado
     else showKeywords(renderPracticeSentence);
   }
 
@@ -1210,7 +1235,7 @@
   function practiceNext() {
     session.sn++; session.sentClosed = false;
     var lastSection = session.si === session.story.sections.length - 1;
-    if (!session.pauseOffered && Practice.shouldOfferPause(Date.now() - session.startedAt) &&
+    if (!session.route && !session.pauseOffered && Practice.shouldOfferPause(Date.now() - session.startedAt) &&
         !(lastSection && session.sn >= session.sents.length)) {
       session.pauseOffered = true;
       renderPracticePause();
@@ -1228,11 +1253,18 @@
   }
   // Guarda el avance de la historia en curso (al pausar o al salir con ✕).
   function keepPractice() {
-    if (!session || session.mode !== "practice") return;
+    if (!session || (session.mode !== "practice" && !session.route)) return;
     var snap = Practice.snapshot(session);
     if (!snap) return;
-    ensurePractice();
-    state.practice.resumes[snap.storyId] = snap;
+    if (session.mode === "practice") {
+      ensurePractice();
+      state.practice.resumes[snap.storyId] = snap;
+    } else {                                   // lectura silenciosa: solo la ruta se retoma
+      if (!state.route || state.route.storyId !== snap.storyId) return;
+      snap.phase = session.phase;
+      snap.spent = session.spent + (Date.now() - session.startedAt) / 1000;
+      state.route.resume = snap;
+    }
     save();
   }
   function savePracticePause() { keepPractice(); renderHome(); show("screen-home"); }
@@ -1250,6 +1282,114 @@
     if (p.fluentDone.indexOf(session.story.id) < 0) p.fluentDone.push(session.story.id);   // terminar desbloquea
     delete p.resumes[session.story.id];          // las pausas de otras historias se conservan
     session.done = true;
+  }
+
+  /* ---------- Lectura de hoy ---------- */
+  var routeBar = false;                        // ¿las pantallas de sesión muestran los pasos?
+  var STEP_KEYS = { review: "stepReview", read: "stepRead", answer: "stepAnswer" };
+  var HELP_KEYS = { parts: "helpParts", listen: "helpListen", text: "helpText" };
+  function routeLang() { return state.lang === "en" ? "en" : "es"; }
+  function todayRoute() {
+    var r = state.route;
+    return r && r.day === todayKey() && r.lang === routeLang() ? r : null;
+  }
+  function stepsHtml() {
+    var r = todayRoute();
+    if (!r) return "";
+    var now = Route.next(r);
+    return '<ol class="route-steps">' + r.steps.map(function (s) {
+      var done = r.done.indexOf(s) >= 0;
+      return '<li class="' + (done ? "done" : s === now ? "now" : "") + '"' + (s === now ? ' aria-current="step"' : "") +
+        (done ? ' aria-label="' + t(STEP_KEYS[s]) + ": " + t("doneMark") + '"' : "") + '>' +
+        (done ? Icons.svg("check") : "") + t(STEP_KEYS[s]) + '</li>';
+    }).join("") + '</ol>';
+  }
+  function openRoute() {
+    state.route = Route.current(state.route, todayKey(), routeLang(), reviewDue());
+    if (!Route.next(state.route)) state.route = Route.create(todayKey(), routeLang(), reviewDue());   // otra vez, si se quiere
+    var r = state.route;
+    if (Route.next(r) === "review" && !reviewDue()) Route.complete(r, "review");   // ya repasadas fuera de la ruta
+    save();
+    if (Route.next(r) === "review") { startReview(true); return; }
+    var id = routeStory(r);
+    if (!id) return;
+    r.storyId = id; save();
+    if (r.lang === "es") startPractice(id, true);
+    else startSession(id, "standard", true);
+  }
+  // Una historia corta: la que está a medias, la primera abierta sin leer o la leída hace más tiempo.
+  function routeStory(r) {
+    ensurePractice();
+    var resumes = state.practice.resumes;
+    if (r.lang !== "es") { resumes = {}; if (r.resume) resumes[r.resume.storyId] = r.resume; }
+    if (r.storyId && (resumes[r.storyId] || r.done.indexOf("read") >= 0) && findStory(r.storyId)) return r.storyId;
+    var short = Library.visibleWorlds(CONTENT.worlds, r.lang, "short"), stories = [], ids;
+    short.forEach(function (w) { stories = stories.concat(w.stories); });
+    if (r.lang === "es") ids = Practice.unlockedStoryIds(Practice.orderStoriesByWords(stories, "es"), state.practice.fluentDone);
+    else ids = stories.filter(function (st) {
+      var info = findStory(st.id);
+      return worldOpen(info.world) && Library.isStoryOpen(info.world, info.world.stories.indexOf(st), state.finished);
+    }).map(function (st) { return st.id; });
+    var log = state.log && Array.isArray(state.log.sessions) ? state.log.sessions : [];
+    var recent = log.map(function (x) { return x.story; }).reverse()
+      .concat(state.practice.sessions.map(function (x) { return x.storyId; }));
+    return Route.pickStory(ids, state.finished, resumes, recent);
+  }
+  function renderCheckpoint() {
+    routeBar = true;
+    paintSession('<div class="sec-head"><button class="icon-btn" data-act="route-pause" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>' +
+      '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("check") + '</div>' +
+      '<h2>' + t("stepDone") + '</h2><div class="spacer"></div><div class="practice-actions">' +
+      '<button class="btn primary big" data-act="route-continue">' + t("routeContinue") + ' →</button>' +
+      '<button class="btn ghost" data-act="route-pause">' + t("routePause") + '</button></div></div>', false);
+    ignoreTapsUntil = Date.now() + 400;
+  }
+  function continueRoute() {
+    if (session && session.route && session.pass === "answer" && !session.done) renderTask();
+    else openRoute();
+  }
+  // Terminada la lectura, las preguntas: desde donde faltaban por responder.
+  function readDone() {
+    stopPracticeListening();
+    var from = session.from || { si: 0, ti: 0 };
+    session.pass = "answer"; session.phase = "tasks";
+    session.si = from.si; session.ti = from.ti;
+    session.taskClosed = false; session.sentClosed = false;
+    session.track = ReadingLog.newTrack();
+    if (routeBar && todayRoute()) Route.complete(todayRoute(), "read");
+    keepPractice(); save();
+    if (routeBar && todayRoute()) renderCheckpoint(); else renderTask();
+  }
+  // Lo guardado de una historia a medias.
+  function restore(resume) {
+    ["si", "sn", "words", "readMs", "rereads", "correct", "answered", "sentDone", "unverified", "spent"].forEach(function (k) {
+      if (typeof resume[k] === "number") session[k] = resume[k];
+    });
+    if (Array.isArray(resume.helped)) session.helped = resume.helped.slice();
+    session.phrases = Object.assign({}, resume.phrases);
+    session.resumeTi = resume.ti || 0;
+    session.firstMiss = resume.firstMiss || null;
+    if (resume.phase === "tasks") session.phase = "tasks";
+    if (resume.route) { session.route = true; session.pass = resume.pass; session.from = resume.from || null; }
+  }
+  // Marca la sesión como parte de la ruta. Lo ya respondido fuera de ella no se vuelve a preguntar.
+  function joinRoute(routed, resume) {
+    if (routed && !session.route) {
+      session.route = true; session.pass = "read";
+      session.from = resume ? { si: resume.si, ti: resume.ti || 0 } : null;
+    }
+    var r = todayRoute();
+    routeBar = !!(session.route && r && r.storyId === session.story.id);
+    if (!session.route || session.pass !== "answer") return false;
+    if (routeBar) Route.complete(r, "read");
+    session.phase = "tasks"; session.ti = session.resumeTi || 0; session.resumeTi = 0;
+    return true;                               // ya leída: van las preguntas
+  }
+  function routeHelp(choice) {
+    var r = todayRoute();
+    if (!r || r.help || !Route.addHelp(state, todayKey(), choice)) return;
+    r.help = choice; save();
+    $("#screen-result .route-help").innerHTML = '<p class="eyebrow">' + t("helpThanks") + '</p>';
   }
 
   /* ---------- Repaso de palabras difíciles ---------- */
@@ -1272,7 +1412,7 @@
       return { id: info.story.id, sentences: sentences };
     });
   }
-  function startReview() {
+  function startReview(routed) {
     ensurePractice();
     var words = Review.dueWords(state.practice, todayKey());
     if (!words.length) { renderHome(); show("screen-home"); return; }
@@ -1280,13 +1420,16 @@
     preloadVoice();
     var stories = openSentences();
     var phrases = words.map(function (w) { return Review.context(w, state.practice.review[w], stories); });
-    reviewState = { words: words, phrases: phrases, i: 0, step: phrases[0] ? "phrase" : "syll" };
+    reviewState = { words: words, phrases: phrases, i: 0, step: phrases[0] ? "phrase" : "syll", route: !!routed };
+    routeBar = !!routed;
+    if (routed) session = null;
     drawReview();
     show("screen-session");
   }
   function drawReview() {
     var rs = reviewState, html = '<div class="sec-head"><button class="icon-btn" data-act="home" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>';
     if (rs.i >= rs.words.length) {
+      if (rs.route && todayRoute()) { Route.complete(todayRoute(), "review"); save(); renderCheckpoint(); return; }
       html += '<div class="read-card" style="text-align:center"><div style="font-size:4rem">' + Icons.svg("book") + '</div>' +
         '<h2>' + t("practiceReviewDone") + '</h2><div class="spacer"></div>' +
         '<button class="btn primary big" data-act="home">' + t("backMap") + '</button></div>';
@@ -1764,6 +1907,9 @@
     var html = '<button class="btn ghost close" data-act="close">' + t("close") + '</button>' +
       '<h2>' + Icons.svg("chart") + ' ' + t("readings") + '</h2><p class="muted">' + t("readingsNote") + '</p>';
     if (log && ReadingLog.ensureLog({ log: log }) === null) return html + '<p>' + t("readingsNewer") + '</p>';
+    var helps = Route.helpCounts(state.routeHelp);
+    if (Route.HELPS.some(function (h) { return helps[h]; })) html += '<h3>' + t("helpAsk") + '</h3>' +
+      Route.HELPS.map(function (h) { return readLine(t(HELP_KEYS[h]), helps[h]); }).join("");
     var blocks = ReadingLog.report(log, Calendar.weekStart);
     if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
     blocks.forEach(function (b) {
@@ -2217,6 +2363,10 @@
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
+      case "route": openRoute(); break;
+      case "route-continue": continueRoute(); break;
+      case "route-pause": keepPractice(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;
+      case "route-help": routeHelp(tg.dataset.help); break;
       case "keys-start": startFromKeywords(); break;
       case "keys-hear": if (session && session.keys) hearAloud(session.keys[+tg.dataset.i].word); break;
       case "peek-text": peekText(); break;

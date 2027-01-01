@@ -193,3 +193,14 @@ Antes de cada historia de la Isla del Tesoro se ven 2 o 3 palabras en sílabas, 
 | `pre` | `true` si la historia se empezó a leer desde la pantalla de palabras. No dice si se leyeron u oyeron, y no sale en el informe |
 
 Ninguna palabra debe resolver un ejercicio de su historia; si hay pregunta de vocabulario sobre ella, sale sin ejemplo.
+
+## «Lectura de hoy» (`product-hypothesis`)
+
+Ruta de tres pasos sobre una historia corta: repasar palabras, leerla entera y responder. «Adivinar» y el detector se quedan dentro de la lectura. En inglés no hay repaso. Reglas en `src/route.js`.
+
+| Campo del perfil | Contenido |
+|---|---|
+| `route` | la ruta del día: `day`, `lang`, `steps`, `done`, `storyId`, `help` y, en lectura silenciosa, `resume` |
+| `routeHelp` | últimas 60 respuestas a «¿Qué te ayudó hoy?»: `date`, `choice` (`parts`, `listen`, `text`) |
+
+`choice` es lo que dijo quien lee, **no** una medida de qué apoyo funciona. El informe de lecturas muestra solo cuántas veces se eligió cada opción. Los eventos de frase y pregunta son los mismos que fuera de la ruta.

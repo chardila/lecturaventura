@@ -422,7 +422,13 @@ section > h2.plate { margin-bottom: 14px; }
 .home-missions { grid-area: missions; }
 .home-panel .mission { padding: 5px 10px; gap: 8px; margin-bottom: 6px; box-shadow: none; font-size: .9rem; line-height: 1.25; }
 .home-panel .mission .big-ic { font-size: 1.2rem; }
-.follow { grid-area: follow; }
+.follow { grid-area: follow; display: flex; flex-direction: column; gap: 8px; align-self: start; }
+.route-steps { display: flex; gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+.route-steps li { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 8px; border: 2px solid var(--c-line); border-radius: 12px; background: var(--c-surface); color: var(--c-locked-ink); font-weight: 800; font-size: .9rem; text-align: center; }
+.route-steps li.now { border-width: 4px; color: var(--c-ink); }
+.route-steps li.done { background: var(--c-ok-bg); color: var(--c-ok-ink); }
+.lesson-body > .route-steps { margin: 10px 12px 0; }
+.route-help { margin: 18px 0; }
 .home-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
 .home-actions .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 

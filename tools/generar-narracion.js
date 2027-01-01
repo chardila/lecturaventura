@@ -1,7 +1,7 @@
 // Narra con Gemini y reemplaza audio/<idioma>/<clave>.mp3: las páginas en español de los cuentos,
-// o (--long) las historias largas: secciones en español e inglés y frases en español.
+// o las historias largas (--long) y las del sendero (--path): secciones en español e inglés y frases en español.
 // Las palabras sueltas se quedan con edge-tts.
-// Uso: node tools/generar-narracion.js (--book <id>... | --all | --long) [--dry-run] [--batch]
+// Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path) [--dry-run] [--batch]
 // --batch usa la API de lotes: tiene un límite aparte del de peticiones por día y cuesta la mitad.
 // La clave se lee de ~/.config/gemini-tts.key y nunca se imprime.
 var fs = require("fs");
@@ -247,17 +247,17 @@ async function main(argv) {
   var books = require("../src/books.js"), estilos = require("./narracion-estilos.js");
   var all = argv.indexOf("--all") !== -1, dry = argv.indexOf("--dry-run") !== -1;
   var ids = [], unwritten = 0;
-  var long = argv.indexOf("--long") !== -1;
+  var long = argv.indexOf("--long") !== -1, trail = argv.indexOf("--path") !== -1;
   argv.forEach(function (a, i) { if (a === "--book" && argv[i + 1]) ids.push(argv[i + 1]); });
   if (all) books.forEach(function (b) {
     if (estilos[b.id]) ids.push(b.id); else unwritten += b.pages.length;
   });
-  if (!all && !long && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all | --long) [--dry-run] [--batch]");
+  if (!all && !long && !trail && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path) [--dry-run] [--batch]");
 
   var record = readRecord();
   var clips = pageClips(books, estilos, ids);
-  if (long) clips = clips.concat(storyClips(require("../tests/helpers/load-content.js")(), require("../src/practice.js"),
-    function (w) { return w.long; }));
+  if (long || trail) clips = clips.concat(storyClips(require("../tests/helpers/load-content.js")(), require("../src/practice.js"),
+    function (w) { return w.long ? long : trail; }));
   var todo = pending(clips, record, G.shaOf);
   console.log("Pendientes: " + (todo.length + unwritten) + (unwritten ? " (" + unwritten + " aún sin notas)" : ""));
   if (dry) return;

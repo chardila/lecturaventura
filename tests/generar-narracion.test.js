@@ -167,3 +167,11 @@ test("un clip en inglés pide su voz, y cambiar de voz lo deja pendiente", funct
   record[en.key].voice = "otra";
   assert.equal(N.pending([en], record, function () { return "s1"; }).length, 1);
 });
+
+test("englishClips: cada página en inglés, una vez, con la voz y la indicación en inglés", function () {
+  var c = N.englishClips([{ id: "x", pages: [{ en: "A house for Mouse." }, { en: "A house for Mouse." }, { en: "End." }] }]);
+  assert.deepEqual(c.map(function (p) { return [p.lang, p.voice, p.bookId, p.page, p.text]; }),
+    [["en", "en-us-storyteller-1", "x", 1, "A house for Mouse."]]);
+  assert.equal(c[0].key, Voice.key("en", "A house for Mouse."));
+  assert.match(c[0].style, /^Children's storyteller/);
+});

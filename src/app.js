@@ -316,6 +316,7 @@
         '<button class="btn ghost" data-act="books">' + Icons.svg("book") + ' ' + t("books") + '</button>' +
         '<button class="btn ghost" data-act="collection">' + Icons.svg("album") + ' ' + t("collection") + '</button>' +
         (state.lang === "es" ? '<button class="btn ghost" data-act="practice">' + Icons.svg("voice") + ' ' + t("practiceTitle") + '</button>' : '') +
+        (activeLessons().length ? '<button class="btn ghost" data-act="lessons">' + Icons.svg("letters") + ' ' + t("sounds") + '</button>' : '') +
         '<button class="btn ghost" data-act="mascots">' + Icons.svg("paw") + ' ' + t("changeMascot") + '</button>' +
       '</div></div>';
   }
@@ -1392,6 +1393,74 @@
     $("#screen-result .route-help").innerHTML = '<p class="eyebrow">' + t("helpThanks") + '</p>';
   }
 
+  /* ---------- Minilecciones de decodificación ---------- */
+  // Solo las que activó el adulto; no se ofrecen solas ni dependen del reconocedor.
+  var lessonState = null;
+  function activeLessons() { return state.lang === "es" ? Lessons.clean(state.lessons) : []; }
+  function renderLessonList() {
+    $("#screen-world").innerHTML = hudHtml() +
+      '<div class="btn-row"><button class="btn ghost" data-act="home">← ' + t("map") + '</button></div><div class="spacer"></div>' +
+      '<section><h1 class="plate">' + Icons.svg("letters") + ' ' + t("sounds") + '</h1><div class="grid cards">' +
+      activeLessons().map(function (id) {
+        return '<button class="card" data-lesson-start="' + id + '"><h3>' + Lessons.find(id).title + '</h3></button>';
+      }).join("") + '</div></section>';
+  }
+  function startLesson(id) {
+    if (activeLessons().indexOf(id) < 0) return;
+    stopPracticeListening(); preloadVoice();
+    session = null; routeBar = false;
+    lessonState = { lesson: Lessons.find(id), i: 0, step: "pattern", parts: false, hard: [] };
+    drawLesson();
+    show("screen-session");
+  }
+  function marked(lesson, word) {
+    return lesson.mark ? word.replace(lesson.mark, "<b>$&</b>") : Practice.syllabify(word).join(" · ");
+  }
+  function drawLesson() {
+    var ls = lessonState, l = ls.lesson, body;
+    function button(act, cls, label) { return '<button class="btn ' + cls + '" data-act="' + act + '">' + label + '</button>'; }
+    var hear = function (label) { return button("lesson-hear", "ghost", Icons.svg("speaker") + " " + label); };
+    var read = Icons.svg("check") + " " + t("practiceReviewRead");
+    if (ls.step === "pattern") {
+      body = '<h2>' + l.title + '</h2><div class="lesson-pattern">' + l.words.slice(0, 2).map(function (w) { return '<div class="practice-big">' + marked(l, w) + '</div>'; }).join("") +
+        '</div><div class="practice-actions">' + button("lesson-next", "primary big", t("next") + " →") + '</div>';
+    } else if (ls.step === "word") {
+      var w = l.words[ls.i];
+      body = '<p class="muted">' + (ls.i + 1) + '/' + l.words.length + '</p>' +
+        '<div class="practice-big">' + (ls.parts ? Practice.syllabify(w).join(" · ") : w) + '</div><div class="practice-actions">' +
+        button("lesson-parts", "ghost", t("inParts")) + hear(t("keysHear")) +
+        button("lesson-hard", "accent big", t("lessonHard")) + button("lesson-read", "primary big", read) + '</div>';
+    } else if (ls.step === "sentence") {
+      body = '<p class="practice-sentence">' + l.sentence + '</p><div class="practice-actions">' +
+        hear(t("practiceHear")) + button("lesson-done", "primary big", read) + '</div>';
+    } else {
+      body = '<div style="font-size:4rem">' + Icons.svg("book") + '</div><h2>' + t("lessonDone") + '</h2><div class="spacer"></div>' +
+        button("home", "primary big", t("backMap"));
+    }
+    paintSession('<div class="sec-head"><button class="icon-btn" data-act="home" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>' +
+      '<div class="read-card" style="text-align:center"><p class="eyebrow">' + t("sounds") + ' · ' + l.title + '</p>' + body + '</div>', false);
+  }
+  function lessonAction(act) {
+    var ls = lessonState;
+    if (!ls) return;
+    var l = ls.lesson;
+    if (act === "lesson-hear") { if (ls.step === "word" || ls.step === "sentence") hearAloud(ls.step === "word" ? l.words[ls.i] : l.sentence); return; }
+    if (act === "lesson-parts" && ls.step === "word") ls.parts = true;
+    else if (act === "lesson-next" && ls.step === "pattern") ls.step = "word";
+    else if ((act === "lesson-read" || act === "lesson-hard") && ls.step === "word") {
+      stopSpeech();
+      if (act === "lesson-hard") ls.hard.push(l.words[ls.i]);
+      ls.i++; ls.parts = false;
+      if (ls.i >= l.words.length) ls.step = "sentence";
+    } else if (act === "lesson-done" && ls.step === "sentence") {
+      stopSpeech();
+      Lessons.record(state, todayKey(), l.id, ls.hard); save();
+      ls.step = "done";
+    } else return;
+    drawLesson();
+    ignoreTapsUntil = Date.now() + 400;          // el siguiente botón queda bajo el dedo
+  }
+
   /* ---------- Repaso de palabras difíciles ---------- */
   function reviewDue() {
     if (state.lang !== "es") return false;
@@ -1714,7 +1783,7 @@
 
   function newDraft() {
     return { id: null, name: "", lang: state.lang === "en" ? "en" : "es",
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false };
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false, lessons: [] };
   }
   function readDraftName() { var i = $("#profile-name"); if (i && parentDraft) parentDraft.name = i.value; }
 
@@ -1735,6 +1804,12 @@
       '<div class="row"><span>' + t("timersLabel") + '</span>' + seg("timers", [{ v: "on", l: t("on") }, { v: "off", l: t("off") }], d.timers ? "on" : "off") + '</div>' +
       '<div class="row"><span>' + t("storiesLabel") + '</span>' + seg("stories", [{ v: "all", l: t("storiesAll") }, { v: "short", l: t("storiesShort") }, { v: "long", l: t("storiesLong") }], d.stories) + '</div>' +
       '<div class="row"><span>' + t("allBooksLabel") + '</span>' + seg("allBooks", [{ v: "on", l: t("on") }, { v: "off", l: t("off") }], d.allBooks ? "on" : "off") + '</div>' +
+      (d.lang === "es" ? '<h3>' + t("lessonsLabel") + '</h3><p class="muted">' + t("lessonsNote") + '</p><div class="btn-row lesson-toggles">' +
+        Lessons.LIST.map(function (l) {
+          var on = d.lessons.indexOf(l.id) >= 0;
+          return '<button class="btn ghost" data-act="lesson-toggle" data-lesson="' + l.id + '" aria-pressed="' + on + '">' +
+            (on ? Icons.svg("check") + " " : "") + l.title + '</button>';
+        }).join("") + '</div>' : '') +
       '<div class="practice-msg" id="parents-msg" role="status">' + (msg || "") + '</div>' +
       '<div class="practice-actions"><button class="btn primary big" data-act="profile-save">' + t("profileSave") + '</button>' +
       '<button class="btn ghost" data-act="profile-cancel">' + t("profileCancel") + '</button></div></div>');
@@ -1743,7 +1818,7 @@
   function saveProfileDraft() {
     readDraftName();
     var d = parentDraft, res;
-    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories, allBooks: d.allBooks };
+    var settings = { name: d.name, lang: d.lang, theme: d.theme, readScale: d.readScale, readFont: d.readFont, sound: d.sound, timers: d.timers, stories: d.stories, allBooks: d.allBooks, lessons: d.lessons };
     if (d.id) res = Profiles.updateProfile(store, d.id, settings);
     else {
       res = Profiles.addProfile(store, { name: d.name, lang: d.lang });
@@ -1780,7 +1855,7 @@
       var p = Profiles.findProfile(store, tg.dataset.id);
       if (!p) return true;
       parentDraft = { id: p.id, name: p.name, lang: p.lang, theme: p.theme,
-        readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories, allBooks: p.allBooks };
+        readScale: p.readScale, readFont: p.readFont, sound: p.sound, timers: p.timers, stories: p.stories, allBooks: p.allBooks, lessons: p.lessons.slice() };
       renderProfileForm(); return true;
     }
     if (act === "parents-report") {
@@ -1812,6 +1887,13 @@
     }
     if (act === "voices-download") { if (!voiceDl) startVoicesDownload(tg.dataset.lang); return true; }
     if (act === "voices-cancel") { if (voiceDl) voiceDl.ctrl.abort(); return true; }
+    if (act === "lesson-toggle") {
+      if (!parentDraft) return true;
+      readDraftName();
+      var id = tg.dataset.lesson, at = parentDraft.lessons.indexOf(id), y = window.scrollY;
+      parentDraft.lessons = at >= 0 ? parentDraft.lessons.filter(function (x) { return x !== id; }) : Lessons.clean(parentDraft.lessons.concat(id));
+      renderProfileForm(); window.scrollTo(0, y); return true;
+    }
     if (act === "profile-cancel") { parentDraft = null; renderParentsHome(); return true; }
     if (act === "profile-save") { if (parentDraft) saveProfileDraft(); return true; }
     return false;
@@ -1910,6 +1992,12 @@
     var helps = Route.helpCounts(state.routeHelp);
     if (Route.HELPS.some(function (h) { return helps[h]; })) html += '<h3>' + t("helpAsk") + '</h3>' +
       Route.HELPS.map(function (h) { return readLine(t(HELP_KEYS[h]), helps[h]); }).join("");
+    var done = Array.isArray(state.lessonLog) ? state.lessonLog : [];
+    if (done.length) html += '<h3>' + t("lessonsLabel") + '</h3><p class="muted">' + t("lessonsHardNote") + '</p>' +
+      done.map(function (x) {
+        var l = Lessons.find(x.lesson);
+        return readLine(esc(x.date) + " · " + (l ? l.title : esc(x.lesson)), x.hard && x.hard.length ? x.hard.map(esc).join(", ") : "—");
+      }).join("");
     var blocks = ReadingLog.report(log, Calendar.weekStart);
     if (!blocks.length) return html + '<p class="muted">' + t("readingsNone") + '</p>';
     blocks.forEach(function (b) {
@@ -2239,7 +2327,7 @@
      ============================================================ */
   document.addEventListener("click", function (e) {
     if (Date.now() < ignoreTapsUntil) return;       // segundo toque de un doble toque, ya sobre otra pantalla
-    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-practice-story],[data-pset],[data-mascot-id],[data-book],[data-locked-book],[data-book-pick]");
+    var tg = e.target.closest("[data-profile],[data-world],[data-locked],[data-locked-story],[data-story],[data-mode],[data-act],[data-opt],[data-spot],[data-vocab],[data-lesson-start],[data-practice-story],[data-pset],[data-mascot-id],[data-book],[data-locked-book],[data-book-pick]");
     if (!tg) return;
 
     // Formulario de perfil (zona de padres)
@@ -2258,6 +2346,7 @@
       vocabSheet(decodeURIComponent(tg.dataset.vocab));
       return;
     }
+    if (tg.dataset.lessonStart) { startLesson(tg.dataset.lessonStart); return; }
     // Práctica en voz alta: tarjeta de historia
     if (tg.dataset.practiceStory) {
       if (tg.dataset.practiceLocked) { toast(t("practiceLocked"), "lock"); return; }
@@ -2363,6 +2452,9 @@
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
+      case "lessons": renderLessonList(); show("screen-world"); break;
+      case "lesson-next": case "lesson-parts": case "lesson-hear": case "lesson-read": case "lesson-hard": case "lesson-done":
+        lessonAction(tg.dataset.act); break;
       case "route": openRoute(); break;
       case "route-continue": continueRoute(); break;
       case "route-pause": keepPractice(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;

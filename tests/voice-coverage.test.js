@@ -10,7 +10,7 @@ test("cobertura: todo texto que speak() puede recibir tiene clip", function () {
   var file = path.join(__dirname, "..", "audio", "manifest.json");
   assert.ok(fs.existsSync(file), "Ejecuta: node tools/generar-voces.js");
   var manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-  var clips = Voice.clipsFor(loadContent(), Practice, require("../src/books.js"));
+  var clips = Voice.clipsFor(loadContent(), Practice, require("../src/books.js"), require("../src/lessons.js").LIST);
   var missing = clips.filter(function (c) {
     var m = manifest.clips[c.key];
     return !m || m.lang !== c.lang;

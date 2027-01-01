@@ -50,7 +50,7 @@ function shaOf(rel) {
 }
 
 function allClips(books) {
-  return Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books);
+  return Voice.clipsFor(require("../tests/helpers/load-content.js")(), require("../src/practice.js"), books, require("../src/lessons.js").LIST);
 }
 
 // Registro de lo narrado (tools/generar-narracion.js): { "<clave>": { sha, voice, style } }.

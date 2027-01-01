@@ -204,3 +204,16 @@ Ruta de tres pasos sobre una historia corta: repasar palabras, leerla entera y r
 | `routeHelp` | últimas 60 respuestas a «¿Qué te ayudó hoy?»: `date`, `choice` (`parts`, `listen`, `text`) |
 
 `choice` es lo que dijo quien lee, **no** una medida de qué apoyo funciona. El informe de lecturas muestra solo cuántas veces se eligió cada opción. Los eventos de frase y pregunta son los mismos que fuera de la ruta.
+
+## Minilecciones de decodificación (`product-hypothesis`)
+
+Nueve lecciones cortas en español (`src/lessons.js`), cada una con un patrón y su habilidad objetivo (`skill`): patrón, cinco palabras y una frase. Las activa el adulto en cada perfil; no se recomiendan solas ni usan el reconocedor.
+
+| Campo del perfil | Contenido |
+|---|---|
+| `lessons` | identificadores de las lecciones activadas |
+| `lessonLog` | últimas 60 lecciones terminadas: `date`, `lesson`, `hard` (palabras marcadas «Me costó») |
+
+`hard` es lo que eligió quien lee, **no** mide precisión ni dominio. Una lección que se deja a medias no se guarda.
+
+Apoyo: Verwimp et al. (2026) y Chan et al. (2023), como principio general (`docs/01`). Chan et al. encontraron respaldo para intervenciones de al menos 30 horas; estas lecciones suman una fracción muy pequeña y no cabe esperar ese efecto.

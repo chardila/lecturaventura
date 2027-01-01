@@ -4,6 +4,7 @@ var Profiles = (function () {
 
   // Otro nombre local: un `var Mascots` aquí taparía la global en el navegador.
   var Kit = typeof Mascots !== "undefined" ? Mascots : require("./mascots.js");
+  var Course = typeof Lessons !== "undefined" ? Lessons : require("./lessons.js");
 
   var STORE_VERSION = 2;
   var SAVE_KEY = "lecturaventura.save.v2";
@@ -13,7 +14,7 @@ var Profiles = (function () {
   var NAME_MAX = 20;
   var AVATARS = ["🦊", "🐙", "🐼", "🦁", "🐸", "🐵",
     "🦄", "🐢", "🐧", "🦉", "🐬", "🐝"];
-  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories", "mascot", "mascotChosen", "allBooks", "music"];
+  var SETTING_KEYS = ["name", "avatar", "lang", "theme", "readScale", "readFont", "sound", "timers", "stories", "mascot", "mascotChosen", "allBooks", "music", "lessons"];
   var LANGS = ["es", "en"];
   var CHOICES = {
     theme: ["light", "dark"],
@@ -73,6 +74,7 @@ var Profiles = (function () {
       stories: CHOICES.stories.indexOf(p.stories) >= 0 ? p.stories : "all",
       allBooks: p.allBooks === true,
       music: p.music !== false,           // música de fondo de los cuentos
+      lessons: Course.clean(p.lessons),   // minilecciones que activó el adulto
       game: Object.assign(defaultGame(), isObj(p.game) ? p.game : {}, { timersOff: true })
     };
   }
@@ -161,6 +163,8 @@ var Profiles = (function () {
     if (key === "name") { var n = cleanName(value); return n === null ? { ok: false, error: "name" } : { ok: true, value: n }; }
     if (key === "avatar") return AVATARS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "avatar" };
     if (key === "lang") return LANGS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "lang" };
+    if (key === "lessons") return Array.isArray(value) && value.every(function (id) { return Course.IDS.indexOf(id) >= 0; })
+      ? { ok: true, value: Course.clean(value) } : { ok: false, error: "value" };
     if (key === "mascot") return Kit.IDS.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
     if (key === "sound" || key === "timers" || key === "mascotChosen" || key === "allBooks" || key === "music") return typeof value === "boolean" ? { ok: true, value: value } : { ok: false, error: "value" };
     return CHOICES[key].indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false, error: "value" };
@@ -177,7 +181,7 @@ var Profiles = (function () {
     }
     var profile = {
       id: newId(store), name: checked.name, avatar: checked.avatar, lang: checked.lang, mascot: Kit.fromAvatar(checked.avatar), mascotChosen: false,
-      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false, music: true, game: defaultGame()
+      theme: "light", readScale: "normal", readFont: "standard", sound: true, timers: false, stories: "all", allBooks: false, music: true, lessons: [], game: defaultGame()
     };
     store.profiles.push(profile);
     return { ok: true, profile: profile };

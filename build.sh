@@ -45,6 +45,7 @@ OUT=index.html
   cat src/mascots.js
   cat src/books.js
   cat src/shelf.js
+  cat src/lessons.js
   cat src/profiles.js
   cat src/library.js
   cat src/tasks.js

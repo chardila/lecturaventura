@@ -24,7 +24,7 @@ var Voice = (function () {
     return hex;
   }
 
-  function clipsFor(content, practice, books) {
+  function clipsFor(content, practice, books, lessons) {
     var seen = {}, out = [];
     function add(lang, text) {
       if (typeof text !== "string") return;
@@ -62,6 +62,10 @@ var Voice = (function () {
       b.tasks.forEach(function (task) {
         if (task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
       });
+    });
+    (lessons || []).forEach(function (l) {               // minilecciones: cada palabra y la frase
+      l.words.forEach(function (w) { add("es", w); });
+      add("es", l.sentence);
     });
     out.sort(function (a, b) {
       if (a.lang !== b.lang) return a.lang < b.lang ? -1 : 1;

@@ -133,3 +133,37 @@ test("narrateBatch: un lote ya enviado se recoge sin volver a pagarlo", async fu
   });
   assert.deepEqual([r.done, sent], [2, [[p[1].key]]]);
 });
+
+var Practice = require("../src/practice.js");
+var Voice = require("../src/voice.js");
+var content = { worlds: [
+  { long: true, stories: [{ id: "larga", sections: [
+    { text: { es: "Nubi llegó hoy. ¡Plof!", en: "Puff came today. Plop!" }, easy: { es: "Nubi está aquí." } }] }] },
+  { stories: [{ id: "corta", sections: [{ text: { es: "El barco zarpa.", en: "The ship sails." } }] }] }
+] };
+
+test("storyClips: de las historias largas, secciones y frases en español y secciones en inglés", function () {
+  var c = N.storyClips(content, Practice, function (w) { return w.long; });
+  assert.deepEqual(c.map(function (p) { return [p.lang, p.voice, p.text]; }), [
+    ["es", "es-419-podcaster-13", "Nubi llegó hoy. ¡Plof!"],
+    ["es", "es-419-podcaster-13", "Nubi está aquí."],
+    ["es", "es-419-podcaster-13", "Nubi llegó hoy."],
+    ["en", "en-us-storyteller-1", "Puff came today. Plop!"]
+  ]);
+  assert.equal(c[0].key, Voice.key("es", "Nubi llegó hoy. ¡Plof!"));
+  assert.match(c[0].style, /storyteller/);
+  assert.match(c[2].style, /learning to read/);      // la frase suelta, más calmada
+  assert.match(c[3].style, /^Children's storyteller/);
+});
+
+test("un clip en inglés pide su voz, y cambiar de voz lo deja pendiente", function () {
+  var en = N.storyClips(content, Practice, function (w) { return w.long; })[3];
+  assert.deepEqual(N.requestBody(en).generation_config, { speech_config: [{ voice: "en-us-storyteller-1" }] });
+  assert.equal(N.batchBody([en]).batch.input_config.requests.requests[0].request.generationConfig
+    .speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "en-us-storyteller-1");
+  var record = {}; record[en.key] = N.entry(en, "s1");
+  assert.equal(record[en.key].voice, "en-us-storyteller-1");
+  assert.equal(N.pending([en], record, function () { return "s1"; }).length, 0);
+  record[en.key].voice = "otra";
+  assert.equal(N.pending([en], record, function () { return "s1"; }).length, 1);
+});

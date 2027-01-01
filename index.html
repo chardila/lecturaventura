@@ -597,6 +597,10 @@ section > h2.plate { margin-bottom: 14px; }
 .practice-sentence .pw.doubt, .practice-sentence button.pw.doubt, .practice-sentence button.pw.doubt:disabled { background: var(--c-doubt-bg); color: var(--c-doubt-ink); }
 .practice-msg { text-align: center; min-height: 3rem; font-size: 1.2rem; margin: 8px 0 14px; }
 .practice-big { font-size: 2.6rem; font-weight: 700; text-align: center; margin: 10px 0; }
+.key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 18px 0; }
+.key-card { border: 3px solid var(--c-line); border-radius: 18px; padding: 14px; }
+.key-card .practice-big { font-family: var(--font-read); }
+.key-example { font-family: var(--font-read); font-size: calc(1.2rem * var(--read-scale)); line-height: 1.5; margin: 12px 0 0; }
 .practice-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .practice-actions .btn.big { width: auto; min-width: 200px; }
 
@@ -791,6 +795,9 @@ const UI = {
     practicePauseSave: "Guardar y seguir después",
     practicePauseGo: "Seguir un rato más",
     practiceResume: "Seguir donde iba",
+    keysTitle: "Antes de leer: primero intenta leerlas tú",
+    keysHear: "Oír",
+    keysStart: "Empezar a leer",
     practiceReviewTitle: "Palabras para repasar",
     practiceReviewIntro: "En su frase, por partes y completa. Léela en voz alta.",
     practiceReviewRead: "La leí",
@@ -990,6 +997,9 @@ const UI = {
     withoutHelp: "no help",
     withHelp: "with help",
     secondTry: "On second try",
+    keysTitle: "Before reading: try reading these first",
+    keysHear: "Hear it",
+    keysStart: "Start reading",
     wordsSeen: "Saw the syllables",
     wordsHeard: "Heard it",
     newTexts: "In new texts",
@@ -8855,6 +8865,53 @@ var Review = (function () {
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Review;
+// Palabras clave que se ven antes de leer una historia (lógica y datos; sin DOM).
+// Las palabras y los ejemplos los revisa una persona antes de publicar.
+var Keywords = (function () {
+  "use strict";
+
+  // Otro nombre local: un `var Practice` aquí taparía la global en el navegador.
+  var P = typeof Practice !== "undefined" ? Practice : require("./practice.js");
+
+  // Solo la Isla del Tesoro, por ahora. Ninguna palabra debe resolver un ejercicio de su historia.
+  var LIST = {
+    "island-1": [
+      { word: "flecha", example: "La flecha muestra para dónde ir." },
+      { word: "roca", example: "Una roca es una piedra muy grande." },
+      { word: "cofre", example: "Guardo mis colores en un cofre." }
+    ],
+    "island-2": [
+      { word: "puerto", example: "En el puerto se amarran las lanchas." },
+      { word: "baúl", example: "La abuela guarda las cobijas en un baúl." },
+      { word: "niebla", example: "Con niebla casi no se ve lejos." }
+    ],
+    "island-3": [
+      { word: "arena", example: "En la playa hago torres de arena." },
+      { word: "mochila", example: "Llevo los cuadernos en la mochila." },
+      { word: "detector" }
+    ]
+  };
+
+  // Si después se pregunta qué significa la palabra, un ejemplo daría la respuesta: solo leerla y oírla.
+  function asked(story, word) {
+    return story.sections.some(function (sec) {
+      return (sec.tasks || []).some(function (t) {
+        return t.type === "vocab" && t.word && P.normalizeWords(t.word.es).indexOf(P.normalizeWords(word)[0]) >= 0;
+      });
+    });
+  }
+
+  function forStory(story, lang) {
+    if (lang !== "es" || !Object.prototype.hasOwnProperty.call(LIST, story.id)) return [];
+    return LIST[story.id].map(function (k) {
+      return k.example && !asked(story, k.word) ? { word: k.word, example: k.example } : { word: k.word };
+    });
+  }
+
+  return { LIST: LIST, forStory: forStory };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = Keywords;
 // Registro de eventos de lectura (sin DOM; se prueba en Node). Ver docs/09-events-and-metrics.md.
 var ReadingLog = (function () {
   "use strict";
@@ -9049,6 +9106,14 @@ var ReadingLog = (function () {
     return true;
   }
 
+  // La historia se leyó después de ver sus palabras clave.
+  function markPre(game, id) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s) return false;
+    s.pre = true;
+    return true;
+  }
+
   function finish(game, id) {
     var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
     if (!s) return false;
@@ -9132,7 +9197,7 @@ var ReadingLog = (function () {
 
   return {
     summary: summary, report: report,
-    newId: newId, open: open, record: record, second: second, finish: finish,
+    newId: newId, open: open, record: record, second: second, markPre: markPre, finish: finish,
     newTrack: newTrack, mark: mark, askWord: askWord, seeSyllables: seeSyllables, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,
@@ -9648,9 +9713,41 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     session.sectionEasy = false;
     session.startedAt = Date.now();
     if (info.story.book) ignoreTapsUntil = Date.now() + 400;    // «Siguiente» queda bajo el dedo
-    if (hasClock()) startTimer();
-    renderSection();
     show("screen-session");
+    showKeywords(function () {
+      if (hasClock()) startTimer();
+      renderSection();
+    });
+  }
+
+  /* ---------- Palabras clave antes de leer ---------- */
+  // Muestra las palabras de la historia, si tiene, y después sigue; si no, sigue ya.
+  function showKeywords(begin) {
+    var list = Keywords.forStory(session.story, state.lang || "es");
+    if (!list.length) { begin(); return; }
+    preloadVoice();
+    session.keys = list;
+    session.begin = begin;
+    var cards = list.map(function (k, i) {
+      return '<div class="key-card"><div class="practice-big">' + esc(Practice.syllabify(k.word).join(" · ")) + '</div>' +
+        '<button class="btn ghost" data-act="keys-hear" data-i="' + i + '">' + Icons.svg("speaker") + ' ' + t("keysHear") + '</button>' +
+        (k.example ? '<p class="key-example">' + esc(k.example) + '</p>' : '') + '</div>';
+    }).join("");
+    paintSession('<div class="sec-head"><button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>' +
+      '<div class="read-card" style="text-align:center"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) + '</p>' +
+      '<h2>' + t("keysTitle") + '</h2><div class="key-grid">' + cards + '</div>' +
+      '<div class="practice-actions"><button class="btn primary big" data-act="keys-start">' + t("keysStart") + ' →</button></div></div>', false);
+    ignoreTapsUntil = Date.now() + 400;
+  }
+  function startFromKeywords() {
+    if (!session || !session.begin) return;
+    var begin = session.begin;
+    session.begin = null; session.keys = null;
+    stopSpeech();
+    if (ReadingLog.markPre(state, session.logId)) save();
+    session.startedAt = Date.now();               // el tiempo cuenta desde que se empieza a leer
+    ignoreTapsUntil = Date.now() + 400;
+    begin();
   }
 
   function timerHtml() {                    // en la práctica en voz alta no hay cronómetro visible
@@ -10208,7 +10305,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
     show("screen-session");
-    renderPracticeSentence();             // al retomar puede llevar directo al resultado
+    if (resume) renderPracticeSentence(); // al retomar puede llevar directo al resultado
+    else showKeywords(renderPracticeSentence);
   }
 
   function practiceHead() {
@@ -11419,6 +11517,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
+      case "keys-start": startFromKeywords(); break;
+      case "keys-hear": if (session && session.keys) hearAloud(session.keys[+tg.dataset.i].word); break;
       case "peek-text": peekText(); break;
       case "review-read": reviewAnswer(true); break;
       case "review-later": reviewAnswer(false); break;

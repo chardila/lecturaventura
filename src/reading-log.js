@@ -192,6 +192,14 @@ var ReadingLog = (function () {
     return true;
   }
 
+  // La historia se leyó después de ver sus palabras clave.
+  function markPre(game, id) {
+    var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
+    if (!s) return false;
+    s.pre = true;
+    return true;
+  }
+
   function finish(game, id) {
     var log = id ? ensureLog(game) : null, s = log && findSession(log, id);
     if (!s) return false;
@@ -275,7 +283,7 @@ var ReadingLog = (function () {
 
   return {
     summary: summary, report: report,
-    newId: newId, open: open, record: record, second: second, finish: finish,
+    newId: newId, open: open, record: record, second: second, markPre: markPre, finish: finish,
     newTrack: newTrack, mark: mark, askWord: askWord, seeSyllables: seeSyllables, sentenceUnit: sentenceUnit, questionUnit: questionUnit,
     skillOf: skillOf, metrics: metrics,
     MAX_UNITS: MAX_UNITS, prune: prune, setVoid: setVoid, setRating: setRating,

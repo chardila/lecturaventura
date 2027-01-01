@@ -320,3 +320,10 @@ test("un registro sin segundos intentos se lee igual", function () {
   assert.deepEqual(m.second, { ok: 0, n: 0 });
   assert.deepEqual(m.questions.comprehension.alone, { ok: 0, n: 1 });
 });
+
+test("markPre: anota que se leyó tras ver las palabras clave, sin tocar lo demás", function () {
+  var game = {}, id = Log.open(game, { id: "s9", story: "a", lang: "es", mode: "silent", day: "2026-1-5", asr: false });
+  assert.equal(Log.markPre(game, id), true);
+  assert.equal(game.log.sessions[0].pre, true);
+  assert.equal(Log.markPre(game, "otra"), false);
+});

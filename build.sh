@@ -51,6 +51,7 @@ OUT=index.html
   cat src/voice.js
   cat src/calendar.js
   cat src/review.js
+  cat src/keywords.js
   cat src/reading-log.js
   cat src/icons.js
   cat src/trail.js

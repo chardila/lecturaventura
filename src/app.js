@@ -413,9 +413,41 @@
     session.sectionEasy = false;
     session.startedAt = Date.now();
     if (info.story.book) ignoreTapsUntil = Date.now() + 400;    // «Siguiente» queda bajo el dedo
-    if (hasClock()) startTimer();
-    renderSection();
     show("screen-session");
+    showKeywords(function () {
+      if (hasClock()) startTimer();
+      renderSection();
+    });
+  }
+
+  /* ---------- Palabras clave antes de leer ---------- */
+  // Muestra las palabras de la historia, si tiene, y después sigue; si no, sigue ya.
+  function showKeywords(begin) {
+    var list = Keywords.forStory(session.story, state.lang || "es");
+    if (!list.length) { begin(); return; }
+    preloadVoice();
+    session.keys = list;
+    session.begin = begin;
+    var cards = list.map(function (k, i) {
+      return '<div class="key-card"><div class="practice-big">' + esc(Practice.syllabify(k.word).join(" · ")) + '</div>' +
+        '<button class="btn ghost" data-act="keys-hear" data-i="' + i + '">' + Icons.svg("speaker") + ' ' + t("keysHear") + '</button>' +
+        (k.example ? '<p class="key-example">' + esc(k.example) + '</p>' : '') + '</div>';
+    }).join("");
+    paintSession('<div class="sec-head"><button class="icon-btn" data-act="quit" aria-label="' + t("close") + '">' + Icons.svg("close") + '</button></div>' +
+      '<div class="read-card" style="text-align:center"><p class="eyebrow">' + session.world.emoji + ' ' + loc(session.story.title) + '</p>' +
+      '<h2>' + t("keysTitle") + '</h2><div class="key-grid">' + cards + '</div>' +
+      '<div class="practice-actions"><button class="btn primary big" data-act="keys-start">' + t("keysStart") + ' →</button></div></div>', false);
+    ignoreTapsUntil = Date.now() + 400;
+  }
+  function startFromKeywords() {
+    if (!session || !session.begin) return;
+    var begin = session.begin;
+    session.begin = null; session.keys = null;
+    stopSpeech();
+    if (ReadingLog.markPre(state, session.logId)) save();
+    session.startedAt = Date.now();               // el tiempo cuenta desde que se empieza a leer
+    ignoreTapsUntil = Date.now() + 400;
+    begin();
   }
 
   function timerHtml() {                    // en la práctica en voz alta no hay cronómetro visible
@@ -973,7 +1005,8 @@
     session.track = (resume && resume.track) || ReadingLog.newTrack();
     loadSents();
     show("screen-session");
-    renderPracticeSentence();             // al retomar puede llevar directo al resultado
+    if (resume) renderPracticeSentence(); // al retomar puede llevar directo al resultado
+    else showKeywords(renderPracticeSentence);
   }
 
   function practiceHead() {
@@ -2184,6 +2217,8 @@
       case "practice-review": startReview(); break;
       case "review-hear": if (reviewState) hearAloud(reviewState.words[reviewState.i]); break;
       case "review-next": reviewNext(); break;
+      case "keys-start": startFromKeywords(); break;
+      case "keys-hear": if (session && session.keys) hearAloud(session.keys[+tg.dataset.i].word); break;
       case "peek-text": peekText(); break;
       case "review-read": reviewAnswer(true); break;
       case "review-later": reviewAnswer(false); break;

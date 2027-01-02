@@ -1,6 +1,6 @@
 # 08 — Roadmap
 
-**Estado:** propuesta para revisión · **Fecha:** 22 de diciembre de 2026 · **Base:** `docs/07-current-state-audit.md` (los códigos R, V, D y A vienen de allí).
+**Estado:** propuesta para revisión · **Fecha:** 22 de diciembre de 2026, actualizado el 1 de enero de 2027 · **Base:** `docs/07-current-state-audit.md` (los códigos R, V, D y A vienen de allí).
 
 Si las prioridades de `BACKLOG.md` difieren, se propone que mande este documento. Las referencias de `docs/01` y `docs/06` **no se han verificado** contra las fuentes; las etiquetas de abajo dependen de ellas.
 
@@ -63,11 +63,14 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Palabras clave antes de leer, solo en la Isla del Tesoro (`hipótesis`, sin evaluar; principio general en `docs/01`) | PR #47 |
 | «Lectura de hoy»: repasar, leer y responder, con una pregunta de autorregulación (`hipótesis`, sin evaluar) | PR #48 |
 | Minilecciones de decodificación, activadas por el adulto (`hipótesis`, sin evaluar) | PR #49 |
+| Historias largas con voz expresiva (secciones y frases) | PR #50 |
+| Sendero con voz expresiva (secciones y frases) | PR #51 |
+| Inglés de los 22 cuentos con voz expresiva | PR #52 |
 | Botón «Oír» en preguntas de comprensión y vocabulario (`decisión de diseño`) | PR #53 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 
-Nada de lo anterior se ha probado todavía en la tableta.
+En la tableta solo se han probado los cuentos con voz expresiva y música (PR #43 y #44). El resto, incluido todo lo posterior al PR #44, sigue sin probar (`docs/11-prueba-en-tableta.md`).
 
 ## Fase 0 — Red de seguridad
 
@@ -166,6 +169,7 @@ Sin umbrales fijos como verdad: los que se propongan serán hipótesis configura
 |---|---|---|
 | Sin reconocimiento, ¿la confirmación del adulto debe desbloquear historias? | práctica | Sí, sin contarlo en métricas, si se usa un dispositivo sin reconocimiento |
 | Términos de los audios de `edge-tts`: ¿se mantienen o se cambia de proveedor? | publicación | Mantenerlos para uso familiar; decidir antes de promocionar la app |
+| Términos de la API de Gemini (excluyen apps dirigidas a menores): ¿se mantienen sus audios? | publicación | Igual que el anterior |
 
 Resuelta (2026-12-23): estrellas, monedas, rachas y sorpresas (R-12) se quitan; los mundos se abren por historias terminadas.
 
@@ -177,6 +181,6 @@ Diagnóstico, comparación entre perfiles, generación de historias con IA sin r
 
 ## Siguiente paso propuesto
 
-Probar en la Fire HD 10 Kids lo publicado (entregas 1 y 2 de `docs/superpowers/specs/2026-12-22-practica-sin-bloqueos-design.md`): que no se cierre ni vaya lenta, y cuántas lecturas correctas marca como dudosas. Según eso, fase 3 o el resto de la fase 4.
+Probar en la Fire HD 10 Kids lo publicado, con la hoja de `docs/11-prueba-en-tableta.md`, durante unos días y sin añadir funciones. Según el resultado: fase 3 (reconocimiento) o el resto de la fase 4 (4.0 a 4.3 y 4.6, que necesitan aprobación).
 
 **Cambio de dispositivo (2026-12-22):** el dispositivo objetivo es la Fire, no el iPad. Silk no reconoce voz, así que se usa Vosk dentro de la página (`docs/10-adr-reconocimiento.md`).

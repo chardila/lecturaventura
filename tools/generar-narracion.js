@@ -1,7 +1,7 @@
 // Narra con Gemini y reemplaza audio/<idioma>/<clave>.mp3: las páginas en español de los cuentos,
 // o las historias largas (--long) y las del sendero (--path): secciones en español e inglés y frases en español.
-// Las palabras sueltas se quedan con edge-tts.
-// Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path) [--dry-run] [--batch]
+// o (--books-en) las páginas en inglés de los cuentos. Las palabras sueltas se quedan con edge-tts.
+// Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path | --books-en) [--dry-run] [--batch]
 // --batch usa la API de lotes: tiene un límite aparte del de peticiones por día y cuesta la mitad.
 // La clave se lee de ~/.config/gemini-tts.key y nunca se imprime.
 var fs = require("fs");
@@ -71,6 +71,20 @@ function storyClips(content, practice, pick) {
     });
   });
   return sections.concat(sentences, english);
+}
+
+// Las páginas en inglés de los cuentos, con la indicación general (no hay notas por página).
+function englishClips(books) {
+  var seen = {}, out = [];
+  books.forEach(function (b) {
+    b.pages.forEach(function (p, i) {
+      var t = Voice.normalize(p.en || ""), key = Voice.key("en", t);
+      if (t.split(" ").length < 2 || seen[key]) return;
+      seen[key] = true;
+      out.push({ key: key, lang: "en", voice: EN_VOICE, bookId: b.id, page: i + 1, text: t, style: BASE_EN });
+    });
+  });
+  return out;
 }
 
 function styleHash(style) { return crypto.createHash("sha1").update(style).digest("hex").slice(0, 8); }
@@ -247,17 +261,19 @@ async function main(argv) {
   var books = require("../src/books.js"), estilos = require("./narracion-estilos.js");
   var all = argv.indexOf("--all") !== -1, dry = argv.indexOf("--dry-run") !== -1;
   var ids = [], unwritten = 0;
-  var long = argv.indexOf("--long") !== -1, trail = argv.indexOf("--path") !== -1;
+  var long = argv.indexOf("--long") !== -1, trail = argv.indexOf("--path") !== -1,
+    english = argv.indexOf("--books-en") !== -1;
   argv.forEach(function (a, i) { if (a === "--book" && argv[i + 1]) ids.push(argv[i + 1]); });
   if (all) books.forEach(function (b) {
     if (estilos[b.id]) ids.push(b.id); else unwritten += b.pages.length;
   });
-  if (!all && !long && !trail && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path) [--dry-run] [--batch]");
+  if (!all && !long && !trail && !english && !ids.length) throw new Error("Uso: node tools/generar-narracion.js (--book <id>... | --all | --long | --path | --books-en) [--dry-run] [--batch]");
 
   var record = readRecord();
   var clips = pageClips(books, estilos, ids);
   if (long || trail) clips = clips.concat(storyClips(require("../tests/helpers/load-content.js")(), require("../src/practice.js"),
     function (w) { return w.long ? long : trail; }));
+  if (english) clips = clips.concat(englishClips(books));
   var todo = pending(clips, record, G.shaOf);
   console.log("Pendientes: " + (todo.length + unwritten) + (unwritten ? " (" + unwritten + " aún sin notas)" : ""));
   if (dry) return;
@@ -285,7 +301,7 @@ async function main(argv) {
   if (out.failed || out.stopped) process.exitCode = 1;
 }
 
-module.exports = { storyClips: storyClips, pageClips: pageClips, pending: pending, entry: entry, requestBody: requestBody,
+module.exports = { englishClips: englishClips, storyClips: storyClips, pageClips: pageClips, pending: pending, entry: entry, requestBody: requestBody,
   audioFrom: audioFrom, suspicious: suspicious, gain: gain, narrate: narrate, batchBody: batchBody, narrateBatch: narrateBatch };
 
 if (require.main === module) {

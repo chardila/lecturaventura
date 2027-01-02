@@ -217,3 +217,10 @@ Nueve lecciones cortas en español (`src/lessons.js`), cada una con un patrón y
 `hard` es lo que eligió quien lee, **no** mide precisión ni dominio. Una lección que se deja a medias no se guarda.
 
 Apoyo: Verwimp et al. (2026) y Chan et al. (2023), como principio general (`docs/01`). Chan et al. encontraron respaldo para intervenciones de al menos 30 horas; estas lecciones suman una fracción muy pequeña y no cabe esperar ese efecto.
+
+## Oír las preguntas (`design-choice`)
+
+Las preguntas de comprensión y vocabulario tienen un botón «Oír», que lee la pregunta y las opciones en el orden en que se ven. No está en ortografía ni en «palabra e imagen», porque oírlas resolvería la tarea.
+
+Usarlo antes del primer intento añade `ask` a los apoyos (`sup`) de la unidad `q`, que así cuenta como respuesta **con ayuda**. Es un apoyo de accesibilidad; no se afirma que mejore la lectura.
+

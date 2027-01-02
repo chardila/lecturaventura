@@ -24,6 +24,9 @@ var Voice = (function () {
     return hex;
   }
 
+  // Lo que se dice de una pregunta u opción: sin los dibujos.
+  function speakable(text) { return normalize(String(text).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")); }
+
   function clipsFor(content, practice, books, lessons) {
     var seen = {}, out = [];
     function add(lang, text) {
@@ -35,6 +38,15 @@ var Voice = (function () {
       seen[lang + "|" + k] = true;
       out.push({ key: k, lang: lang, text: t });
     }
+    var audible = (typeof Tasks !== "undefined" ? Tasks : require("./tasks.js")).audible;
+    function addQuestion(task) {                         // botón «Oír» de las preguntas
+      if (!task || !audible(task.type)) return;
+      ["es", "en"].forEach(function (l) {
+        [(task.q || {})[l]].concat((task.options || {})[l] || []).forEach(function (text) {
+          if (typeof text === "string") add(l, speakable(text));
+        });
+      });
+    }
     content.worlds.forEach(function (w) {
       w.stories.forEach(function (s) {
         s.sections.forEach(function (sec) {
@@ -43,6 +55,7 @@ var Voice = (function () {
           add("es", easy.es);
           add("en", text.en);
           add("en", easy.en);
+          (sec.tasks || []).forEach(addQuestion);
           (sec.tasks || []).forEach(function (task) {          // "Leer en voz alta" del vocabulario
             if (task && task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
           });
@@ -59,6 +72,7 @@ var Voice = (function () {
     });
     (books || []).forEach(function (b) {                 // cuentos: solo la página entera y el vocabulario
       b.pages.forEach(function (p) { add("es", p.es); add("en", p.en); });
+      b.tasks.forEach(addQuestion);
       b.tasks.forEach(function (task) {
         if (task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
       });
@@ -106,7 +120,7 @@ var Voice = (function () {
     return out;
   }
 
-  return { pendingFor: pendingFor, normalize: normalize, key: key, clipsFor: clipsFor, clipUrl: clipUrl, resolve: resolve };
+  return { pendingFor: pendingFor, normalize: normalize, key: key, clipsFor: clipsFor, speakable: speakable, clipUrl: clipUrl, resolve: resolve };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Voice;

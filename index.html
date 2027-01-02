@@ -491,6 +491,8 @@ section > h2.plate { margin-bottom: 14px; }
 .route-steps li.done { background: var(--c-ok-bg); color: var(--c-ok-ink); }
 .lesson-body > .route-steps { margin: 10px 12px 0; }
 .route-help { margin: 18px 0; }
+.ask-hear { margin-bottom: 10px; }
+h2.reading, .mc.reading { outline: 4px solid var(--c-lit-bg); outline-offset: 2px; border-radius: 10px; }
 .lesson-pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; font-family: var(--font-read); }
 .lesson-pattern b { background: var(--c-lit-bg); color: var(--c-lit-ink); border-radius: 6px; }
 .lesson-toggles { flex-wrap: wrap; }
@@ -8736,7 +8738,10 @@ var Tasks = (function () {
     return text;
   }
 
-  return { shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
+  // Preguntas que se pueden oír: oírlas no resuelve la tarea (en ortografía y palabra-imagen, sí).
+  function audible(type) { return ["quiz", "predict", "retell", "detector", "vocab"].indexOf(type) >= 0; }
+
+  return { audible: audible, shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;
@@ -8766,6 +8771,9 @@ var Voice = (function () {
     return hex;
   }
 
+  // Lo que se dice de una pregunta u opción: sin los dibujos.
+  function speakable(text) { return normalize(String(text).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")); }
+
   function clipsFor(content, practice, books, lessons) {
     var seen = {}, out = [];
     function add(lang, text) {
@@ -8777,6 +8785,15 @@ var Voice = (function () {
       seen[lang + "|" + k] = true;
       out.push({ key: k, lang: lang, text: t });
     }
+    var audible = (typeof Tasks !== "undefined" ? Tasks : require("./tasks.js")).audible;
+    function addQuestion(task) {                         // botón «Oír» de las preguntas
+      if (!task || !audible(task.type)) return;
+      ["es", "en"].forEach(function (l) {
+        [(task.q || {})[l]].concat((task.options || {})[l] || []).forEach(function (text) {
+          if (typeof text === "string") add(l, speakable(text));
+        });
+      });
+    }
     content.worlds.forEach(function (w) {
       w.stories.forEach(function (s) {
         s.sections.forEach(function (sec) {
@@ -8785,6 +8802,7 @@ var Voice = (function () {
           add("es", easy.es);
           add("en", text.en);
           add("en", easy.en);
+          (sec.tasks || []).forEach(addQuestion);
           (sec.tasks || []).forEach(function (task) {          // "Leer en voz alta" del vocabulario
             if (task && task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
           });
@@ -8801,6 +8819,7 @@ var Voice = (function () {
     });
     (books || []).forEach(function (b) {                 // cuentos: solo la página entera y el vocabulario
       b.pages.forEach(function (p) { add("es", p.es); add("en", p.en); });
+      b.tasks.forEach(addQuestion);
       b.tasks.forEach(function (task) {
         if (task.type === "vocab" && task.word) { add("es", task.word.es); add("en", task.word.en); }
       });
@@ -8848,7 +8867,7 @@ var Voice = (function () {
     return out;
   }
 
-  return { pendingFor: pendingFor, normalize: normalize, key: key, clipsFor: clipsFor, clipUrl: clipUrl, resolve: resolve };
+  return { pendingFor: pendingFor, normalize: normalize, key: key, clipsFor: clipsFor, speakable: speakable, clipUrl: clipUrl, resolve: resolve };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Voice;
@@ -9137,7 +9156,7 @@ var ReadingLog = (function () {
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
   var UNITS = {
     s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "said", "ms"], sup: ["audio", "model", "syl"] },
-    q: { fields: ["sec", "i", "h", "type", "level", "ok", "ok2"], sup: ["text", "hint", "easy"] },
+    q: { fields: ["sec", "i", "h", "type", "level", "ok", "ok2"], sup: ["text", "hint", "easy", "ask"] },
     r: { fields: ["sec"], sup: ["audio", "easy"] }
   };
   var LEVELS = ["literal", "inferential"];
@@ -10047,7 +10066,30 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       '<div class="story-text">' + text + '</div></details>';
   }
 
+  function askButtonHtml(task) {
+    return Tasks.audible(task.type) ? '<button class="btn ghost ask-hear" data-act="ask-hear" aria-pressed="false">' +
+      Icons.svg("speaker") + ' ' + t("keysHear") + '</button>' : "";
+  }
+  // La pregunta y sus opciones, en el orden en que se ven. Cuenta como ayuda si aún no se respondió.
+  function askHear() {
+    if (askOn) { stopSpeech(); return; }
+    var items = [$("#screen-session .lesson h2")].concat([].slice.call(document.querySelectorAll("#screen-session .mc")));
+    if (!items[0]) return;
+    cancelListening();
+    if (!session.taskClosed) { ReadingLog.mark(session.track, "ask"); keepPractice(); }
+    (function next(i) {
+      if (i >= items.length) { clearAsk(); return; }
+      var label = items[i].querySelector("span:last-child") || items[i];
+      speak(Voice.speakable(label.textContent), function () { next(i + 1); });
+      askOn = true;                                // speak() empieza deteniendo lo anterior
+      items[i].classList.add("reading");
+      $('#screen-session [data-act="ask-hear"]').setAttribute("aria-pressed", "true");
+      if (i) revealOption(items[i]);
+    })(0);
+  }
+
   function renderTask() {
+    stopSpeech();
     session.taskClosed = false;
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
@@ -10062,7 +10104,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
     var body = '<p class="eyebrow">' + taskBadge(task.type) + '</p>' +
-      textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
+      textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>' + askButtonHtml(task);
     if (task.hint) body += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
@@ -10101,7 +10143,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   function renderDetector(task, tasks) {
     var total = session.story.sections.length;
     var body = '<p class="eyebrow">' + taskBadge("detector") + '</p>' +
-      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
+      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2>' + askButtonHtml(task) + '<p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
     body += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
@@ -10111,6 +10153,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
   function detectorTap(i) {
+    stopSpeech();
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
     var btns = document.querySelectorAll(".mc[data-spot]");
@@ -10191,6 +10234,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     if (sc) sc.scrollTop = 0;
   }
   function answer(optIndex) {
+    stopSpeech();
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
     var view = taskViewFor(task);
@@ -11624,7 +11668,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var exact = voices.filter(function (v) { return v.lang.replace("_", "-").toLowerCase() === langTag.toLowerCase(); })[0];
     return exact || voices.filter(function (v) { return v.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
   }
-  function speakFallback(text) {
+  function speakFallback(text, done) {
     if (!("speechSynthesis" in window)) { toast(t("noVoice"), "speaker"); return; }
     window.speechSynthesis.cancel();
     var tag = state.lang === "en" ? "en-GB" : "es-CO";
@@ -11632,6 +11676,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
     var voice = pickVoice(tag);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = tag;
     u.rate = 0.9;
+    if (done) u.onend = done;
     // Sin voces instaladas o fallo del motor: avisar en vez de quedarse en silencio
     u.onerror = function (e) { if (e.error !== "canceled" && e.error !== "interrupted") toast(t("noVoice"), "speaker"); };
     window.speechSynthesis.speak(u);
@@ -11664,8 +11709,17 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
   }
   armUnlock(voiceEl);
   armUnlock(musicEl);
+  var askOn = false;
+  function clearAsk() {
+    askOn = false;
+    [].forEach.call(document.querySelectorAll("#screen-session .reading"), function (e) { e.classList.remove("reading"); });
+    var b = $('#screen-session [data-act="ask-hear"]');
+    if (b) b.setAttribute("aria-pressed", "false");
+  }
   function stopSpeech() {
     speakId++;
+    clearAsk();
+    voiceEl.onended = null;
     try { voiceEl.pause(); } catch (e) {}
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
@@ -11723,10 +11777,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       });
     });
   }
-  function speak(text) {
+  // `done` se llama cuando termina de sonar, salvo que algo lo haya detenido antes.
+  function speak(text, done) {
     stopSpeech();
     var id = speakId;
-    function fallback() { if (id === speakId) speakFallback(text); }
+    function ended() { if (id === speakId && done) done(); }
+    function fallback() { if (id === speakId) speakFallback(text, done && ended); }
     loadManifest().then(function (manifest) {
       var url = manifest ? Voice.resolve(manifest, state.lang === "en" ? "en" : "es", text) : null;
       if (!url) throw new Error("sin clip");
@@ -11736,6 +11792,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       var old = voiceBlobUrl;
       voiceBlobUrl = src.indexOf("blob:") === 0 ? src : null;
       voiceEl.src = src;
+      voiceEl.onended = done ? ended : null;
       if (old) URL.revokeObjectURL(old);
       var p = voiceEl.play();
       if (p && p.catch) p.catch(fallback);
@@ -11926,6 +11983,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = Trail;
       case "keys-start": startFromKeywords(); break;
       case "keys-hear": if (session && session.keys) hearAloud(session.keys[+tg.dataset.i].word); break;
       case "peek-text": peekText(); break;
+      case "ask-hear": askHear(); break;
       case "review-read": reviewAnswer(true); break;
       case "review-later": reviewAnswer(false); break;
       case "quit": keepPractice(); stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;

@@ -42,7 +42,10 @@ var Tasks = (function () {
     return text;
   }
 
-  return { shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
+  // Preguntas que se pueden oír: oírlas no resuelve la tarea (en ortografía y palabra-imagen, sí).
+  function audible(type) { return ["quiz", "predict", "retell", "detector", "vocab"].indexOf(type) >= 0; }
+
+  return { audible: audible, shuffleOptions: shuffleOptions, markVocab: markVocab, optionMarks: optionMarks };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Tasks;

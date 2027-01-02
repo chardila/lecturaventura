@@ -63,6 +63,7 @@ Cada entrega es un cambio pequeño, con pruebas y su propio PR. Las marcadas con
 | Palabras clave antes de leer, solo en la Isla del Tesoro (`hipótesis`, sin evaluar; principio general en `docs/01`) | PR #47 |
 | «Lectura de hoy»: repasar, leer y responder, con una pregunta de autorregulación (`hipótesis`, sin evaluar) | PR #48 |
 | Minilecciones de decodificación, activadas por el adulto (`hipótesis`, sin evaluar) | PR #49 |
+| Botón «Oír» en preguntas de comprensión y vocabulario (`decisión de diseño`) | PR #53 |
 
 Decisiones tomadas: reiniciar el contador de aciertos (se aparta el anterior), apagar el cronómetro también en los perfiles existentes, permitir volver al texto (salvo en ortografía), que texto fácil y pista se pidan, quitar las palabras por minuto de las pantallas y exportar los perfiles sin cifrar, con aviso.
 

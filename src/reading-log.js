@@ -59,7 +59,7 @@ var ReadingLog = (function () {
   // Lista cerrada de campos: lo que no está aquí (transcripciones, horas…) no se guarda.
   var UNITS = {
     s: { fields: ["sec", "i", "h", "w", "n", "out", "src", "miss", "said", "ms"], sup: ["audio", "model", "syl"] },
-    q: { fields: ["sec", "i", "h", "type", "level", "ok", "ok2"], sup: ["text", "hint", "easy"] },
+    q: { fields: ["sec", "i", "h", "type", "level", "ok", "ok2"], sup: ["text", "hint", "easy", "ask"] },
     r: { fields: ["sec"], sup: ["audio", "easy"] }
   };
   var LEVELS = ["literal", "inferential"];

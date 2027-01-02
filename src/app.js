@@ -583,7 +583,30 @@
       '<div class="story-text">' + text + '</div></details>';
   }
 
+  function askButtonHtml(task) {
+    return Tasks.audible(task.type) ? '<button class="btn ghost ask-hear" data-act="ask-hear" aria-pressed="false">' +
+      Icons.svg("speaker") + ' ' + t("keysHear") + '</button>' : "";
+  }
+  // La pregunta y sus opciones, en el orden en que se ven. Cuenta como ayuda si aún no se respondió.
+  function askHear() {
+    if (askOn) { stopSpeech(); return; }
+    var items = [$("#screen-session .lesson h2")].concat([].slice.call(document.querySelectorAll("#screen-session .mc")));
+    if (!items[0]) return;
+    cancelListening();
+    if (!session.taskClosed) { ReadingLog.mark(session.track, "ask"); keepPractice(); }
+    (function next(i) {
+      if (i >= items.length) { clearAsk(); return; }
+      var label = items[i].querySelector("span:last-child") || items[i];
+      speak(Voice.speakable(label.textContent), function () { next(i + 1); });
+      askOn = true;                                // speak() empieza deteniendo lo anterior
+      items[i].classList.add("reading");
+      $('#screen-session [data-act="ask-hear"]').setAttribute("aria-pressed", "true");
+      if (i) revealOption(items[i]);
+    })(0);
+  }
+
   function renderTask() {
+    stopSpeech();
     session.taskClosed = false;
     var sec = session.story.sections[session.si];
     var tasks = sec.tasks || [];
@@ -598,7 +621,7 @@
     var intro = task.type === "predict" ? ('<p class="muted">' + t("predictIntro") + '</p>') : "";
 
     var body = '<p class="eyebrow">' + taskBadge(task.type) + '</p>' +
-      textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>';
+      textPeekHtml(sec, task) + intro + '<h2>' + loc(task.q) + '</h2>' + askButtonHtml(task);
     if (task.hint) body += '<details class="text-peek" data-sup="hint"><summary>' + Icons.svg("bulb") + ' ' + t("hint") + '</summary><p class="muted">' + loc(task.hint) + '</p></details>';
 
     var view = taskViewFor(task);
@@ -637,7 +660,7 @@
   function renderDetector(task, tasks) {
     var total = session.story.sections.length;
     var body = '<p class="eyebrow">' + taskBadge("detector") + '</p>' +
-      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2><p class="muted">' + t("detectorSweep") + '</p>';
+      textPeekHtml(session.story.sections[session.si], task) + '<h2>' + loc(task.q) + '</h2>' + askButtonHtml(task) + '<p class="muted">' + t("detectorSweep") + '</p>';
     var opts = loc(task.options);
     body += '<div class="mc-list detector">';
     opts.forEach(function (o, i) {
@@ -647,6 +670,7 @@
     paintQuestion((session.si + (session.ti + 1) / (tasks.length + 1)) / total * 100, body);
   }
   function detectorTap(i) {
+    stopSpeech();
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
     var btns = document.querySelectorAll(".mc[data-spot]");
@@ -727,6 +751,7 @@
     if (sc) sc.scrollTop = 0;
   }
   function answer(optIndex) {
+    stopSpeech();
     var sec = session.story.sections[session.si];
     var task = sec.tasks[session.ti];
     var view = taskViewFor(task);
@@ -2160,7 +2185,7 @@
     var exact = voices.filter(function (v) { return v.lang.replace("_", "-").toLowerCase() === langTag.toLowerCase(); })[0];
     return exact || voices.filter(function (v) { return v.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
   }
-  function speakFallback(text) {
+  function speakFallback(text, done) {
     if (!("speechSynthesis" in window)) { toast(t("noVoice"), "speaker"); return; }
     window.speechSynthesis.cancel();
     var tag = state.lang === "en" ? "en-GB" : "es-CO";
@@ -2168,6 +2193,7 @@
     var voice = pickVoice(tag);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = tag;
     u.rate = 0.9;
+    if (done) u.onend = done;
     // Sin voces instaladas o fallo del motor: avisar en vez de quedarse en silencio
     u.onerror = function (e) { if (e.error !== "canceled" && e.error !== "interrupted") toast(t("noVoice"), "speaker"); };
     window.speechSynthesis.speak(u);
@@ -2200,8 +2226,17 @@
   }
   armUnlock(voiceEl);
   armUnlock(musicEl);
+  var askOn = false;
+  function clearAsk() {
+    askOn = false;
+    [].forEach.call(document.querySelectorAll("#screen-session .reading"), function (e) { e.classList.remove("reading"); });
+    var b = $('#screen-session [data-act="ask-hear"]');
+    if (b) b.setAttribute("aria-pressed", "false");
+  }
   function stopSpeech() {
     speakId++;
+    clearAsk();
+    voiceEl.onended = null;
     try { voiceEl.pause(); } catch (e) {}
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
   }
@@ -2259,10 +2294,12 @@
       });
     });
   }
-  function speak(text) {
+  // `done` se llama cuando termina de sonar, salvo que algo lo haya detenido antes.
+  function speak(text, done) {
     stopSpeech();
     var id = speakId;
-    function fallback() { if (id === speakId) speakFallback(text); }
+    function ended() { if (id === speakId && done) done(); }
+    function fallback() { if (id === speakId) speakFallback(text, done && ended); }
     loadManifest().then(function (manifest) {
       var url = manifest ? Voice.resolve(manifest, state.lang === "en" ? "en" : "es", text) : null;
       if (!url) throw new Error("sin clip");
@@ -2272,6 +2309,7 @@
       var old = voiceBlobUrl;
       voiceBlobUrl = src.indexOf("blob:") === 0 ? src : null;
       voiceEl.src = src;
+      voiceEl.onended = done ? ended : null;
       if (old) URL.revokeObjectURL(old);
       var p = voiceEl.play();
       if (p && p.catch) p.catch(fallback);
@@ -2462,6 +2500,7 @@
       case "keys-start": startFromKeywords(); break;
       case "keys-hear": if (session && session.keys) hearAloud(session.keys[+tg.dataset.i].word); break;
       case "peek-text": peekText(); break;
+      case "ask-hear": askHear(); break;
       case "review-read": reviewAnswer(true); break;
       case "review-later": reviewAnswer(false); break;
       case "quit": keepPractice(); stopTimer(); stopPracticeListening(); stopSpeech(); renderHome(); show("screen-home"); break;

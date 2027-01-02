@@ -429,6 +429,8 @@ section > h2.plate { margin-bottom: 14px; }
 .route-steps li.done { background: var(--c-ok-bg); color: var(--c-ok-ink); }
 .lesson-body > .route-steps { margin: 10px 12px 0; }
 .route-help { margin: 18px 0; }
+.ask-hear { margin-bottom: 10px; }
+h2.reading, .mc.reading { outline: 4px solid var(--c-lit-bg); outline-offset: 2px; border-radius: 10px; }
 .lesson-pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; font-family: var(--font-read); }
 .lesson-pattern b { background: var(--c-lit-bg); color: var(--c-lit-ink); border-radius: 6px; }
 .lesson-toggles { flex-wrap: wrap; }
